@@ -6,10 +6,11 @@ Drafted 10–11 Dec 2026 with Micah. Status: proposal, open for review.
 
 OpenNova is a hybrid (confirmed by Micah on 11 Dec 2026). All game rules (ships, economy, missions, AI decisions, saves) live in TypeScript, in our Node backend and web frontend. OpenSpace gains one new C++ module, `GameEngine`, that is game-agnostic: it adds the real-time features any game on OpenSpace would need, with no ships, credits or missions in it. We keep that module clean enough to offer upstream to OpenSpace as a pull request later.
 
-- **`GameEngine` C++ module (generic):** runtime entities, per-frame movement, input actions, game cameras, collision and proximity events, projectiles, a game clock, scene transitions, and a fast state-and-event channel over OpenSpace's WebSocket server. Only OpenSpace concepts, no game nouns.
+- **`GameEngine` C++ module (generic):** runtime entities, per-frame movement, input actions, game cameras, data-driven AI behaviours, collision and proximity events, projectiles, a game clock, scene transitions, and a fast state-and-event channel over OpenSpace's WebSocket server. Only OpenSpace concepts, no game nouns, and built on existing OpenSpace systems wherever they exist.
 - **Node backend (OpenNova rules):** replaces the stock `webgui` backend. It holds the authoritative game state, runs the rules tick, loads game data, saves games, and later hosts multiplayer.
 - **Web frontend (OpenNova UI):** a TypeScript app in OpenSpace's browser overlay, replacing the stock GUI. It shows state and sends player intents.
 - **Travel:** you fly freely only in the space around one planet or station. Going to another planet is a jump, and so is going to another star.
+  - **Map:** the real star map (decided by Micah, 11 Dec 2026). Systems are real stars and real planets from OpenSpace's data.
 
 The first milestone is one flyable ship around one planet with a docking screen that buys and sells one commodity, then a jump to a second planet. It proves every layer end to end before any content work starts.
 
@@ -77,9 +78,9 @@ The backend decides, the engine moves things and reports what happened, and the 
 | Layer | Owns | Does not own |
 | --- | --- | --- |
 | Game data (JSON files in our repo) | Ship hulls, outfits, commodities, factions, systems, mission templates | Anything that changes during play |
-| Node backend (TypeScript) | Authoritative game state: player, cargo, credits, economy, missions, factions, AI decisions, jumps, saves; later the multiplayer host | Per-frame motion or rendering |
+| Node backend (TypeScript) | Authoritative game state: player, cargo, credits, economy, missions, factions, which behaviour each AI runs, jumps, saves; later the multiplayer host | Per-frame motion or rendering |
 | Web frontend (TypeScript, CEF overlay) | Docking screens, trading, outfitting, shipyard, mission board, galaxy map, menus, HUD panels | Rules. It sends intents to the backend and renders state. |
-| `GameEngine` C++ module (generic) | Runtime entities, per-frame motion, input actions, game cameras, collisions, projectiles, game clock, transitions, HUD markers | Any game noun: no ships, credits, factions or missions |
+| `GameEngine` C++ module (generic) | Runtime entities, per-frame motion, input actions, game cameras, AI behaviour runtime, collisions, projectiles, game clock, transitions, HUD markers | Any game noun: no ships, credits, factions or missions |
 | OpenSpace core and scene graph | Rendering, real star and planet data, camera, windowing, WebSocket server | Game anything |
 
 Shared TypeScript types for game state and for the `GameEngine` protocol live in one package used by both the backend and the frontend. The frontend talks only to the backend for game actions, so there is one place that validates them.
@@ -88,30 +89,62 @@ Game data uses only original names, ships, factions and story. Nothing from Esca
 
 ### What the GameEngine module provides
 
-Each capability is phrased in OpenSpace terms so it would make sense to any game or interactive experience, and each is reachable from Lua and from a WebSocket topic.
+Most of what a game needs already exists in OpenSpace in some form, so `GameEngine` should reuse or extend it and only add what is missing. Each row below says what OpenSpace already has (checked in the source at `6f79909`) and what the module adds. The rule: register new types in OpenSpace's existing factories (Translation, Rotation, Renderable, ScreenSpaceRenderable, topics, actions) rather than building parallel systems.
 
-| Capability | What it does | Example OpenNova use |
-| --- | --- | --- |
-| Runtime entities | Spawn and remove many lightweight scene graph nodes from templates (model or sprite, scale, tint), faster than adding full assets one by one | Ships, asteroids, cargo pods |
-| Bodies and motion | Per-frame kinematics in a local frame around an anchor node: position, velocity, heading, thrust, turn rate, top speed, drag, optional lock to a plane | Ship flight, drifting debris |
-| Input actions | Map keys and gamepad to named actions; apply them to a chosen body natively; switch input between UI and game; forward actions as events | Thrust, turn, fire, target next |
-| Steering targets | Simple built-in behaviours a remote controller can set: seek, arrive, orbit, flee, hold | AI pilots driven by backend decisions |
-| Game cameras | Chase, top-down and fixed rigs that follow an entity; turn OpenSpace free navigation off and on | The flight camera |
-| Collisions and triggers | Sphere-based overlap tests, proximity radii, enter and exit events | Landing range, hits, mission waypoints |
-| Projectiles | Batched, short-lived moving points with lifetime and hit events | Weapons fire |
-| Game clock | Fixed-step tick, pause and time scale, independent of OpenSpace's astronomical clock | Pause menu, slow motion |
-| Transitions | Load and unload groups of entities and assets; camera path with fade or effect between two anchors | Planet and star jumps |
-| HUD markers | Screen-space brackets, labels, off-screen arrows and a radar tied to entities | Target brackets, radar |
-| State and event channel | A `game` WebSocket topic: subscribe to entity snapshots at a chosen rate plus an event stream; send batched commands | The backend's link to the engine |
+| Capability | OpenSpace already has | Plan | What `GameEngine` adds |
+| --- | --- | --- | --- |
+| Runtime entities | `openspace.addSceneGraphNode` and `removeSceneGraphNode` at runtime; `RenderableModel`, `RenderablePlaneImageLocal` for sprites, `RenderablePointCloud` | Reuse | A spawn-from-template helper and batching, only if adding nodes one by one proves too slow **(guess; measure first)** |
+| Bodies and motion | Translation and Rotation types (`StaticTranslation`, `LuaTranslation`, `TimelineTranslation`, `StaticRotation`, and others) driven by simulation time | Extend | A `BodyTranslation` and `BodyRotation` pair registered in the existing factories, integrating velocity, thrust, turn rate and drag each frame, optionally locked to a plane |
+| Input actions | `ActionManager` (named actions running Lua), `KeybindingManager`, `KeyboardInputState.isKeyPressed`, joystick input with ready-made controller assets (PS4, PS5, SpaceMouse) | Reuse and extend | Held-key and analog-axis actions that feed a body directly each frame (existing keybinds fire once per press) and an input-mode switch between UI and game |
+| Game cameras | `NavigationHandler` with anchor and aim nodes, `OrbitalNavigator`, follow-anchor rotation, navigation states | Extend | Chase and top-down camera modes that follow a body, built on the existing navigator; turning free navigation off in play |
+| AI control | Nothing game-like | New | Data-driven AI behaviours (next section) |
+| Collisions and triggers | Interaction, approach and reach spheres around the camera's focus node, with `CameraFocusTransition` events | New | Entity-to-entity overlap tests (spheres first), proximity radii, enter and exit events |
+| Events | `EventEngine` with a `CustomEvent` type (subtype plus payload), `registerEventAction`, and the existing event WebSocket topic | Reuse | Collision, trigger and behaviour events sent as `CustomEvent`s, so existing listeners and the topic carry them |
+| Projectiles | `RenderablePointCloud` draws many points | Extend | Short-lived moving points with lifetime and hit tests, drawn through point clouds |
+| Game clock | `TimeManager` with pause, delta time and interpolation, tied to astronomical time | Extend | A separate game-time scale and pause for bodies and AI, so astronomy can stay still while play runs, or both pause together |
+| Transitions | `PathNavigator` camera paths (`CameraPathStarted` and `CameraPathFinished` events), asset add and remove, property interpolation for fades | Reuse | A thin helper that sequences them: fade, unload entities, fly path, load, fade in |
+| HUD markers | `ScreenSpaceRenderable` types, `RenderableLabel`, `RenderableNodeArrow`, `RenderableNodeLine`, dashboards | Extend | Screen-space brackets and off-screen arrows that track a node, plus a radar, as new `ScreenSpaceRenderable` types |
+| State channel | Server topics for `subscribe` (per property), `event`, `luascript`, `get`, `set` | Extend | One `game` topic that batches snapshots of many bodies per message; per-property subscriptions would be too chatty for dozens of ships |
+
+Only AI control and collisions are genuinely new systems. Everything else is a new type in an existing factory, a thin helper, or a new topic.
+
+### AI behaviours: C++ runtime, behaviour defined in data
+
+AI ships are flown by a generic behaviour runtime in `GameEngine`, and what each kind of pilot does is described in JSON files, not code. The engine runs behaviours every frame; the Node backend only chooses which behaviour a ship runs and feeds it facts.
+
+- **Building blocks (C++, generic):** steering behaviours that output thrust and turn for a body: seek, arrive, pursue, evade, flee, orbit, wander, keep distance, separation and align. Plus conditions (distance to an entity, health-like values on a blackboard, timers) and actions (fire a named emitter, raise a `CustomEvent`).
+- **Composition (data):** behaviour trees made of sequence, selector, parallel and decorator nodes over those blocks, defined in JSON and loaded from game data. A small state machine format may be enough at first **(guess; decide in milestone 2)**.
+- **Blackboard:** each AI body has a key-value store. The backend writes facts such as `target`, `homeEntity` or `hullFraction`; the tree reads them. This is how game meaning ("pirate", "escort") stays in Node while the engine stays generic.
+- **Assignment:** the backend sends `setBehaviour(entity, "patrol-and-engage", params)` over the `game` topic. Behaviours raise events (target lost, arrived, low health) that the backend reacts to on its next tick.
+- **Existing library option:** [BehaviorTree.CPP](https://github.com/BehaviorTree/BehaviorTree.CPP) is a mature MIT library, but it uses XML trees and would be a new dependency for OpenSpace. A small JSON runtime of our own is likely easier to upstream **(guess)**.
+
+Example of a behaviour file (illustrative only):
+
+```json
+{
+  "id": "patrol-and-engage",
+  "root": { "selector": [
+    { "sequence": [
+      { "condition": "blackboardSet", "key": "target" },
+      { "condition": "distanceBelow", "to": "$target", "value": 5000 },
+      { "parallel": [
+        { "steer": "pursue", "to": "$target" },
+        { "action": "fireEmitter", "emitter": "primary", "when": "aligned" }
+      ]}
+    ]},
+    { "steer": "orbit", "around": "$homeEntity", "radius": 20000 }
+  ]}
+}
+```
 
 ### Simulation timing
 
 Two loops run at different rates, and each owns different state.
 
-- **Engine loop (every frame, fixed 60 Hz step inside it, guess):** `GameEngine` integrates motion, applies the player's input, runs steering behaviours, moves projectiles, tests collisions and draws HUD markers. It owns positions and velocities.
-- **Rules loop (Node, about 10 Hz, guess):** the backend reads snapshots and events, then decides: AI picks targets, damage is applied, cargo changes, missions advance, the economy ticks. It sends commands that change parameters, not positions every frame.
-- **Consequence:** a hit is detected in the engine within a frame, but its effect (shields drop, ship explodes) shows up one rules tick later, about 100 ms. That's fine for this genre **(guess; to test in milestone 1)**, and the engine can play immediate generic feedback, such as a flash, on the hit event itself.
-- **Saving:** the backend saves its own state plus the latest entity snapshot, so a load can restore positions too.
+- **Engine loop (every frame, fixed 60 Hz step inside it, guess):** `GameEngine` integrates motion, applies the player's input, runs AI behaviour trees and steering, moves projectiles, tests collisions and draws HUD markers. It owns positions, velocities and moment-to-moment AI.
+- **Rules loop (Node, about 10 Hz, guess):** the backend reads snapshots and events, then decides: which behaviour each AI runs and what is on its blackboard, damage, cargo, missions, the economy. It sends commands that change parameters, not positions every frame.
+- **Consequence:** a hit is detected in the engine within a frame, but its effect (shields drop, ship explodes) shows up one rules tick later, about 100 ms. That's fine for this genre **(guess; to test in milestone 1)**, and the engine can play immediate generic feedback, such as a flash, on the hit event itself. AI reactions in a fight don't wait on Node, because the trees run in the engine.
+- **Saving:** the backend saves its own state plus the latest entity snapshot and each AI's behaviour and blackboard, so a load can restore positions and AI too.
 
 ## Travel model: local flight plus jumps
 
@@ -121,13 +154,18 @@ You fly freely only in a local zone around one planet or station; going to anoth
 - **Camera:** a top-down or slightly tilted chase camera locked to the player's ship, provided by a GameEngine camera rig. OpenSpace's free orbit navigation is off in play. The planet fills part of the view below the flight plane, which gives each zone its own look.
 - **In-system jump:** pick another planet, spool up, then a short camera flight across the system using OpenSpace's camera paths, possibly sped up or cut with an effect. The departure zone unloads and the arrival zone loads.
 - **Interstellar jump:** the same mechanism over a longer path, along the real star-to-star vector, with the star field streaming past. Jump range, fuel and travel time are game rules in the backend; the transition itself is a generic GameEngine feature.
-- **Galaxy map:** systems are real stars or invented systems placed in the real Milky Way model, shown with OpenSpace's star and galaxy renderers.
+- **Galaxy map:** systems are real stars, shown with OpenSpace's star and galaxy renderers. Jump lanes and ranges are game data on top of real positions.
 - **Time:** game time is ours. OpenSpace's clock is held or slowed so planets don't visibly move during a fight.
 - **Combat and AI:** fights stay inside one zone. NPCs that "travel" between zones are simulated abstractly in the backend and are spawned in the engine when they arrive.
 
-Side effect: real planets are usable at true scale, so real stars and planets become a cheap option for the map. Invented planets would need their own textures and assets.
+**Decision: real star map** (Micah, 11 Dec 2026). The game uses real stars and real planets. This pairs well with the travel model: zones sit around real bodies at true scale, and OpenSpace's existing planet, moon and star data provide the scenery for free.
 
-Open question: real stars and real planets, or an invented cluster placed inside real space? Real stars give a free, recognisable map with ready-made planet data; invented systems give more freedom for factions and story.
+What it means in practice:
+
+- **Real planets too** (Micah, 11 Dec 2026). Zones use real planets: the Solar System's detailed planets and moons, and real exoplanets from the data OpenSpace's `exoplanets` module loads (prepared from the NASA Exoplanet Archive). No invented planets.
+- **Up-close detail:** Solar System bodies have real surface imagery. Exoplanets have only measured values such as size, mass, orbit and temperature, so we generate their surface textures from those values and store them as equirectangular JPGs (decided by Micah, 11 Dec 2026). That is the format OpenSpace already uses for planet maps: a globe takes one as a SingleImageProvider layer, and RenderableSphereImageLocal takes one directly, so no engine work is needed to show them. Generation is therefore an offline bake: a tool writes the JPGs into game data, and the game loads them like any other texture **(guess: how good the exoplanets module looks at zone distance is untested)**.
+- **Stars without known planets:** zones around the star itself, or stations in orbit around it.
+- **Factions and story** are original and are laid over real geography.
 
 ## Multiplayer
 
@@ -205,7 +243,7 @@ Done means a fresh clone builds with one script and a player can do steps 4 to 8
 
 Decisions needed from Micah:
 
-- [ ] Real stars and planets, or an invented cluster placed in real space?
+- [ ] Which tool generates the exoplanet JPGs (a Node script in our repo, or an existing procedural planet generator), and do we ship all of them or generate on first run?
 - [ ] Windows first, Linux first, or both from the start?
 - [ ] License for the game code and for the game's content (they can differ).
 
