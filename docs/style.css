@@ -147,6 +147,7 @@ h3 { margin: 0 0 8px; font-size: 1.05rem; }
   gap: 16px;
 }
 .gallery .shot { aspect-ratio: auto; }
+.gallery .wide { grid-column: 1 / -1; }
 .gallery img { height: auto; }
 figcaption {
   padding: 10px 14px 12px;
