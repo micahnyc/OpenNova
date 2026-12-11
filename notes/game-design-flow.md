@@ -43,6 +43,8 @@ You are a pilot in a real-star galaxy. Up close you fly, trade and fight around 
     | 3 | about 30° | most of the zone | near instant | several | priority order, fire-and-forget missiles |
 
   - **How each weapon uses it:** guns get a small bullet bend, lasers snap to the best target in the cone, and missiles need a lock before they home.
+- **Two identity choices.** A race at the start (15 of them, each with a unique bonus) and a faction late in the game (one of 5: government, rebels, pirates, traders and researchers). Everyone starts in a weak ship so early fighting is discouraged. See the storyboard section.
+- **Bases can grow into outposts.** Colonization is a race strength, not a separate management game: a well-kept base can become an outpost that earns credits or research each jump.
 - **Colonies become defense bases.** The player can build and hold defense bases; there is no colony management. **Bases need maintenance and can be destroyed.** Upkeep and loss give pirates a reason to raid and the player a reason to keep coming back.
 
 Our reading of "all playable in ship view": menus for trade, missions and outfitting appear as panels over the ship view, and story is delivered as text and comms, never as a character you walk around as. See the open questions if that is not what you meant.
@@ -218,6 +220,80 @@ flowchart LR
     END --> E3[Ending: you leave it behind]
 ```
 
+### Two choices: a race at the start, a faction late in the game *(Micah's direction, 11 Dec 2026)*
+
+The player makes two separate choices at different points:
+
+1. **Race, at the start.** Pick from **15 races**. Each race gives different starting bonuses and a different home region. Everyone starts in the same **weak ship**, so fighting is a bad idea early. That nudges the player toward trading, hauling, exploring or sneaking, so they find their own path: a "choose your own adventure" opening.
+2. **Faction, late in the game.** Pick one of **5** to join. This is the big allegiance choice that shapes the second half, and it comes after the player has seen the galaxy and earned the right to choose.
+
+Race is who you are. Faction is what you do about the galaxy's problems. Because they are separate, any race can end up in any faction, which multiplies the variety without writing a full story per combination.
+
+**Decided (Micah, 11 Dec 2026): 15 races and 5 factions, and every race has a unique bonus.** Inspiration comes from the *roles* in Escape Velocity Nova and Starfield: traders, scientists, warriors, settlers, government, rebels, pirates. We take the roles, not names, art or lore. Every race and faction below is an original working title, to be renamed.
+
+**Races** *(working titles and bonuses are ideas)*
+
+Each race has one unique bonus and one weakness, so no race is best at everything. They cluster into six playstyles, with a few races each:
+
+| # | Working title | Playstyle | Unique bonus | Weakness |
+| --- | --- | --- | --- | --- |
+| 1 | Ledgerfolk | Trade | Best sell prices everywhere | Thin hull |
+| 2 | Caravan Kin | Trade | Extra cargo space and cheap fuel | One fewer weapon slot |
+| 3 | Tollwrights | Trade | Pay no tolls and bribes at ports | Low cargo space |
+| 4 | Lumen Scholars | Research | Research finishes faster | Low starting credits |
+| 5 | Deep Cartographers | Research and exploring | Reveal more of the map, longer jump range | Fragile ship |
+| 6 | Archivists | Research | Salvage turns up rare tech | Slow ship |
+| 7 | Hearthwrights | Colonization | Bases cost less to build and run | Slow ship |
+| 8 | Seedborn | Colonization | Outposts grow fastest | Weak weapons |
+| 9 | Stonemasons | Colonization and defense | Base turrets hit much harder | Poor trade prices |
+| 10 | Ironhands | Combat | Strongest hull, extra missile damage | Poor trade prices |
+| 11 | Skyhawk Clans | Combat | Tight turning, wide targeting cone from the start | Small cargo hold |
+| 12 | Mender Collective | Support | Cheap and fast repairs for ships and bases | Low firepower |
+| 13 | Veilrunners | Stealth and outlaw | Far fewer pirate intercepts, cheap contraband | Wanted in order-keeping systems |
+| 14 | Reaver Kin | Outlaw | Pirates start friendly and can be bought off cheaply | Order-keepers start hostile |
+| 15 | Drifters | Survival | Best fuel efficiency, free slow self-repair | Few contacts and missions |
+
+Bonuses are built from a small set of dials (credits, cargo, hull, targeting level, jump range, base cost, prices, intercept chance, research speed), so 15 races stay data, not code. Each race also gets a home region among real stars, a few friendly and unfriendly neighbours, and a short intro text.
+
+**Factions** *(5, described by role, working titles)*
+
+| Faction | Role | What joining offers | Pulls the player toward |
+| --- | --- | --- | --- |
+| The Concord | The federation: the established government | Safe space, warship hulls, bounties on pirates | Order and combat |
+| The Free Reach | The rebels: against the Concord | Hidden bases, ship upgrades, sabotage missions | Resistance |
+| The Corsair Syndicate | The pirates | Raiding, black-market goods, fewer intercepts | Smuggling and piracy |
+| The Merchant League | The trade combine | Best prices, trade routes, contracts | Economy |
+| The Survey Order | The research and exploration order | Top targeting and sensor tech, research | Exploration and tech |
+
+Each faction has friends and enemies among the others. Joining one costs standing with its rivals, which makes the choice matter. Staying independent could be a sixth path *(idea)*.
+
+**Colonization.** Earlier we decided colonies would be defense bases with no colony management. Colonization is now a race strength (Hearthwrights, Seedborn, Stonemasons), so we need to settle how it fits. **Decided (Micah, 11 Dec 2026):** a defense base is where you start, and a well-kept base can grow into an outpost that produces credits or research each jump. It is still handled from the ship view with a panel, with no first-person scenes and no city management. The colonization races (Hearthwrights, Seedborn, Stonemasons) are better at this. See the open questions for the details still to settle.
+
+```mermaid
+flowchart TD
+    S0([New game]) --> S1[Pick one of 15 races]
+    S1 --> S2[Weak starter ship plus the race's bonuses, home region]
+    S2 --> S3{First moves}
+    S3 --> T1[Haul cargo for a modest profit]
+    S3 --> T2[Explore nearby systems]
+    S3 --> T3[Run risky contracts]
+    S3 --> T4[Follow a race-specific story thread]
+    T1 --> U[Earn credits, buy outfits and a better ship]
+    T2 --> U
+    T3 --> U
+    T4 --> U
+    U --> M1[Mid game: meet the factions, do jobs for any of them]
+    M1 --> V{Late game: join one of 5 factions}
+    V --> W1[Faction storyline and perks]
+    V --> W2[Stay independent]
+    W1 --> X([Act 3: the turn])
+    W2 --> X
+```
+
+Why a weak ship works with go-to routes: every stop on a long route risks a pirate intercept, so a weak ship plans routes carefully, avoids dangerous systems, and values the targeting computer and escape tools (fast jump spool, decoys, paying off pirates *(idea)*).
+
+**Scope warning.** 15 races is a lot of content. Keeping races as data (a few stats plus short text) and making the story depend mostly on the faction choice keeps the work reasonable. Starting with about 6 races and growing to 15 later is a fair plan.
+
 Questions to answer before writing scenes: who is the player, what do they want in the first ten minutes, and what is the thing in the galaxy that changes?
 
 ## 6. Open questions
@@ -233,5 +309,9 @@ Questions to answer before writing scenes: who is the player, what do they want 
    - **Ammo and heat:** do the three weapon types have different limits (unlimited guns, charged lasers, finite missiles)?
    - **Free camera:** what moves it (mouse, keys), and does it snap back behind the ship?
 5. **Win condition:** a story ending, a score, or open-ended play?
+5a. **Races:** do they differ only by bonuses, or also by looks, ships and story? Can a race change how other races treat you? Which bonuses are too strong or too weak?
+5b. **Factions:** what does joining cost, can you leave, and how do the five rivals relate? Is staying independent a sixth path?
+5c. **Colonization:** a base can grow into an outpost that earns income (decided). Open: how many jumps of upkeep before it grows, what it produces and how much, what it needs (supplies, protection), what happens if pirates or a rival faction take it, and how many outposts you can hold.
+5d. **Weak start:** how weak, and for how long? What is the first escape tool when a pirate shows up, and is there a safe starting zone?
 6. **Single player first?** The architecture notes assume yes, with spectator mode later.
 7. **Platform:** still unresolved from the architecture notes. OpenSpace does not run on macOS, so builds need Windows or Linux.
