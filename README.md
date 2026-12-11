@@ -20,6 +20,7 @@ See [notes/architecture-proposal.md](notes/architecture-proposal.md) for the des
 | `freelunarbase/` | Free Lunar Base: `shared/`, `backend/`, `ui/`, `data/`, `assets/`, `scripts/` |
 | `freestartrader/` | Free Star Trader (not started) |
 | `notes/` | Design notes |
+| `docs/` | The project website, published with GitHub Pages |
 | `LICENSES/` | Full texts of every license used ([REUSE](https://reuse.software/) layout) |
 
 ## Getting started (Windows)

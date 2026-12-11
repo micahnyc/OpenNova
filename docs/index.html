@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free Star Trader</title>
+  <meta name="description" content="Free Star Trader: an open-source space trading and combat game set among the real stars, built on the OpenSpace astrovisualization engine.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="status">Open source · In development</p>
+      <h1>Free Star Trader</h1>
+      <p class="lede">A space trading and combat game set among the real stars. Fly your ship around real planets, trade between stations, take on missions, and jump from one real star system to the next.</p>
+      <p class="actions">
+        <a class="button primary" href="https://github.com/micahnyc/OpenNova">Get the code</a>
+        <a class="button" href="#roadmap">See the roadmap</a>
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap">
+      <h2>The game</h2>
+      <div class="cards">
+        <article>
+          <h3>A real galaxy</h3>
+          <p>Star systems are real stars from astronomical catalogues, and their planets are real planets: the Solar System's worlds and moons, and exoplanets discovered by telescopes. Planets without imagery get surfaces generated from their measured size, mass and temperature.</p>
+        </article>
+        <article>
+          <h3>Fly, trade, fight</h3>
+          <p>You fly freely in the space around a planet or station: dock to trade and outfit your ship, take missions, and deal with pirates and traders flown by data-driven AI.</p>
+        </article>
+        <article>
+          <h3>Jump between stars</h3>
+          <p>Going to another planet is a short jump across the system; going to another star is a longer one along the real star-to-star route, with jump range and fuel as part of the game.</p>
+        </article>
+        <article>
+          <h3>Original and open</h3>
+          <p>An original setting, factions, ships and story, in a classic genre. All code is MIT licensed, and every piece of art and data carries its own clearly recorded license.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <h2>Built on OpenSpace</h2>
+      <p>The game runs on <a href="https://www.openspaceproject.com">OpenSpace</a>, the open-source software museums and planetariums use to show the known universe at true scale. OpenSpace draws the stars, planets and moons; the game adds ships, rules and its own interface on top.</p>
+      <ul class="points">
+        <li><strong>A generic game module for OpenSpace.</strong> Ship motion, game cameras, input, AI behaviours and collisions live in a C++ module that knows nothing about this particular game, so other games can use it, and it can be offered back to OpenSpace.</li>
+        <li><strong>Game rules in TypeScript.</strong> A Node backend runs the economy, missions and saves, and the game's interface is a web app drawn over the 3D view.</li>
+        <li><strong>Real scale without real-scale travel.</strong> You fly around one planet or station at a time and jump between them, so every world can be shown at its true size and position.</li>
+      </ul>
+    </section>
+
+    <section class="wrap" id="demo">
+      <h2>Tech demo: Free Lunar Base</h2>
+      <div class="split">
+        <div>
+          <p>The first game on the engine is a small base builder on the real Moon. Build solar arrays, habitats and oxygen plants near the Apollo 11 landing site, and keep your crew breathing and your credits up.</p>
+          <p>It runs on OpenSpace's own clock: speed time up and the Sun sweeps across the base, so the two-week lunar day and night are part of the game. The Moon's surface is real spacecraft imagery, streamed in as you zoom.</p>
+          <p>It's a playable prototype, and it proves the whole stack the space game builds on: a custom backend and interface inside OpenSpace, entities in the scene, saves, and a Kepler-orbit Solar System.</p>
+        </div>
+        <figure class="shot placeholder" aria-label="Screenshot coming soon">
+          <span>Screenshot coming soon</span>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap" id="roadmap">
+      <h2>Roadmap</h2>
+      <ol class="roadmap">
+        <li class="done">
+          <h3>Milestone 0: Free Lunar Base <span class="tag">Done</span></h3>
+          <p>A playable base builder on the Moon, proving the backend, interface, scene and saves.</p>
+        </li>
+        <li class="current">
+          <h3>Milestone 1: one ship, one system, one trade <span class="tag">Next</span></h3>
+          <p>Fly a ship around a planet, dock at a station, buy and sell a commodity, and jump to a second planet and back.</p>
+        </li>
+        <li>
+          <h3>Then</h3>
+          <p>Combat and AI ships, outfitting, missions, the galaxy map and interstellar jumps, and later multiplayer.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="wrap">
+      <h2>Get involved</h2>
+      <p>The code, design notes and build instructions are on <a href="https://github.com/micahnyc/OpenNova">GitHub</a>. The game currently builds on Windows; it needs Visual Studio, CMake, Node.js and vcpkg, and the README walks through the rest.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Free Star Trader and Free Lunar Base are working titles. Code is MIT licensed.</p>
+      <p>Built on <a href="https://www.openspaceproject.com">OpenSpace</a>. This project is not affiliated with or endorsed by the OpenSpace project, NASA or any other agency.</p>
+    </div>
+  </footer>
+</body>
+</html>
