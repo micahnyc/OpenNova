@@ -94,19 +94,43 @@ Most of what a game needs already exists in OpenSpace in some form, so `GameEngi
 | Capability | OpenSpace already has | Plan | What `GameEngine` adds |
 | --- | --- | --- | --- |
 | Runtime entities | `openspace.addSceneGraphNode` and `removeSceneGraphNode` at runtime; `RenderableModel`, `RenderablePlaneImageLocal` for sprites, `RenderablePointCloud` | Reuse | A spawn-from-template helper and batching, only if adding nodes one by one proves too slow **(guess; measure first)** |
-| Bodies and motion | Translation and Rotation types (`StaticTranslation`, `LuaTranslation`, `TimelineTranslation`, `StaticRotation`, and others) driven by simulation time | Extend | A `BodyTranslation` and `BodyRotation` pair registered in the existing factories, integrating velocity, thrust, turn rate and drag each frame, optionally locked to a plane |
+| Ship steering and motion | Translation types (`StaticTranslation`, `LuaTranslation`, `TimelineTranslation` and others) driven by simulation time; nothing for player- or AI-steered motion | New, in existing factory | Our own steering: a `BodyTranslation` registered in the Translation factory that integrates thrust, turn, velocity and drag each frame, optionally locked to a plane |
+| Ship orientation | Rotation types (`StaticRotation`, `ConstantRotation`, `FixedRotation`, `LuaRotation`, `TimelineRotation`, `SpiceRotation`); `FixedRotation` can aim an axis at another node or a fixed vector, but nothing follows a node's own velocity | New, in existing factory | A `VelocityRotation` type that orients a node to its velocity, plus a heading-driven mode (camera below) |
 | Input actions | `ActionManager` (named actions running Lua), `KeybindingManager`, `KeyboardInputState.isKeyPressed`, joystick input with ready-made controller assets (PS4, PS5, SpaceMouse) | Reuse and extend | Held-key and analog-axis actions that feed a body directly each frame (existing keybinds fire once per press) and an input-mode switch between UI and game |
-| Game cameras | `NavigationHandler` with anchor and aim nodes, `OrbitalNavigator`, follow-anchor rotation, navigation states | Extend | Chase and top-down camera modes that follow a body, built on the existing navigator; turning free navigation off in play |
-| AI control | Nothing game-like | New | Data-driven AI behaviours (next section) |
+| Game cameras | `NavigationHandler`, which picks one of three built-in navigators (orbital, camera path, keyframe); the `OrbitalNavigator` is built for orbiting and zooming around a focus node | New | Our own camera controllers (chase, top-down) that drive the camera directly; see below for how they coexist with the navigators |
+| AI control | Nothing game-like | New | Data-driven AI behaviours (below) |
 | Collisions and triggers | Interaction, approach and reach spheres around the camera's focus node, with `CameraFocusTransition` events | New | Entity-to-entity overlap tests (spheres first), proximity radii, enter and exit events |
 | Events | `EventEngine` with a `CustomEvent` type (subtype plus payload), `registerEventAction`, and the existing event WebSocket topic | Reuse | Collision, trigger and behaviour events sent as `CustomEvent`s, so existing listeners and the topic carry them |
-| Projectiles | `RenderablePointCloud` draws many points | Extend | Short-lived moving points with lifetime and hit tests, drawn through point clouds |
-| Game clock | `TimeManager` with pause, delta time and interpolation, tied to astronomical time | Extend | A separate game-time scale and pause for bodies and AI, so astronomy can stay still while play runs, or both pause together |
+| Projectiles | `RenderablePointCloud` draws many points. RenderableTravelSpeed (space module) draws a line pulse with a fading tail that travels from its node toward a target node at a set speed; each instance is one scene graph node and one draw call, runs on simulation time, needs a target node, has no hit test, and restarts on arrival | Extend | A batched projectile renderer that borrows RenderableTravelSpeed's pulse-and-tail look: many shots in one buffer and one draw call, fired in a direction rather than at a node, on the game clock, with lifetime and hit tests. RenderableTravelSpeed as is can prototype beam weapons between two ships with no code |
+| Game clock | `TimeManager` with pause, delta time and interpolation, tied to astronomical time | Extend | A separate game-time scale and pause for bodies and AI, so astronomy can stay still while play runs |
 | Transitions | `PathNavigator` camera paths (`CameraPathStarted` and `CameraPathFinished` events), asset add and remove, property interpolation for fades | Reuse | A thin helper that sequences them: fade, unload entities, fly path, load, fade in |
 | HUD markers | `ScreenSpaceRenderable` types, `RenderableLabel`, `RenderableNodeArrow`, `RenderableNodeLine`, dashboards | Extend | Screen-space brackets and off-screen arrows that track a node, plus a radar, as new `ScreenSpaceRenderable` types |
 | State channel | Server topics for `subscribe` (per property), `event`, `luascript`, `get`, `set` | Extend | One `game` topic that batches snapshots of many bodies per message; per-property subscriptions would be too chatty for dozens of ships |
 
-Only AI control and collisions are genuinely new systems. Everything else is a new type in an existing factory, a thin helper, or a new topic.
+The genuinely new systems are steering, ship orientation, game cameras, AI and collisions. Everything else is a new type in an existing factory, a thin helper, or a new topic.
+
+### Camera controls and ship steering
+
+`GameEngine` gets its own camera controls and ship steering, because the `OrbitalNavigator` is built for orbiting and zooming around a focus node, not for following a ship (Micah, 11 Dec 2026). The catch is that OpenSpace has no plug-in point for a new navigator.
+
+How the camera fits with OpenSpace today (from `src/navigation/navigationhandler.cpp` and `src/engine/openspaceengine.cpp`):
+
+- Each frame, `NavigationHandler::updateCamera` runs exactly one of three built-in navigators: keyframe (`UseKeyFrameInteraction`), camera path (camera-path mode), or orbital (everything else). The choice is hard-coded in core.
+- The frame order is: scene update, then `updateCamera`, then module `preSync` callbacks. Later, `postSyncPreDraw` updates the scene again and then calls module callbacks, before rendering.
+- The interaction handler has `DisableKeybindings` and `DisableMouseInputs` properties, so OpenSpace's own camera input can be switched off.
+
+The `PathNavigator` is the model to copy. It doesn't use the orbital navigator's motion at all: while a path plays, `NavigationHandler` skips the orbital navigator and `PathNavigator::updateCamera` computes each pose itself and calls `camera()->setPose()`. It only uses the orbital navigator as the shared record of the focus (anchor) and aim nodes, setting them as the path moves and at the end so normal navigation can take over. It also pauses simulation time while a path plays and restarts it at the end, which our jump transitions must account for. A `GameEngine` camera controller would work the same way, which makes the navigator-slot hook below a natural generalisation of what camera paths already do.
+
+Plan in two steps:
+
+1. **No core change (milestone 1):** switch OpenSpace's camera input off in play, and have a `GameEngine` camera controller write the camera pose in a `postSyncPreDraw` callback, after the scene update, so it uses this frame's ship position. The orbital navigator still runs first but has no input, and our pose overrides it **(guess: this needs a test for jitter and for clustered SGCT setups)**.
+2. **Small core hook (upstream candidate):** add a fourth navigator slot in `NavigationHandler` that a module can register, used when a mode is set, just like camera paths. That is a small, generic change OpenSpace could accept on its own, and it removes the override trick.
+
+Ship steering and orientation:
+
+- **`BodyTranslation`:** our steering and motion model. Player input actions and AI behaviours both set its thrust and turn, so player and AI ships move the same way.
+- **`VelocityRotation` (new Rotation type):** orients a node so its forward axis follows its velocity, with optional bank into turns and smoothing. It reads velocity from the node's own position over time, so it works with any Translation, including OpenSpace's spacecraft trajectories. That makes it a good, game-agnostic upstream candidate.
+- **Heading-driven mode:** for EV-style flight, a ship's nose follows the turn input while it drifts, so facing and velocity differ. `BodyTranslation` exposes heading, and the rotation can follow heading instead of velocity. Missiles and some AI may use pure velocity alignment.
 
 ### AI behaviours: C++ runtime, behaviour defined in data
 
@@ -163,7 +187,7 @@ You fly freely only in a local zone around one planet or station; going to anoth
 What it means in practice:
 
 - **Real planets too** (Micah, 11 Dec 2026). Zones use real planets: the Solar System's detailed planets and moons, and real exoplanets from the data OpenSpace's `exoplanets` module loads (prepared from the NASA Exoplanet Archive). No invented planets.
-- **Up-close detail:** Solar System bodies have real surface imagery. Exoplanets have only measured values such as size, mass, orbit and temperature, so we generate their surface textures from those values and store them as equirectangular JPGs (decided by Micah, 11 Dec 2026). That is the format OpenSpace already uses for planet maps: a globe takes one as a SingleImageProvider layer, and RenderableSphereImageLocal takes one directly, so no engine work is needed to show them. Generation is therefore an offline bake: a tool writes the JPGs into game data, and the game loads them like any other texture **(guess: how good the exoplanets module looks at zone distance is untested)**.
+- **Up-close detail:** Solar System bodies have real surface imagery. Exoplanets have only measured values such as size, mass, orbit and temperature, so we generate their surface textures from those values and store them as equirectangular JPGs (decided by Micah, 11 Dec 2026). That is the format OpenSpace already uses for planet maps: a globe takes one as a SingleImageProvider layer, and RenderableSphereImageLocal takes one directly, so no engine work is needed to show them. Generation is an offline bake: a tool writes the JPGs, and they ship as ordinary assets in a content pack, with license metadata, just like ship models (Micah, 11 Dec 2026). Nothing is generated on the player's machine **(guess: how good the exoplanets module looks at zone distance is untested)**.
 - **Stars without known planets:** zones around the star itself, or stations in orbit around it.
 - **Factions and story** are original and are laid over real geography.
 
@@ -188,6 +212,19 @@ Recommended path:
 - **Real multiplayer (later, separate milestone):** with game rules in Node, one player's backend becomes the host and the others' backends or frontends connect to it. The host runs the rules for everyone and sends state and entity snapshots. Each player's own `GameEngine` predicts their own ship locally and shows other ships as remote-driven bodies that interpolate between snapshots.
 - **Engine support it needs:** remote-driven bodies with interpolation, and correction of a locally predicted body. Both are generic features any networked OpenSpace experience could use, so they fit in `GameEngine`.
 - **Transport:** WebSockets between backends are easy and fine for trading and co-op missions. Fast dogfights may need an unreliable transport such as WebRTC data channels in Node, plus a relay in the style of Wormhole for players who can't connect directly **(guess; not evaluated yet)**. Local zones help, because each zone is a small, separate simulation to sync.
+
+## Platform and licensing
+
+**Decisions (Micah, 11 Dec 2026):** Windows first. All code is MIT, matching OpenSpace. Assets and story content carry their own per-item licenses, because some will come from other people; content shipped with the game will be a mix of MIT, Creative Commons and NASA material.
+
+How per-item licenses would work:
+
+- **Follow the [REUSE](https://reuse.software/) convention.** Every content file gets its license and copyright either in a sidecar file (`ship.glb.license`) or in one `REUSE.toml` per folder that covers many files. License IDs use SPDX names (`MIT`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `CC0-1.0`), and full texts live in a top-level `LICENSES/` folder. The `reuse lint` tool checks that nothing is missing.
+- **Content-pack manifests.** Each pack in `data/` (a ship set, a storyline, a planet texture set) has a manifest listing its author, source URL, license and required attribution text. Mods use the same format, so third-party packs bring their own licenses.
+- **NASA material:** most NASA imagery isn't copyrighted, but NASA's media usage guidelines still apply, such as no implied endorsement and restrictions on logos. Record it under a custom ID like `LicenseRef-NASA-Media` that points to those guidelines **(guess at the exact wording; check NASA's current guidelines before release)**.
+- **Credits screen generated from metadata.** The backend reads every loaded pack's manifest and builds the attribution list the UI shows, so CC-BY attribution is never forgotten.
+- **Guardrails:** CI fails a build if any shipped file lacks license data. Non-commercial (NC) or no-derivatives (ND) Creative Commons content is kept out of shipped content unless we decide otherwise, since it limits who can redistribute or remix the game.
+- **OpenSpace data:** star catalogues, planet imagery and other data downloaded by OpenSpace keep their own sources' terms. Our credits screen lists the ones the game uses.
 
 ## Key risks
 
@@ -221,16 +258,49 @@ OpenNova/
   assets/                  OpenSpace .asset files and the opennova.profile
   config/opennova.cfg      OpenSpace config: our profile, GuiUrl, server locked to localhost
   scripts/                 build and run helpers
+  LICENSES/                full texts of every license used (REUSE layout)
+  LICENSE                  MIT, for all code
 ```
 
 Keeping `module/gameengine/` self-contained, with its own tests and no imports from the rest of the repo, makes it easy to split into its own repo or PR later.
 
 
+## Test game: lunar base builder
+
+A small lunar-base management game makes a good first user of `GameEngine` (Micah's idea, 11 Dec 2026). It's an original game in the colony-builder genre that the 1990 game Moonbase belongs to: place modules on the real Moon, balance air, power and money, and keep the base running. It borrows no names, art or specifics from that game.
+
+It uses OpenSpace's stock `OrbitalNavigator` as is, so it can start before our camera work, and it proves the module is generic because two different games use it.
+
+| Capability | Lunar base | OpenNova |
+| --- | --- | --- |
+| Node backend, custom UI, `game` topic, saves | Yes | Yes |
+| Runtime entities | Yes: base modules, rovers | Yes: ships |
+| Placing things on a globe | Yes, using the existing `GlobeTranslation` and `GlobeRotation` | No |
+| Clicking a spot on the surface | Yes, new: mouse-to-globe picking **(building blocks exist; see below)** | No |
+| Game clock, events, HUD markers | Yes | Yes |
+| Camera | Stock `OrbitalNavigator` | New chase camera |
+| Steering, `BodyTranslation`, `VelocityRotation` | Barely (rovers at most) | Yes |
+| AI behaviours, collisions, projectiles | No | Yes |
+| Jumps and transitions | No | Yes |
+| Content licensing pipeline | Yes | Yes |
+
+**Recommendation: build the lunar base slice first, as milestone 0.** It proves the whole non-flight stack (Windows build, Node backend replacing the stock one, custom UI in the overlay, the `game` topic, entity spawning, game clock, saves, licensed content packs) with less new C++ and no camera override. Milestone 1 (OpenNova flight, below) then adds steering, the camera, rotation, AI and collisions on a pipeline that already works.
+
+A lunar base milestone 0 could be: place three module types on the Moon near a real landing site, run a resource tick in Node, show air and power in the UI, and save and load the base.
+
+**Surface picking.** Yes, a click on the Moon can be computed from the camera's state, and OpenSpace already has every piece except a public "pick" call:
+
+1. **Mouse to ray:** `DirectManipulation::computeSurfacePoint` (in `src/navigation/orbitalnavigator/directmanipulation.cpp`, used for touch) turns a normalised screen position into a world ray. It uses the inverse projection matrix and the camera's rotation and position, then intersects the ray with the node's interaction sphere (`glm::intersectRaySphere`) and returns the hit in the node's model space. It's private to the touch code, so we copy the pattern.
+2. **To latitude and longitude:** the core `Ellipsoid` class (`include/openspace/util/ellipsoid.h`) has `cartesianToGeodetic2`, `geodeticSurfaceProjection` and `cartesianPosition(Geodetic3)`.
+3. **Terrain:** `RenderableGlobe::getHeight(position)` returns the height-map value above the ellipsoid for a model-space point. Intersecting a sphere first, then refining a few steps along the ray with `getHeight`, gives the point on the terrain **(guess: a few iterations should be enough at base-building zoom)**.
+
+The `GameEngine` addition is one generic call, `pickSurface(screenX, screenY, node)`, that returns latitude, longitude and height plus a `CustomEvent` on click. Any globe in OpenSpace could use it, so it's another good upstream candidate. The existing `openspace.globebrowsing.geoPositionForCamera` gives only the camera's own position, not the point under the cursor.
+
 ## First milestone and next steps
 
 Milestone 1 is "one ship, one system, one trade": the smallest slice that touches every layer.
 
-1. Build a pinned OpenSpace release on Linux or Windows with unused modules turned off.
+1. Build a pinned OpenSpace release on Windows with unused modules turned off.
 2. Add a `GameEngine` module with runtime entities, one body type, input actions, a chase camera, and the `game` WebSocket topic.
 3. Replace the stock backend with our Node backend: serve the UI, connect to the `game` topic, and run a 10 Hz rules tick.
 4. Make a game profile with two local zones: one around a planet with a station, one around a second planet.
@@ -241,11 +311,10 @@ Milestone 1 is "one ship, one system, one trade": the smallest slice that touche
 
 Done means a fresh clone builds with one script and a player can do steps 4 to 8 without seeing any stock OpenSpace UI.
 
-Decisions needed from Micah:
+Still open:
 
-- [ ] Which tool generates the exoplanet JPGs (a Node script in our repo, or an existing procedural planet generator), and do we ship all of them or generate on first run?
-- [ ] Windows first, Linux first, or both from the start?
-- [ ] License for the game code and for the game's content (they can differ).
+- [ ] Which tool generates the exoplanet JPGs: a Node script in our repo, or an existing procedural planet generator? (minor)
+- [ ] Are NC or ND Creative Commons assets ever acceptable in shipped content?
 
 ## Sources
 
