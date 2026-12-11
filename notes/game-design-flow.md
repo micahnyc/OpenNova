@@ -44,6 +44,10 @@ You are a pilot in a real-star galaxy. Up close you fly, trade and fight around 
 
   - **How each weapon uses it:** guns get a small bullet bend, lasers snap to the best target in the cone, and missiles need a lock before they home.
 - **Two identity choices.** A race at the start (15 of them, each with a unique bonus) and a faction late in the game (one of 5: government, rebels, pirates, traders and researchers). Everyone starts in a weak ship so early fighting is discouraged. See the storyboard section.
+- **Custom races are an option** on top of the 15 presets. Every preset race has exactly one positive and one negative, and no two share the same pair. An industrialist race (better at building ships) is part of the roster.
+- **You cannot do everything on the first turn.** The player spends a small starting pool on one main thing (one of the options offered from a pool of 35: a base, a scout ship, industry and so on), and can always do things in orbit. One nearby system is open for expansion at the start; after that, expansion is unlocked through the skill tree, missions, trade, or a pirated ship. Each planet has a unique set of atmosphere traits that decide what tech you need to settle it. See the storyboard section.
+- **Background pick is in.** On top of race, the player picks a background (three options per race). Race and background decide which starting options are open to them.
+- **A skill tree is part of the game** (Micah, 11 Dec 2026). Details not decided; see the open questions.
 - **Bases can grow into outposts.** Colonization is a race strength, not a separate management game: a well-kept base can become an outpost that earns credits or research each jump.
 - **Colonies become defense bases.** The player can build and hold defense bases; there is no colony management. **Bases need maintenance and can be destroyed.** Upkeep and loss give pirates a reason to raid and the player a reason to keep coming back.
 
@@ -233,25 +237,31 @@ Race is who you are. Faction is what you do about the galaxy's problems. Because
 
 **Races** *(working titles and bonuses are ideas)*
 
-Each race has one unique bonus and one weakness, so no race is best at everything. They cluster into six playstyles, with a few races each:
+**Rule (Micah, 11 Dec 2026): every race has exactly one positive and one negative, and no two races share the same pair.** No race is best at everything. Races cluster into seven playstyles: trade, research and exploring, colonization, industry, combat, outlaw and survival.
 
-| # | Working title | Playstyle | Unique bonus | Weakness |
+| # | Working title | Playstyle | Positive | Negative |
 | --- | --- | --- | --- | --- |
 | 1 | Ledgerfolk | Trade | Best sell prices everywhere | Thin hull |
-| 2 | Caravan Kin | Trade | Extra cargo space and cheap fuel | One fewer weapon slot |
-| 3 | Tollwrights | Trade | Pay no tolls and bribes at ports | Low cargo space |
-| 4 | Lumen Scholars | Research | Research finishes faster | Low starting credits |
-| 5 | Deep Cartographers | Research and exploring | Reveal more of the map, longer jump range | Fragile ship |
+| 2 | Caravan Kin | Trade | Largest cargo hold | One fewer weapon slot |
+| 3 | Tollwrights | Trade | No tolls or bribes at ports | Small cargo hold |
+| 4 | Lumen Scholars | Research | Research finishes fastest | Low starting credits |
+| 5 | Deep Cartographers | Exploring | Longest jump range | Fragile ship |
 | 6 | Archivists | Research | Salvage turns up rare tech | Slow ship |
-| 7 | Hearthwrights | Colonization | Bases cost less to build and run | Slow ship |
+| 7 | Hearthwrights | Colonization | Bases are cheapest to build and run | Poor trade prices |
 | 8 | Seedborn | Colonization | Outposts grow fastest | Weak weapons |
-| 9 | Stonemasons | Colonization and defense | Base turrets hit much harder | Poor trade prices |
-| 10 | Ironhands | Combat | Strongest hull, extra missile damage | Poor trade prices |
-| 11 | Skyhawk Clans | Combat | Tight turning, wide targeting cone from the start | Small cargo hold |
-| 12 | Mender Collective | Support | Cheap and fast repairs for ships and bases | Low firepower |
-| 13 | Veilrunners | Stealth and outlaw | Far fewer pirate intercepts, cheap contraband | Wanted in order-keeping systems |
-| 14 | Reaver Kin | Outlaw | Pirates start friendly and can be bought off cheaply | Order-keepers start hostile |
-| 15 | Drifters | Survival | Best fuel efficiency, free slow self-repair | Few contacts and missions |
+| 9 | Stonemasons | Colonization | Can build bases and outposts on hostile worlds others can't *(from the Silicoids)* | Outposts grow slowly |
+| 10 | Ironhands | Combat | Strongest hull | Slow turning |
+| 11 | Skyhawk Clans | Combat | Widest starting targeting cone | Small cargo hold |
+| 12 | Forgewrights | Industrialist | Best at building ships: ships cost less and finish faster at shipyards | Poor research |
+| 13 | Veilrunners | Outlaw | Master spies: espionage and sabotage missions *(from the Darloks)* | Wanted in order-keeping systems |
+| 14 | Reaver Kin | Outlaw | Pirates start friendly and are cheap to bribe | Order-keepers start hostile |
+| 15 | Drifters | Survival | Free slow self-repair | Few contacts and missions |
+
+Changes in this version: the Mender Collective is replaced by the Forgewrights, so the industrialist gets a race; Stonemasons now take the hostile-world colonizing bonus and lose the turret bonus; Veilrunners take the spy bonus and lose the intercept bonus. Each race now has one clean positive and one clean negative.
+
+**Industrialist** *(idea)*: "building ships" first means buying hulls cheaper and faster at shipyards. It could also grow later into building escort fleets or selling ships to other factions. Any more than that is not decided.
+
+**Custom race (decided):** after the 15 presets the player can build their own race with a point-buy screen, as Master of Orion II does. Strengths cost points, and weaknesses give points back. The same one-positive-one-negative balance can be a starting rule, or the screen can allow several of each so long as the points balance *(open)*.
 
 Bonuses are built from a small set of dials (credits, cargo, hull, targeting level, jump range, base cost, prices, intercept chance, research speed), so 15 races stay data, not code. Each race also gets a home region among real stars, a few friendly and unfriendly neighbours, and a short intro text.
 
@@ -292,11 +302,283 @@ flowchart TD
 
 Why a weak ship works with go-to routes: every stop on a long route risks a pirate intercept, so a weak ship plans routes carefully, avoids dangerous systems, and values the targeting computer and escape tools (fast jump spool, decoys, paying off pirates *(idea)*).
 
+### Opening turn: you can't do everything *(Micah's direction, 11 Dec 2026)*
+
+**You start in a small shuttle at a spaceport.** The spaceport has a lot on offer, but what it lets you do depends on your race, background, home planet and shuttle. You start with a small pool of resources and have to choose what to spend them on. One thing is available right away, and the rest has to be earned. This is the first "choose your own adventure" decision, before any story starts.
+
+**A pool of 35 starting options** *(Micah, 11 Dec 2026: 35 different things; the names below are my ideas to react to)*
+
+The game has 35 possible things to spend your starting resources on. You never see all 35. Which ones you are offered depends on your race, your background, and your home ship and planet, and some of them come with randomized details.
+
+| Group | Options |
+| --- | --- |
+| Build and base | 1 Defense base, 2 Mining rig, 3 Shipyard head start, 4 Refinery, 5 Atmosphere processor, 6 Orbital station, 7 Power array |
+| Ships and outfits | 8 Scout ship, 9 Hire escorts, 10 Ship upgrade (targeting computer, armor or a weapon), 11 Cargo hauler, 12 Salvage tug, 13 Escape pod and panic-jump upgrade, 14 Repair drones |
+| Trade | 15 Trade cargo, 16 Contraband stash, 17 Trade license, 18 Trading post at a port, 19 Futures contract (buy now, sell later) |
+| Research and knowledge | 20 Fund research, 21 Buy a blueprint, 22 Survey probe, 23 Atmospheric analysis lab, 24 Hire a scholar |
+| Factions and people | 25 Buy faction standing, 26 Spy network, 27 Hire a crew member, 28 Bounty hunter license, 29 Smuggler contacts, 30 Pay pirate protection, 31 Safe house |
+| Survival and travel | 32 Fuel cache, 33 Jump beacon (cheaper jumps on a route), 34 Life-support kit (survive one hostile atmosphere), 35 Hidden stash (recover cargo if you lose a ship) |
+
+**What decides which ones you see** *(idea for how it works)*:
+- **Race and background.** Each option carries tags. A Veilrunner offers the spy network; a Forgewright offers the shipyard head start; some options are closed to some starts. Only some options are open to each race and background.
+- **Home planet and its atmosphere.** The planet you start on has atmosphere traits. They decide what is possible there: a mining rig needs rock to dig into, an atmosphere processor needs an air to work on, and the life-support kit only matters near a hostile atmosphere. Things the planet can't support simply aren't offered.
+- **Home ship.** Everyone starts in the same small shuttle, so the ship is mostly a limit rather than a filter: the shuttle's small hold and few slots close off things that need more room, like the cargo hauler. Races may still tweak the shuttle a little *(idea)*.
+- **Randomized details.** The option stays the same but its contents are rolled from where you started. A mining rig might produce a metal, a gas or ice depending on the planet. A blueprint might be one of several. A trade cargo might be a different good each time. This is what makes two games with the same race feel different.
+- **Selection (decided):** each player sees exactly **9 options** from the pool of 35, chosen by all the factors above. The game always makes sure a few of the 9 are safe, useful starts so nobody begins with nothing good *(idea)*.
+
+**Orbit actions are free.** Besides spending resources, you can always do things in orbit from the ship view: scan the planet, talk to the port, take a job, trade, and mine or salvage. These cost time (ticks) but not the starting pool.
+
+**One nearby system is open to expand into at the start.** Everything beyond it has to be unlocked.
+
+```mermaid
+flowchart TD
+    A0([Start: small shuttle at a spaceport]) --> A1[Starting resource pool]
+    A1 --> P[Pool of 35 options]
+    P --> F1[Filter by race and background]
+    F1 --> F2[Filter by home planet atmosphere and ship]
+    F2 --> F3[Roll random details, such as what a rig produces]
+    F3 --> N9[Spaceport shows 9 options]
+    N9 --> A2{Spend on one of the options shown}
+    A2 --> C[Orbit actions: scan, trade, take jobs, mine]
+    C --> D[Earn resources and learn things]
+    D --> E{How do you unlock more systems?}
+    E --> F4[Skill tree]
+    E --> F5[Missions]
+    E --> F6[Trade: buy knowledge or tech]
+    E --> F7[Pirated ship: salvage its tech]
+    F4 --> G[Expand into a new system]
+    F5 --> G
+    F6 --> G
+    F7 --> G
+```
+
+**Planets and atmospheres** *(idea)*
+
+Each planet has its own unique set of atmosphere traits. A planet can be breathable, thin, thick, toxic, corrosive, methane-rich, hot, cold, and so on, in its own combination. To build a base or outpost on a planet you need the tech to cope with that planet's traits:
+
+| Atmosphere trait | Needs |
+| --- | --- |
+| Breathable | Nothing special |
+| Thin or none | Sealed habitats |
+| Thick or crushing | Pressure-hardened structures |
+| Toxic | Filtered life support |
+| Corrosive | Resistant materials |
+| Extreme hot or cold | Climate shielding |
+
+So the skill tree, missions, trade and pirated ships don't only give raw power. They give *knowledge of how to live somewhere*, and each new piece of knowledge opens up a new set of planets to expand to. The Stonemasons (hostile-world builder) start with a head start on this.
+
+Real planets (decided earlier) already have real atmosphere data in OpenSpace for the Solar System, but exoplanets only have measured values like mass, size and temperature. We would generate their atmosphere traits from those values, the same way we generate their textures *(see the architecture notes)*.
+
+**The starting spaceport** *(sketch, my ideas to react to)*
+
+The spaceport is where the game opens. It follows the ship-view rule: no walking around, no first-person scenes. You are in the shuttle, in 3D, parked in the port's bay with the planet behind it.
+
+*What you see.* The shuttle sits in a docking bay or on a pad. Around it are the port's structures, other ships coming and going, and the planet in the background. A small prompt reads "Hail the port." Pressing it opens the offer board as a panel over the ship view, as we already decided for all menus.
+
+*What the offer board looks like.* Nine cards in a three-by-three grid:
+
+```text
++-------------------+-------------------+-------------------+
+| Mining rig        | Scout ship        | Trade cargo       |
+| Cost: 40          | Cost: 55          | Cost: 30          |
+| Yields: iron ore  | Reveals: 3 stars  | Goods: spices     |
+| Why: rocky world, | Why: shuttle      | Why: Ledgerfolk   |
+| your background   | has the slot      | race bonus        |
++-------------------+-------------------+-------------------+
+| Buy a blueprint   | Spy network       | Fuel cache        |
+| ...               | ...               | ...               |
++-------------------+-------------------+-------------------+
+| ...               | ...               | ...               |
++-------------------+-------------------+-------------------+
+Pool left: 100        [ Orbit actions ]        [ Confirm ]
+```
+
+Each card shows its name, its cost from your pool, what it gives (with any random details already rolled, so the player knows what they are buying), and a short "why" line that says which race, background, planet or ship factor opened it. The "why" line teaches the player how the filters work.
+
+*Locked options (idea).* A few greyed-out cards from the other 26 could show why they are closed ("needs life support for thin air"). That hints at what the skill tree and later expansion will unlock, and it makes the choice feel bigger than nine. These would not count toward the nine.
+
+*Orbit actions before you choose.* The "Orbit actions" button lets the player scan the planet, read the news, talk to the port or take a small job before committing. Time cost in ticks is still to be decided.
+
+*How the spaceport changes by planet.* The atmosphere sets what kind of port it is, so each start looks and feels different:
+
+| Planet type | Spaceport look |
+| --- | --- |
+| Breathable | Open pads and a town beyond the bay |
+| Thin or none | Sealed domes and pressurized hangars |
+| Thick or crushing | A floating or high-altitude platform |
+| Toxic or corrosive | A tough, armoured port with filtered air locks |
+| Extreme hot or cold | A port built into rock or ice, with shielding |
+
+The port also decides a little of the offer: a floating platform sells different goods and services than a mining dome.
+
+*After the choice.* The player confirms one card, the resources are spent, the port's panel closes, and the shuttle is free to fly. The spaceport remains as the home port: the same panel later becomes the trade, missions and outfitting screen from the pilot loop, so the opening is the first use of a menu the player will see again and again.
+
+```mermaid
+flowchart TD
+    P0([Shuttle parked in the spaceport bay]) --> P1[Prompt: hail the port]
+    P1 --> P2[Offer board opens over the ship view]
+    P2 --> P3[Nine option cards, with cost, rolled details and a why line]
+    P3 --> P4{What now?}
+    P4 -->|Look around first| P5[Orbit actions: scan, news, small job]
+    P5 --> P3
+    P4 -->|Pick a card| P6[Confirm the choice]
+    P6 --> P7[Resources spent, option starts]
+    P7 --> P8[Board closes, shuttle is free to fly]
+    P8 --> P9([Spaceport becomes the home port: trade, missions, outfitting])
+```
+
+**Backgrounds** *(sketch, my ideas to react to)*
+
+A background is who you were before the game starts. You pick one of three that your race offers. It does three small things: it opens a set of starting options, it gives one small perk, and it adds a line of origin text. It never closes the safe starts, and it is not a second race.
+
+To keep 15 races times 3 backgrounds manageable, there are **nine background templates**, each tied to certain options from the pool of 35 (numbers refer to the list above). Every race gets three of them, dressed in its own names.
+
+| Template | Opens these options | Small perk |
+| --- | --- | --- |
+| A. Dockhand | 3 Shipyard head start, 12 Salvage tug, 14 Repair drones | Cheaper repairs early on |
+| B. Scholar | 20 Fund research, 21 Blueprint, 22 Survey probe, 23 Analysis lab, 24 Hire a scholar | First skill point comes sooner |
+| C. Smuggler | 16 Contraband, 26 Spy network, 29 Smuggler contacts, 30 Pirate protection | Fewer early pirate intercepts |
+| D. Colonist | 1 Defense base, 2 Mining rig, 5 Atmosphere processor, 7 Power array | Cheaper first base |
+| E. Soldier | 9 Escorts, 13 Escape pod, 28 Bounty hunter license, 31 Safe house | Starts with a better targeting assist |
+| F. Merchant heir | 15 Trade cargo, 17 Trade license, 18 Trading post, 19 Futures contract | Better early sell prices |
+| G. Prospector | 2 Mining rig, 4 Refinery, 11 Cargo hauler, 6 Orbital station | Rolled rig output is better |
+| H. Diplomat's aide | 25 Faction standing, 27 Crew member, 17 Trade license, 31 Safe house | Starts with a little standing with one faction |
+| I. Wanderer | 8 Scout ship, 33 Jump beacon, 34 Life-support kit, 35 Hidden stash | Slightly longer jump range |
+
+**Always open to everyone (the safe starts):** 10 Ship upgrade, 15 Trade cargo and 32 Fuel cache. These are what guarantees nobody opens with nothing useful.
+
+**Backgrounds by race** (letter is the template; names are working titles):
+
+| Race | Background 1 | Background 2 | Background 3 |
+| --- | --- | --- | --- |
+| Ledgerfolk | Counting-house heir (F) | Guild envoy's aide (H) | Back-alley bookkeeper (C) |
+| Caravan Kin | Convoy brat (F) | Route scout (I) | Ore hauler (G) |
+| Tollwrights | Gatekeeper's child (F) | Customs clerk (H) | Gate mechanic (A) |
+| Lumen Scholars | Apprentice (B) | Lab tech (A) | Academy liaison (H) |
+| Deep Cartographers | Survey pilot (I) | Star-chart scribe (B) | Probe wrangler (G) |
+| Archivists | Record keeper (B) | Wreck picker (G) | Vault mechanic (A) |
+| Hearthwrights | Settlement kid (D) | Builder's apprentice (A) | Market steward (F) |
+| Seedborn | Greenhouse hand (D) | Seed-bank scholar (B) | Pilgrim (I) |
+| Stonemasons | Dome builder (D) | Quarry foreman (G) | Wall guard (E) |
+| Ironhands | Fleet cadet (E) | Forge hand (A) | Mine escort (G) |
+| Skyhawk Clans | Clan pilot (E) | Racer (I) | Pass runner (C) |
+| Forgewrights | Yard apprentice (A) | Hull broker (F) | Design student (B) |
+| Veilrunners | Informant (C) | Quiet envoy (H) | Shadow courier (I) |
+| Reaver Kin | Raider cub (C) | Boarding hand (E) | Chop-shop kid (A) |
+| Drifters | Long-haul wanderer (I) | Scrap prospector (G) | Border runner (C) |
+
+**How it combines.** The 9 options you are offered come from the pool of 35 like this: the three safe starts, the options your background opens, the options your race's bonus opens (a Veilrunner's spy network, a Forgewright's shipyard head start), then everything is cut by what the planet and shuttle allow, and the game fills the nine slots from what is left. A background opens roughly four to five options, so with the race and safe ones there is always plenty to fill nine.
+
+**Why it works for the story.** The same race can start as three kinds of person, and the same background appears in several races with different flavor. A Dockhand Forgewright and a Dockhand Tollwright share the options but not the home, the neighbours or the intro text.
+
+### Skill tree *(sketch, my ideas to react to)*
+
+The skill tree is the player's personal knowledge and abilities. It is not the same as ship outfits (things bolted onto the ship) or research (new ship tech for the galaxy). A skill is something the *pilot* knows how to do.
+
+**How you learn skills.** You don't just spend points. From your direction, expansion and new abilities are *learned*, and there are three ways to learn them:
+
+| Source | How it works | Example |
+| --- | --- | --- |
+| Missions | A job teaches you something as its reward | A rescue mission teaches you how to fly in a debris field |
+| Trade | You buy knowledge, a manual or a trainer's time | Buy a manual on sealed habitats at a port |
+| Pirated ships | Capture or salvage a ship and you learn from its systems | Salvaging a pirate cruiser reveals how its shields cope with corrosive air |
+
+Learning a skill makes it *available*. Then a skill point or credits finish the job *(idea; the exact cost is open)*. That way a player can't just grind points to get everything, and the sources you pick shape your path. It also means the way you play decides what you can become, which is the "choose your own adventure" idea again.
+
+**Six branches**, matching the playstyles we already have:
+
+```mermaid
+flowchart TD
+    R((Skill tree)) --> PI[Pilot]
+    R --> TR[Trader]
+    R --> SC[Scientist]
+    R --> BU[Builder]
+    R --> SH[Shadow]
+    R --> DI[Diplomat]
+
+    PI --> PI1[Tight turns]
+    PI --> PI2[Targeting assist training]
+    PI --> PI3[Missile handling]
+    PI3 --> PI4[Fire and forget]
+
+    TR --> TR1[Haggling]
+    TR --> TR2[Bulk loading]
+    TR --> TR3[Route planning]
+    TR3 --> TR4[Safe convoy routes]
+
+    SC --> SC1[Sensor reading]
+    SC --> SC2[Salvage analysis]
+    SC --> SC3[Atmosphere science]
+    SC3 --> SC4[Blueprint decoding]
+
+    BU --> BU1[Base building]
+    BU --> BU2[Outpost management]
+    BU --> BU3[Environment engineering]
+    BU3 --> BU4[Hostile world outposts]
+
+    SH --> SH1[Quiet running]
+    SH --> SH2[Contraband handling]
+    SH --> SH3[Espionage]
+    SH3 --> SH4[Sabotage]
+
+    DI --> DI1[Negotiation]
+    DI --> DI2[Faction etiquette]
+    DI --> DI3[Crew leadership]
+    DI3 --> DI4[Escort fleets]
+```
+
+**The expansion link.** The key tie to the planets and atmospheres design: the *Environment engineering* sub-branch under Builder, plus *Atmosphere science* under Scientist, are what unlock new kinds of planets. Each atmosphere trait has a skill that lets you settle it:
+
+| Atmosphere trait | Skill that unlocks it |
+| --- | --- |
+| Thin or none | Sealed habitats |
+| Thick or crushing | Pressure hardening |
+| Toxic | Filtered life support |
+| Corrosive | Resistant materials |
+| Extreme hot or cold | Climate shielding |
+
+Learning these through missions, trade or a pirated ship is how a player gets beyond the first nearby system. This is where the three learning sources matter most.
+
+**Races and the tree.** A race can make some branches cheaper or faster to learn (Forgewrights in Builder, Lumen Scholars in Scientist, Veilrunners in Shadow). Races keep their one positive and one negative; the tree is where they become specialists.
+
+**Factions and the tree.** Joining a faction late in the game unlocks that faction's top skill, one per faction, at the end of a branch *(idea)*:
+
+| Faction | Top skill *(working names)* | Branch |
+| --- | --- | --- |
+| The Concord | Fleet command | Diplomat or Pilot |
+| The Free Reach | Hidden networks | Shadow |
+| The Corsair Syndicate | Raider tactics | Pilot or Shadow |
+| The Merchant League | Market mastery | Trader |
+| The Survey Order | Deep survey | Scientist |
+
 **Scope warning.** 15 races is a lot of content. Keeping races as data (a few stats plus short text) and making the story depend mostly on the faction choice keeps the work reasonable. Starting with about 6 races and growing to 15 later is a fair plan.
 
 Questions to answer before writing scenes: who is the player, what do they want in the first ten minutes, and what is the thing in the galaxy that changes?
 
-## 6. Open questions
+## 6. Ideas from the reference games *(suggestions, not decisions)*
+
+Added 11 Dec 2026. Mechanics drawn from Maelstrom, Escape Velocity Nova, Masters of Orion and Starfield. We take how things work, not names, art or lore, so the setting stays original. **Suggested first four** are marked with a star.
+
+| Idea | Drawn from | What it is | Fits with |
+| --- | --- | --- | --- |
+| ★ Panic jump | Maelstrom | One emergency escape per zone visit. Instant, but risky: you may land in a random neighbouring system or take hull damage. | Weak start, pirate intercepts on go-to routes |
+| Pickups | Maelstrom | Destroyed ships and asteroids drop shield, ammo and repair pickups. | Weak start, arcade feel |
+| Standing and wanted status | Nova | Each faction tracks how it feels about you. Kills and contraband lower it; fines and bribes repair it. | Faction rivalries, outlaw races, intercept tolls |
+| ★ Hired escorts | Nova | Pay for wingmen on a go-to route to lower the intercept chance. | Weak start, go-to routes |
+| Disable and plunder | Nova | Knock out an enemy's engines, then loot its cargo instead of destroying it. | Weak ships, combat rewards that aren't only kills |
+| Mission chains with carry-over | Nova | Results of early jobs unlock or lock later missions. Each race has a hidden thread only it can start. | Race choice, faction choice |
+| Research as a choice | Masters of Orion | Finishing research offers a few options, so two players end up with different ships. Scholar races get more options or finish faster. | Research races, ship outfits |
+| Diplomacy between factions | Masters of Orion | Faction relations shift each galaxy tick: treaties, wars, trade deals. These create missions and change which zones are dangerous. | Galaxy ticks, faction missions |
+| Custom race (decided) | Masters of Orion II | After the 15 presets, a point-buy screen: take strengths, pay for them with weaknesses. | Races kept as data |
+| Espionage and sabotage | Masters of Orion (Darloks) | Spy and sabotage missions against rival factions, outposts and shipments. | Veilrunners, the Free Reach and the Corsair Syndicate |
+| Hostile-world colonizing | Masters of Orion (Silicoids) | A race that builds bases and outposts on worlds others can't. | Stonemasons, outposts |
+| ★ Outposts as supply chains | Starfield | Each outpost extracts one resource that you haul to other outposts or sell. Pirates raid the lanes between them. | Colonization, trade, go-to routes, defense bases |
+| ★ Background pick | Starfield | A short extra choice at the start, three options, on top of your race. 15 races times 3 backgrounds gives 45 starts. | Race choice, cheap variety |
+| Crew as outfits | Starfield | Crew members fill ship slots, give bonuses and speak through short text comms. No on-foot scenes. | Ship-view-only rule, outfitting |
+
+Why the supply-chain idea matters most: it joins four things we have been designing separately. Outposts feed trading, go-to routes carry the goods, pirates attack the lanes, and defense bases protect them. If we keep only one idea from this list, that should be it.
+
+## 7. Open questions
 
 1. **Galaxy clock:** per jump, with long jumps costing several ticks (decided, section 2). Still open: how many ticks per distance, and does parking at a station cost one?
 2. **Defense bases:** maintenance and destruction are decided. Open: what does maintenance cost (credits, supplies you deliver, repair visits), what happens to an unmaintained base (decays, shuts down, goes to pirates), can it be rebuilt, and how many can you hold? Does upkeep tick per jump like everything else?
@@ -309,9 +591,11 @@ Questions to answer before writing scenes: who is the player, what do they want 
    - **Ammo and heat:** do the three weapon types have different limits (unlimited guns, charged lasers, finite missiles)?
    - **Free camera:** what moves it (mouse, keys), and does it snap back behind the ship?
 5. **Win condition:** a story ending, a score, or open-ended play?
-5a. **Races:** do they differ only by bonuses, or also by looks, ships and story? Can a race change how other races treat you? Which bonuses are too strong or too weak?
+5a. **Races:** do they differ only by their positive and negative, or also by looks, ships and story? How does the custom race screen balance points, and can it break the one-positive-one-negative rule? Can a race change how other races treat you? Which bonuses are too strong or too weak?
 5b. **Factions:** what does joining cost, can you leave, and how do the five rivals relate? Is staying independent a sixth path?
 5c. **Colonization:** a base can grow into an outpost that earns income (decided). Open: how many jumps of upkeep before it grows, what it produces and how much, what it needs (supplies, protection), what happens if pirates or a rival faction take it, and how many outposts you can hold.
 5d. **Weak start:** how weak, and for how long? What is the first escape tool when a pirate shows up, and is there a safe starting zone?
+5f. **Opening turn and atmospheres:** 35 starting options, filtered by race, background, home planet and ship, with random details (decided). Open: how big is the pool of resources and what does each option cost? Are locked cards shown, and do they count outside the nine? Do orbit actions before choosing cost ticks? Do ports differ in what they sell as well as how they look? Are the nine background templates right, and are some races missing a natural fit? How much origin text does each background need? How many atmosphere traits exist and how do they combine per planet? For real planets, do we use real data or invent traits for balance? What exactly counts as an orbit action, and does it cost ticks?
+5e. **Skill tree:** wanted (decided), learned through missions, trade or pirated ships (decided, sketched in section 5). Open: after you learn a skill, does it cost points, credits or both? How many skills per branch and how many tiers? Are the six branches right? How exactly does a pirated ship teach a skill (random, or tied to its type)? How much does a race make a branch cheaper?
 6. **Single player first?** The architecture notes assume yes, with spectator mode later.
 7. **Platform:** still unresolved from the architecture notes. OpenSpace does not run on macOS, so builds need Windows or Linux.
