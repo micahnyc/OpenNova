@@ -43,13 +43,17 @@ You are a pilot in a real-star galaxy. Up close you fly, trade and fight around 
     | 3 | about 30° | most of the zone | near instant | several | priority order, fire-and-forget missiles |
 
   - **How each weapon uses it:** guns get a small bullet bend, lasers snap to the best target in the cone, and missiles need a lock before they home.
+- **Every game starts very differently.** Race, background, a large random roll and the spaceport offers all combine, so no two starts are alike. Starts are balanced by overall value (decided), not by being similar.
 - **Two identity choices.** A race at the start (15 of them, each with a unique bonus) and a faction late in the game (one of 5: government, rebels, pirates, traders and researchers). Everyone starts in a weak ship so early fighting is discouraged. See the storyboard section.
 - **Races peak at different times.** Some are strongest early, some mid-game, and some late. See the race pacing table. A late race's minuses fade over time.
 - **Custom races are an option** on top of the 15 presets. Every preset race has two pluses and two minuses, and no two share the same combination. An industrialist race (better at building ships) is part of the roster.
 - **You cannot do everything on the first turn.** The player spends a small starting pool on one main thing (one of the options offered from a pool of 35: a base, a scout ship, industry and so on), and can always do things in orbit. One nearby system is open for expansion at the start; after that, expansion is unlocked through the skill tree, missions, trade, or a pirated ship. Each planet has a unique set of atmosphere traits that decide what tech you need to settle it. See the storyboard section.
 - **Background pick is in.** On top of race, the player picks a background (three options per race). Race and background decide which starting options are open to them.
 - **Society is part of the skill tree.** Politics and religion keep outpost populations growing and happy. **Population is also the ground force:** the people of an outpost are its troops, and happiness decides how well they fight.
+- **You can betray a faction.** At set points in an arc the player can bail and betray the faction, with its own reward and its own lasting repercussion.
+- **Factions are joined mid game, each with its own story arc and a unique ship weapon and skill.** Five factions, five arcs, one shared backdrop (idea), plus a sixth path for independents with its own arc and signature weapon and skill.
 - **A skill tree is part of the game** (Micah, 11 Dec 2026). Details not decided; see the open questions.
+- **Two ways to grow.** Building (bases and outposts, with modest upkeep at first, not available to every race and background) and conquering (take other systems and collect tribute). A player can do either or both.
 - **Bases can grow into outposts.** Colonization is a race strength, not a separate management game: a well-kept base can become an outpost that earns credits or research each jump.
 - **Colonies become defense bases.** The player can build and hold defense bases; there is no colony management. **Bases need maintenance and can be destroyed.** Upkeep and loss give pirates a reason to raid and the player a reason to keep coming back.
 
@@ -293,7 +297,7 @@ Races are not all strong at the same time. Some are best for the early game, som
 
 **Industrialist** *(idea)*: "building ships" first means buying hulls cheaper and faster at shipyards. It could also grow later into building escort fleets or selling ships to other factions. Any more than that is not decided.
 
-**Custom race (decided):** after the 15 presets the player can build their own race with a point-buy screen, as Master of Orion II does. Strengths cost points, and weaknesses give points back. The same two-pluses-two-minuses balance can be a starting rule, or the screen can allow other mixes so long as the points balance *(open)*.
+**Custom race (decided):** after the 15 presets the player can build their own race with a point-buy screen, as Master of Orion II does. Strengths cost points, and weaknesses give points back, using the same points-per-item system as the starting kit (see below). The presets use two pluses and two minuses, but the custom screen can use other mixes as long as the points balance. **Custom races do not have a set early, mid or late peak (decided, Micah, 11 Dec 2026): the way the player plays decides it.** Presets have a built-in peak, but a custom race has no fade or growth built in; its pluses and minuses act the same all game. **A custom race can take at most four pluses and four minuses (decided, Micah, 11 Dec 2026),** and the points must still balance.
 
 Bonuses are built from a small set of dials (credits, cargo, hull, targeting level, jump range, base cost, prices, intercept chance, research speed), so 15 races stay data, not code. Each race also gets a home region among real stars, a few friendly and unfriendly neighbours, and a short intro text.
 
@@ -354,7 +358,7 @@ The game has 35 possible things to spend your starting resources on. You never s
 **What decides which ones you see** *(idea for how it works)*:
 - **Race and background.** Each option carries tags. A Veilrunner offers the spy network; a Forgewright offers the shipyard head start; some options are closed to some starts. Only some options are open to each race and background.
 - **Home planet and its atmosphere.** The planet you start on has atmosphere traits. They decide what is possible there: a mining rig needs rock to dig into, an atmosphere processor needs an air to work on, and the life-support kit only matters near a hostile atmosphere. Things the planet can't support simply aren't offered.
-- **Home ship.** Everyone starts in the same small shuttle, so the ship is mostly a limit rather than a filter: the shuttle's small hold and few slots close off things that need more room, like the cargo hauler. Races may still tweak the shuttle a little *(idea)*.
+- **Home ship.** Everyone starts in a small, weak shuttle, but its exact stats vary slightly by race and background (see the starting kit below). The shuttle still limits what you can do: a small hold and few slots close off things that need more room, like the cargo hauler.
 - **Randomized details.** The option stays the same but its contents are rolled from where you started. A mining rig might produce a metal, a gas or ice depending on the planet. A blueprint might be one of several. A trade cargo might be a different good each time. This is what makes two games with the same race feel different.
 - **Selection (decided):** each player sees exactly **9 options** from the pool of 35, chosen by all the factors above. The game always makes sure a few of the 9 are safe, useful starts so nobody begins with nothing good *(idea)*.
 
@@ -500,6 +504,64 @@ To keep 15 races times 3 backgrounds manageable, there are **nine background tem
 | Drifters | Long-haul wanderer (I) | Scrap prospector (G) | Border runner (C) |
 
 **How it combines.** The 9 options you are offered come from the pool of 35 like this: the three safe starts, the options your background opens, the options your race's bonus opens (a Veilrunner's spy network, a Forgewright's shipyard head start), then everything is cut by what the planet and shuttle allow, and the game fills the nine slots from what is left. A background opens roughly four to five options, so with the race and safe ones there is always plenty to fill nine.
+
+**Starting kit: money, fuel and shuttle (Micah, 11 Dec 2026)**
+
+Your starting money, starting fuel and starting ship all come from the combination of your race and your background, with large variations on top. Two Ledgerfolk with different backgrounds start with very different kits, and two players with the same combination can start noticeably differently.
+
+*How it works (idea):*
+- **Base kit (decided: small to medium, depending on the choices made at the outset).** The kit is a small shuttle with a small to medium amount of money and fuel. Which end of that range you get depends on your race and background choices.
+- **Race changes it (decided: highly varying).** The race's pluses and minuses shape the kit, and the differences between races are big. Lumen Scholars and Archivists start with less money; Caravan Kin get a bigger hold and cheap fuel; Drifters keep their fuel longer; Deep Cartographers start with a longer jump range but a more fragile hull.
+- **Background changes it (decided: highly varying).** A Merchant heir starts with more money, a Dockhand with a better-repaired shuttle, a Soldier with a sturdier hull and a small targeting assist, a Wanderer with extra fuel and range, a Prospector with a bigger hold.
+- **Variation (decided: large).** A large random roll on money, fuel and shuttle stats, so two games with the same race and background can start in clearly different places. This makes every start feel different, but it also means some starts are luckier than others, which the design goal below handles by balancing the total value of a start, not by setting a floor.
+- **Starting money is the opening pool.** The money you start with is the pool you spend at the spaceport, so it also sets which of the nine offers you can afford.
+
+**Design goal (decided, Micah, 11 Dec 2026): the start of every game should be very unique.** Race, background, a large random roll and the nine spaceport offers all push in different directions, so no two games open alike. Ways to protect that uniqueness without making some starts unplayable *(ideas)*:
+- **Same value, different shape (decided: starts are unique but balanced).** Instead of a hard floor, each start gets roughly the same total value, spread unevenly. A poor start in money might come with lots of fuel, a good contact or a strong shuttle. Luck changes the shape of the start, not how good it is overall.
+- **A starting twist.** Each start also gets one distinctive hook, such as a debt, a rumour about a nearby system, a contact at the port, a damaged or unusual shuttle part, or a rival who already knows you. The hook is the story seed for the first hour and makes starts feel personal.
+- **Keep the safe options.** The three always-offered options (ship upgrade, trade cargo, fuel cache) still guarantee a way forward even for an odd start.
+
+**Measuring value: points per item (decided, Micah, 11 Dec 2026).** Every item in a start has a point value: a race bonus, a race penalty, a background perk, an amount of money, a tank of fuel, a shuttle part, a starting twist. Good things cost points, and bad things give points back. A start is balanced when its items add up to the same total. Because it is points, the **custom race screen uses the same system**, so the preset races, the random start roll and the custom race are all built the same way.
+
+*Point values (made-up numbers to react to):*
+
+| Item | Points |
+| --- | --- |
+| Strongest hull | +5 |
+| Fastest research | +5 |
+| Master spies | +5 |
+| Can build on hostile worlds | +5 |
+| Best sell prices | +4 |
+| Largest cargo hold | +4 |
+| Longest jump range | +4 |
+| Extra missile damage | +4 |
+| More trade contracts | +3 |
+| Cheap fuel | +3 |
+| Free slow self-repair | +3 |
+| Thin hull | -4 |
+| Poor research | -4 |
+| One fewer weapon slot | -4 |
+| Low starting credits | -3 |
+| Slow top speed | -3 |
+| Weapons cost more | -3 |
+| Wanted in order-keeping systems | -5 |
+
+*How the presets use it.* A preset race is a set of items that nets to zero. For example, Ledgerfolk: best sell prices (+4) and more trade contracts (+3) are balanced by thin hull (-4) and weapons cost more (-3). Caravan Kin: largest cargo hold (+4) and cheap fuel (+3) against one fewer weapon slot (-4) and slow top speed (-3). Backgrounds and the random starting kit use the same points, so a start with a big money roll gets less elsewhere, and a poor one gets a twist or a good contact.
+
+*How the random start roll uses it.* The game draws random items from the pool until the value reaches the budget. This is how "same value, different shape" works: the items change every time, the total does not.
+
+*How the custom race uses it.* The player starts at zero and builds a race by taking pluses and paying for them with minuses, until the points balance. Custom races follow the same rules as presets, so none can be better than a preset, only different. For example: strongest hull (+5) and extra missile damage (+4) paid for with slow turning (-3), poor trade prices (-3) and low starting credits (-3). That custom race has two pluses and three minuses and is balanced, and is within the limit of four of each.
+
+*Example (made-up numbers):*
+
+| Combination | Money | Fuel | Shuttle |
+| --- | --- | --- | --- |
+| Ledgerfolk, Counting-house heir | High | Normal | Thin hull, normal hold |
+| Caravan Kin, Convoy brat | Normal | High | Large hold, one fewer weapon slot |
+| Ironhands, Fleet cadet | Low | Normal | Strong hull, slow turning |
+| Veilrunners, Informant | Low | Normal | Small hold, quiet systems |
+| Drifters, Long-haul wanderer | Normal | Very high | Self-repair, few contacts |
+| Lumen Scholars, Apprentice | Very low | Normal | Normal shuttle, better sensors *(idea)* |
 
 **Why it works for the story.** The same race can start as three kinds of person, and the same background appears in several races with different flavor. A Dockhand Forgewright and a Dockhand Tollwright share the options but not the home, the neighbours or the intro text.
 
@@ -647,7 +709,84 @@ flowchart TD
 
 The result is shown as a few lines of text, with losses and what happened to the outpost.
 
+**Invasion methods come from your skills (Micah, 11 Dec 2026)**
+
+How you take a planet or outpost depends on the skills you have at that moment. The choices on the landing panel are not the same for everyone: each skill you have opens an approach, and a player with few skills has only the plain assault. The same goes for defenders, whose skills open ways to defend. This makes the skill tree matter on the battlefield and gives every build its own style of conquest.
+
+| Approach | Skills that open it *(ideas)* | What it does |
+| --- | --- | --- |
+| Direct assault | Basic, always available (Boarding parties improve it) | Land troops and fight it out; formula decides |
+| Orbital bombardment | Weapons (Armor piercing, Overcharge), Targeting | Weaken turrets and troops first, but risks angering the population |
+| Boarding and capture | Leadership and Crew (Boarding parties, Captured ship crews) | Take ships and stations in orbit, then land |
+| Sabotage | Espionage and Sabotage (Sabotage basics, Outpost sabotage) | Knock out turrets, shields or supplies before the landing |
+| Infiltration | Smuggling and Stealth, Espionage (Infiltration, Deep cover) | Slip troops in quietly; strong against a weak garrison |
+| Blockade and starve | Logistics (Blockade running, Supply routes), Exploration (Safe stops) | Cut supply lanes until the outpost's happiness and troops drop |
+| Propaganda and unrest | Politics (Propaganda), Religion (Doctrine, Moral authority) | Turn the population against its rulers, so its troops fight worse |
+| Terms and diplomacy | Diplomacy (Negotiation, Treaty talks, Mediation) | Offer terms; if accepted, no fight and the system becomes a tribute system |
+| Technical advantage | Science and Research, Environment (Hazard suits, Hostile world outposts) | Use the planet's atmosphere or special tech against the defenders |
+
+*How it plays:* the landing panel lists only the approaches the player's skills allow, with the formula effect and a short risk note for each. The player picks **one**, then the formula resolves it. A player who has a race skill or an acquired skill that allows combining can pick **two**, such as sabotage plus assault. Some approaches combine well, and some fail against certain defenders (propaganda does little against a happy, devout garrison).
+
+*Risks are shown, results are not guaranteed (decided, Micah, 11 Dec 2026).* Before you commit, the panel shows each approach's likely effect and its risks and counters. The result still has some uncertainty, so a risky plan can fail even when the numbers look good, and a long shot can sometimes land. Good scouting makes the displayed numbers more accurate.
+
+*Visibility (decided).* Both sides can see what the other has. A defender sees the skills and forces an attacker brings, and an attacker sees the defender's, so a landing is a contest of open information and good preparation, not hidden tricks. *(Open: how they see it; see the open questions.)*
+
+*Scouting (decided): three ways to find out about a target.*
+
+| Way | How it works | Trade-offs *(ideas)* |
+| --- | --- | --- |
+| Pay someone | Buy navigation data and intel from a port, broker or faction | Quick and safe, costs credits, and the data may be old or wrong |
+| Explore it yourself | Fly there and look, using sensors and orbit actions | Accurate and free, but takes ticks and exposes you to defenders and pirates |
+| Wingman scout | Build and send a scout ship ahead | Reusable and keeps you safe; costs a ship and time, and scouts can be shot down |
+
+Skills help each way: Sensor reading, Long-range scan and Cargo scan in Targeting and Sensors, Survey scans in Exploration, Informants and Eavesdropping in Espionage and Sabotage, and Hire escorts or Fleet orders in Leadership and Crew for wingmen.
+
+*Defenders have skills too.* An outpost's owner can have counters: Public order against unrest, Counter-espionage against sabotage, Defense grids against bombardment, Diplomacy against terms. So an attack is a contest between two skill sets, and scouting a target before you strike matters.
+
+
 **Sample skills that touch the army** *(from the existing lists)*: Public order, Emergency powers, Festivals, Chaplains, Moral authority, Boarding parties, Crew training, Morale, Defense grids and Turret placement.
+
+**Two ways to grow: build or conquer (Micah, 11 Dec 2026)**
+
+Not everyone wants to be a base-builder. The game supports two main ways to grow, and a player can mix them.
+
+```mermaid
+flowchart TD
+    S([Player grows beyond the shuttle]) --> Q{Which path?}
+    Q -->|Build| B1[Defense base, then outpost]
+    B1 --> B2[Pay modest upkeep, keep people happy]
+    B2 --> B3[Output and safe supply lanes]
+    Q -->|Conquer| C1[Build up the ship and fleet]
+    C1 --> C2[Take a system by force or terms]
+    C2 --> C3[System pays tribute each tick]
+    C3 --> C4[Garrison it, keep it content, or lose it]
+    B3 --> M[Mix both if you like]
+    C4 --> M
+```
+
+*Base upkeep (decided: modest at first).* A new base costs little to keep going, so early players aren't buried. Upkeep rises with size (more turrets, more people, more outposts) and is paid each tick in credits and supplies *(idea)*. An unpaid base decays in steps: turrets weaken, then it shuts down, then it is open to pirates or unrest. Your race and background change the numbers (Hearthwrights cheapest, and others pay more).
+
+*Not everyone is allowed to build.* Some races and backgrounds don't open base-building at the start, or make it costly:
+- **Locked or costly:** Reaver Kin, Veilrunners and Drifters (outlaw and wanderer starts), and the Soldier, Smuggler and Wanderer backgrounds, don't get the defense base or mining rig offered in the spaceport. They can unlock base-building later through the Bases and Outposts skills, at a higher price.
+- **Natural builders:** Hearthwrights, Seedborn, Stonemasons and the Colonist background are cheapest and offered a base right away.
+- **Everyone else** can build, at the normal price.
+
+*The solo path: build the ship, take systems, collect tribute.* A player who skips bases invests in the ship and fleet, takes other systems by force or by terms, and those systems pay tribute to them. This is the conquest side, and it ties into things we already have:
+- **How you take a system:** win the orbit fight, then the landing by formula plus choices. "Terms accepted" in the landing flow is the peaceful route to a tribute system.
+- **What tribute is:** each conquered system helps you in a way you choose (decided, Micah, 11 Dec 2026), see the table below, not just credits. Happy, well-run systems pay more. A conquered system's happiness and troops matter, so a harsh conqueror gets less and risks revolt. Politics (Taxation, Public order), Religion and Diplomacy (Treaty talks) are the skills that make tribute reliable.
+
+| Tribute type | What the system gives each tick *(ideas)* | Best when |
+| --- | --- | --- |
+| Science | Research progress, faster skill learning, blueprints and discoveries | The system has scholars or rich data |
+| Military | Troops for your garrisons, escort ships, a share of new ships | The system has a large, fierce population |
+| Trade | Credits, goods, better prices at its port | The system has a busy port or rich resources |
+| Other *(idea)* | Supplies (fuel, ammo, food), or information about rivals | The player wants a steady base for travel or spying |
+
+Each system has natural strengths set by its people, its planet and its atmosphere, so choosing is a real trade-off: asking a system for what it is poor at gives little, and changing the type later costs time and goodwill. The player can set a different type for each system, so an empire can be a mix of science worlds, military worlds and trade worlds. Races help here: Lumen Scholars and Archivists get more from science worlds, Ironhands from military ones, Ledgerfolk and Caravan Kin from trade ones.
+
+- **Holding it:** you need a garrison. Troops come from your boarding parties and captured crews (Leadership and Crew). Rivals and pirates can try to take it back, and an unhappy system can rebel.
+- **Who it suits:** Ironhands, Skyhawk Clans and Reaver Kin on the combat and outlaw side. The Corsair Syndicate and the Concord both reward conquest in different ways (raiding versus order).
+- **Skills it uses:** Weapons, Defense and Armor, Leadership and Crew (Fleet command, Boarding parties), Politics (Taxation) and Diplomacy.
 
 **The expansion link.** The key tie to the planets and atmospheres design: category 15, *Environment*, is what unlocks new kinds of planets, with help from *Science and Research*. Each atmosphere trait has a skill that lets you settle it:
 
@@ -674,6 +813,88 @@ Learning these through missions, trade or a pirated ship is how a player gets be
 | The Survey Order | Deep survey | Science and Research |
 
 **Scope warning.** 15 races is a lot of content. Keeping races as data (a few stats plus short text) and making the story depend mostly on the faction choice keeps the work reasonable. Starting with about 6 races and growing to 15 later is a fair plan.
+
+### The five factions: joining mid game, story arcs and signature rewards *(Micah's direction, 11 Dec 2026; the story ideas below are mine)*
+
+You join a faction in the **mid game**, not the late game. Each faction has its own story arc, and each one gives the player a **unique ship weapon and a unique skill** that nobody else can get. Names are original working titles. All of it is played in the ship view, through missions, comms and short text: no first-person scenes.
+
+**A shared backdrop (idea).** To make five different stories feel like one galaxy, they can all be about the same event, seen from five sides: a newly found route into a far, unclaimed region of the real star map. Everyone wants something from it, and the player's faction decides what they do about it. The route is a placeholder and can be changed.
+
+```mermaid
+flowchart TD
+    M0([Mid game: you have routes, contacts and some standing]) --> M1[A faction notices you and offers an invitation]
+    M1 --> M2{Join, decline, or stay independent?}
+    M2 -->|Join| A1[Chapter 1: prove yourself with faction missions]
+    A1 --> A2[Chapter 2: the faction's plan for the new route]
+    A2 --> A3[Chapter 3: a hard choice that changes the galaxy]
+    A1 --> BT[Option: bail and betray the faction]
+    A2 --> BT
+    A3 --> BT
+    BT --> BT1[Betrayal reward and lasting repercussion]
+    BT1 --> A5[Ending: outcast of that faction]
+    A3 --> A4[Ending: faction rank, signature weapon and skill, new missions]
+    M2 -->|Stay independent| I1[Independent arc: broker between the factions]
+    I1 --> A4
+    M2 -->|Decline or ignore| I0[Prompt: join a power or go your own way?]
+    I0 --> M2
+```
+
+**How you get in (ideas):** an invitation comes from standing with the faction (missions and reputation), plus a skill or two, plus a quiet condition the faction cares about (the Concord wants a clean record, the Corsair Syndicate wants a bounty or a raid). Your race can open or close doors: the Reaver Kin and Veilrunners get a warmer welcome from the Corsairs and the Free Reach, and a cold one from the Concord. A joined faction's rivals become harder to deal with.
+
+| Faction | Their view of the new route | Story arc (three chapters) | Signature weapon *(idea)* | Signature skill |
+| --- | --- | --- | --- | --- |
+| **The Concord** (government) | Regulate it. Law and order must come first. | 1: Enforce a blockade of a lawless sector. 2: Escort a survey convoy while rebels and pirates strike. 3: Choose between a harsh crackdown and a deal that gives some freedom. | **Lawbringer array**: a beam that disables engines without destroying the ship, so you can capture and plunder safely | Fleet command |
+| **The Free Reach** (rebels) | Keep it free. No one should own it. | 1: Sabotage a Concord toll station. 2: Smuggle a hidden fleet through the route. 3: Choose between a rising that could start a war and a quiet network that could outlast it. | **Jammer burst**: a pulse that knocks out shields and turrets for a short time, making sabotage and invasions easier | Hidden networks |
+| **The Corsair Syndicate** (pirates) | Take it. Plunder what is there. | 1: Prove yourself with a raid on a rich convoy. 2: Take an outpost and hold it against a counterattack. 3: Choose between splitting the loot with the crew and giving a cut to a powerful backer who could bring order or ruin. | **Grapple harpoon**: a line that locks onto a ship, drags it close and sets up a boarding action | Raider tactics |
+| **The Merchant League** (traders) | Trade through it. Who controls the lanes controls the profits. | 1: Run a high-value contract through a dangerous system. 2: Build supply depots along the new route. 3: Choose between a fair market that grows slowly and a monopoly that pays fast but makes enemies. | **Escort drone swarm**: a defensive cloud of drones that guards your ship and any convoy you lead | Market mastery |
+| **The Survey Order** (researchers) | Understand it. What is out there, and is it safe? | 1: Survey a strange system and recover data. 2: Decode what the data says about the route. 3: Choose between sharing what you found, which could start a rush, and keeping it secret, which could protect or doom people. | **Resonance lance**: a beam that damages and also marks a target, so your other weapons hit it harder | Deep survey |
+
+**What each unlock is for (ideas):** the weapons give each faction a different style of play (disable and capture, jam and invade, board, escort, mark and focus). The skills match the earlier top-skill table, and each sits at the end of a branch in its category. Both are only available through the faction, so no other player can get them without joining.
+
+**The sixth path: the Independents (decided, Micah, 11 Dec 2026).** A player who joins no faction gets an arc of their own, with a signature weapon and skill like the five factions. It is built around being a free agent in a galaxy of five powers. Working title: *the Unbound*.
+
+| Path | Their view of the new route | Story arc (three chapters) | Signature weapon *(idea)* | Signature skill |
+| --- | --- | --- | --- | --- |
+| **The Independents** (free agents) | Keep it open. A route nobody owns can serve everyone. | 1: Take jobs from all five factions without picking a side. 2: Broker a truce between two rivals as the route crisis grows. 3: Choose whom to back, or hold the route open under a neutral charter that every power must respect. | **Adaptive array**: a weapon that switches between modes (disable, jam, mark, board), but weaker in each than the faction's own version | Free agent: take missions from any faction with no standing penalty, and keep small perks from each |
+
+*How you enter it (decided, Micah, 11 Dec 2026): it is the default, plus a prompt.* If you decline or ignore every faction invitation, you are on the independent path. The game also asks at a clear point in the mid game ("Will you join a power, or go your own way?"), so the choice is deliberate and not an accident. The player can still change their mind at that moment before the arc starts *(open: whether they can change later)*.
+
+*Why it works (ideas):* every other path commits you to a style. The Independents trade the strongest single weapon for flexibility and for good terms with everyone. They have no faction fleet or base to fall back on, so the path is harder, but nobody can lock them out. It suits the Tollwrights (no tolls), Drifters, Ledgerfolk and any custom race that wants to stay flexible.
+
+**Betraying a faction (Micah, 11 Dec 2026)**
+
+At certain points in a faction arc, the player gets a chance to bail and betray the faction. Betrayal is a real choice with **its own reward and its own repercussion**, so it is never just the "bad" option or the "free" option. The five factions and the Independents each have a different kind of betrayal.
+
+*When it happens (ideas):* there is a window in the middle of each arc, usually near the end of chapter 2 and again near the end of chapter 3, when the chance to betray comes up. It is usually an offer: a rival, a buyer or a bounty hunter approaches the player with a deal, so betrayal feels like something that happens in the story, not a menu item. The player can also refuse.
+
+*What changes when you betray (ideas):*
+- **You lose the faction's signature weapon and skill**, or keep only a weaker, flawed version of the weapon.
+- **You get a betrayal reward**, a different one for each faction (below).
+- **You get a lasting repercussion** that follows you into the late game, also different for each faction.
+- **The faction's arc ends** for you, with an outcast ending, and its rivals may welcome you.
+
+| Faction | The betrayal | Reward | Repercussion |
+| --- | --- | --- | --- |
+| The Concord | Sell patrol routes and convoy plans to rebels or pirates | A large payment and a stolen Lawbringer prototype with limited charges | Wanted in all lawful systems, and warships hunt you. You lose Fleet command. |
+| The Free Reach | Turn the hidden network in to the Concord | A pardon, a clean record and a bounty | Rebel hit squads, burned contacts, and sabotage of your outposts |
+| The Corsair Syndicate | Steal the loot, or tip off the law | The stolen loot, a big sum of credits | Raiders hunt you, your outposts get raided, and pirate intercepts rise on every route |
+| The Merchant League | Sell depot locations to pirates, or grab the monopoly for yourself | A rival's contracts and a stash of goods | Trade embargo: worse prices, lost contracts and no depot access |
+| The Survey Order | Sell the findings to the highest bidder | A large payment or rare tech from a buyer | Scholars shun you: research and survey slow, and the leak can start a rush that changes the map |
+| The Independents | Break the neutral charter, or double-cross a client | A prize from the winning side | No power trusts you as neutral, so the free-agent perks end |
+
+*Skills that help (ideas):* Deep cover, Forged orders and Counter-espionage in Espionage and Sabotage, and Negotiation and Alliance building in Diplomacy. A race with a spy plus (Veilrunners) or a pirate plus (Reaver Kin) may find betrayal easier or cheaper.
+
+**A redemption path (decided, Micah, 11 Dec 2026).** Betrayal is not permanent. A player who has betrayed a faction can earn redemption through a hard path, which undoes *some* of the repercussion but never all of it, and never gives back what you took. This keeps betrayal a real choice with a cost, while giving a way back for players who want one.
+
+*How it works (ideas):*
+- **A redemption chain of missions** with the betrayed faction (or an intermediary) is the way back. It is longer and harder than the original arc and starts only after a **long waiting period that spans a good part of the mid game (decided, Micah, 11 Dec 2026)**, measured in ticks and milestones, so betrayal hurts for a long time and is never an immediate undo. The late game is where redemption pays off.
+- **Costs:** paying back what you took, taking dangerous jobs for the faction without reward, and sometimes a public act, such as turning on the party you sold them to.
+- **What you get back:** standing with the faction, a reduction in its hunters and embargoes, and a path to the faction's lesser perks. Some repercussions fade (hunters stop), and some stay (a scar on your record, a few contacts that never trust you again).
+- **What you don't get back:** the signature weapon and skill you lost stay lost, though a redeemed player might earn a different, smaller reward *(idea)*. The betrayal reward is not taken back.
+- **Limits:** you can only redeem yourself once per faction *(idea)*, and betraying a second time closes the path for good.
+- **Races and skills:** Diplomacy (Reputation repair, Mediation, Treaty talks) and Religion (Charity, Moral authority) help the path. Some races could find it easier, such as the Tollwrights, who deal with every side. A race known for its honour might find it harder to be forgiven *(idea)*.
+
+**Late game after the faction arc (idea):** the arc's three chapters take place through the mid game, and the late game begins once the faction ending has played out. That makes the faction choice the end of the mid game, and the late game the aftermath, where the player sees what their choice did. The pacing notes above say "late starts at the faction choice", so we may need to adjust that.
 
 Questions to answer before writing scenes: who is the player, what do they want in the first ten minutes, and what is the thing in the galaxy that changes?
 
@@ -713,12 +934,16 @@ Why the supply-chain idea matters most: it joins four things we have been design
    - **Ammo and heat:** do the three weapon types have different limits (unlimited guns, charged lasers, finite missiles)?
    - **Free camera:** what moves it (mouse, keys), and does it snap back behind the ship?
 5. **Win condition:** a story ending, a score, or open-ended play?
-5a. **Races:** do they differ only by their pluses and minuses, or also by looks, ships and story? How does the custom race screen balance points, and can it break the two-pluses-two-minuses rule? Can a race change how other races treat you? Which bonuses are too strong or too weak? How is the game split into early, mid and late, and how many milestone steps does the fade have?
+5a. **Races:** do they differ only by their pluses and minuses, or also by looks, ships and story? The custom race screen balances points like the presets (decided), and may use other mixes than two pluses and two minuses. Custom races are limited to four pluses and four minuses (decided). Can a race change how other races treat you? Which bonuses are too strong or too weak? How is the game split into early, mid and late, and how many milestone steps does the fade have?
 5b. **Factions:** what does joining cost, can you leave, and how do the five rivals relate? Is staying independent a sixth path?
 5c. **Colonization:** a base can grow into an outpost that earns income (decided). Open: how many jumps of upkeep before it grows, what it produces and how much, what it needs (supplies, protection), what happens if pirates or a rival faction take it, and how many outposts you can hold.
 5d. **Weak start:** how weak, and for how long? What is the first escape tool when a pirate shows up, and is there a safe starting zone?
-5f. **Opening turn and atmospheres:** 35 starting options, filtered by race, background, home planet and ship, with random details (decided). Open: how big is the pool of resources and what does each option cost? Are locked cards shown, and do they count outside the nine? Do orbit actions before choosing cost ticks? Do ports differ in what they sell as well as how they look? Are the nine background templates right, and are some races missing a natural fit? How much origin text does each background need? How many atmosphere traits exist and how do they combine per planet? For real planets, do we use real data or invent traits for balance? What exactly counts as an orbit action, and does it cost ticks?
-5g. **Ground troops:** population is the army and happiness sets its effectiveness (decided). **Landings are resolved by a formula plus choices (decided, Micah, 11 Dec 2026).** The formula compares each side's strength (people times effectiveness), and the player makes one or two choices on a panel that shift it, such as where to land, whether to commit reserves, or whether to offer terms. No dice, so preparation decides the result. Open: which exact choices appear, whether troops can move between outposts or be carried by ships, whether defenders can be reinforced during a raid, and what the player sees when an outpost falls.
+5f. **Opening turn and atmospheres:** 35 starting options, filtered by race, background, home planet and ship, with random details (decided). Open: what are the actual numbers for the base kit, the race and background changes, and the large random variation? Starts are balanced by total value, measured as points per item (decided). Open: the actual point values, the budget, how much total value can vary between starts, and what starting twists there are and how many. What does each option cost? Are locked cards shown, and do they count outside the nine? Do orbit actions before choosing cost ticks? Do ports differ in what they sell as well as how they look? Are the nine background templates right, and are some races missing a natural fit? How much origin text does each background need? How many atmosphere traits exist and how do they combine per planet? For real planets, do we use real data or invent traits for balance? What exactly counts as an orbit action, and does it cost ticks?
+5g. **Ground troops:** population is the army and happiness sets its effectiveness (decided). **Landings are resolved by a formula plus choices (decided, Micah, 11 Dec 2026).** The formula compares each side's strength (people times effectiveness), and the player makes choices on a panel that shift it, such as where to land, whether to commit reserves, or whether to offer terms. **Which choices appear depends on the skills each side has at that time** (see the invasion methods table). No dice, so preparation decides the result. Open: which exact choices appear, whether troops can move between outposts or be carried by ships, whether defenders can be reinforced during a raid, and what the player sees when an outpost falls.
+5i. **Invasion methods:** which approaches are open depends on skills (decided). One approach per landing, two with a race skill or an acquired skill (decided). Risks and counters are shown before you execute, but results are not guaranteed (decided). Defenders can see what the attacker has (decided). Scouting is done by paying someone for navigation data, exploring it yourself, or building and sending out a wingman scout (decided). Open: which race and acquired skills allow two approaches, how accurate the scouting data is and how it goes stale, how much the displayed risks can be wrong, and how a defender sees an attacker's skills (by scouting, by reputation, or automatically).
+5h. **Base upkeep and tribute:** modest upkeep at first, some starts can't build bases, and conquest with tribute is a full path (decided). Open: the actual upkeep numbers, what unpaid upkeep costs at each step, how much tribute a system pays and how often, how each tribute type is paid out, how much it costs to switch a system's type, whether a tribute system needs a garrison to stay yours, and whether the player can hand a system back or set it free.
+5k. **Betrayal:** a chance to bail and betray a faction, with its own reward and repercussion (decided). Betrayal has a redemption path (decided): it undoes some of the repercussion but not all of it. Open: exactly when the betrayal windows are, the exact length of the waiting period in ticks (a long, mid-game span, decided), whether any part of the signature weapon or skill returns, and how many times a player can betray and redeem.
+5j. **Faction arcs:** five factions joined in the mid game, each with a story arc and a unique weapon and skill (decided). Open: whether the shared backdrop (a new route into an unclaimed region) works, how you get invited, whether you can switch factions or belong to two, whether a player can switch path after the prompt, and how the late game works after the faction ending.
 5e. **Skill tree:** wanted (decided), learned through missions, trade or pirated ships (decided, sketched in section 5). Open: after you learn a skill, does it cost points, credits or both? How many skills per branch and how many tiers? Are the 18 categories and nine families right after the balance fix, and is a 6-of-18 ship share about right? Do skills inside a branch have levels of their own? How exactly does a pirated ship teach a skill (random, or tied to its type)? How much does a race make a branch cheaper?
 6. **Single player first?** The architecture notes assume yes, with spectator mode later.
 7. **Platform:** still unresolved from the architecture notes. OpenSpace does not run on macOS, so builds need Windows or Linux.
