@@ -1,0 +1,58 @@
+# Free games on OpenSpace
+
+Two open-source games built on the OpenSpace astrovisualization engine: Free Star Trader
+(`freestartrader/`, space trading and missions) and Free Lunar Base (`freelunarbase/`).
+`README.md` has the layout and `notes/architecture-proposal.md` the design decisions.
+
+Some people here write stories and game design rather than code. Find out which kind of
+help is wanted, and explain things without assuming programming knowledge.
+
+## Setting up to write stories
+
+When someone wants to write missions or events, or see the game without OpenSpace, do the
+setup for them. It needs only Git and Node.js 20 or newer, on Windows, macOS or Linux. It
+does **not** need OpenSpace, its submodule, Visual Studio, CMake or vcpkg, so skip those.
+
+1. Check `node --version`. If Node is missing or older than 20, help them install the
+   current LTS from https://nodejs.org.
+2. Be on an up-to-date `main`, or a branch made from it. Older branches may not have the
+   story editor. Don't discard uncommitted work to get there.
+3. Run `npm install` in the repository root. Repeat it after pulling changes.
+4. Run `npm run dev:startrader` in the background. It keeps running and prints two links:
+   - Story editor: http://localhost:4680/freestartrader/editor.html
+   - The game in a browser: http://localhost:4680/freestartrader/preview.html
+5. Open both. Suggest the "Thirsty Highlands" example first, then "New mission".
+
+If it stops with `EADDRINUSE`, port 4680 is taken, often by another copy of the game. Use
+that copy, or build once with `npm run build` and run
+`npm run start -w freestartrader/backend -- --http-port 4690 --local`, changing the port
+in the links to match.
+
+The editor only works on the computer it runs on. Restart the command after changing
+code or the files directly in `freestartrader/data/`. Saving a story in the editor needs
+no restart.
+
+## Writing stories
+
+- `freestartrader/README.md` is the guide to steps, goals, flags and the editor.
+- Each story is one file in `freestartrader/data/stories/`, named by its `id`. The format
+  is defined in `freestartrader/shared/src/story.ts`. Don't change the `id` of a story
+  that has been shared: saved games refer to it.
+- Prefer the editor. If you write or edit a story file directly, check it with
+  `npm test -w freestartrader/backend`, which reports problems in every story.
+- Only use stations, zones, commodities, races and factions that exist in
+  `freestartrader/data/`. If a story needs something the game can't do yet, say so and
+  suggest the nearest thing that works.
+- To share stories, commit the files on a branch and push it. Ask before pushing.
+
+## Rules for everyone
+
+- All names, characters, factions, ships and story are original. Other games can inspire
+  roles and mechanics, but don't use their names, text, art or lore.
+- Content is data (`data/*.json`), not code, wherever possible.
+- `module/gameengine/` is generic C++: nothing in it may know about a particular game.
+- Never commit to or rewrite another person's branch without asking them.
+- Before committing code, run `npm run typecheck` and `npm test`.
+
+Building OpenSpace itself is only needed for engine work. It is Windows-only here and
+slow the first time; see "Getting started" in `README.md`.
