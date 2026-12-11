@@ -1,0 +1,59 @@
+-- The Sun, at the Solar System barycentre. Globes light themselves from a node with
+-- the identifier "Sun" by default, so it keeps that name.
+
+local frames = asset.require("./frames")
+
+local textures = asset.resource({
+  Type = "HttpSynchronization",
+  Name = "Sun textures",
+  Identifier = "sun_textures",
+  Version = 4
+})
+
+local Sun = {
+  Identifier = "Sun",
+  Parent = frames.Ecliptic.Identifier,
+  Renderable = {
+    Type = "RenderableGlobe",
+    Radii = { 695700000, 695700000, 695700000 },
+    -- The Sun is its own light: no shading from another source.
+    PerformShading = false,
+    LightSource = {
+      Identifier = "Camera",
+      Type = "CameraLightSource",
+      Intensity = 1.0
+    }
+  },
+  ApproachFactor = 15.0,
+  GUI = {
+    Name = "Sun",
+    Path = "/Solar System"
+  }
+}
+
+local Texture = {
+  Identifier = "Texture",
+  Enabled = true,
+  FilePath = textures .. "sun.jpg",
+  ZIndex = 5
+}
+
+asset.onInitialize(function()
+  openspace.addSceneGraphNode(Sun)
+  openspace.globebrowsing.addLayer(Sun.Identifier, "ColorLayers", Texture)
+end)
+
+asset.onDeinitialize(function()
+  openspace.globebrowsing.deleteLayer(Sun.Identifier, "ColorLayers", Texture)
+  openspace.removeSceneGraphNode(Sun)
+end)
+
+asset.export("Sun", Sun)
+
+asset.meta = {
+  Name = "Sun",
+  Description = "The Sun for the shared Kepler solar system",
+  Author = "OpenNova contributors",
+  URL = "https://github.com/micahnyc/OpenNova",
+  License = "MIT"
+}

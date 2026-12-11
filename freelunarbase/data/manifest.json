@@ -1,0 +1,9 @@
+{
+  "id": "freelunarbase",
+  "name": "Free Lunar Base modules",
+  "description": "Module types for Free Lunar Base.",
+  "author": "OpenNova contributors",
+  "source": "https://github.com/micahnyc/OpenNova",
+  "license": "MIT",
+  "attribution": null
+}

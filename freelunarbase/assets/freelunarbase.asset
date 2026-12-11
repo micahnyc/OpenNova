@@ -1,0 +1,22 @@
+-- Free Lunar Base: the shared blank base and Kepler solar system, OpenSpace's star
+-- catalogue, and this game's backend and UI.
+
+asset.require("../../common/assets/base")
+asset.require("../../common/assets/solarsystem/solarsystem")
+asset.require("scene/digitaluniverse/stars")
+local gameUi = asset.require("../../common/assets/game_ui")
+
+asset.onInitialize(function()
+  gameUi.useGameUi(openspace.absPath("${GAME}"), "freelunarbase")
+  -- Game time is OpenSpace's clock. Start at 1 simulated hour per real second; the
+  -- profile's delta_times match the speed buttons in the UI.
+  openspace.time.setDeltaTime(3600)
+end)
+
+asset.meta = {
+  Name = "Free Lunar Base",
+  Description = "Scene for the Free Lunar Base game",
+  Author = "OpenNova contributors",
+  URL = "https://github.com/micahnyc/OpenNova",
+  License = "MIT"
+}

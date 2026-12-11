@@ -1,0 +1,101 @@
+-- Earth on a Kepler orbit around the Sun.
+--
+--   Kepler_EarthPosition  Kepler orbit, ecliptic frame (the Moon orbits this node)
+--     Kepler_EarthTilt    tilts the ecliptic frame into Earth's equatorial frame
+--       Earth               spins about its pole once per sidereal day
+
+local frames = asset.require("./frames")
+local orbits = asset.require("./orbits")
+asset.require("./sun")
+
+local SiderealDay = 86164.0905 -- s
+
+local textures = asset.resource({
+  Type = "HttpSynchronization",
+  Name = "Earth textures",
+  Identifier = "earth_textures",
+  Version = 2
+})
+
+local EarthPosition = {
+  Identifier = "Kepler_EarthPosition",
+  Parent = frames.Ecliptic.Identifier,
+  Transform = {
+    Translation = orbits.planetTranslation("Earth")
+  },
+  GUI = {
+    Name = "Earth position",
+    Path = "/Solar System/Earth",
+    Hidden = true
+  }
+}
+
+local EarthTilt = {
+  Identifier = "Kepler_EarthTilt",
+  Parent = EarthPosition.Identifier,
+  Transform = {
+    Rotation = {
+      Type = "StaticRotation",
+      Rotation = frames.EquatorialToEcliptic
+    }
+  },
+  GUI = {
+    Name = "Earth equatorial frame",
+    Path = "/Solar System/Earth",
+    Hidden = true
+  }
+}
+
+local Earth = {
+  Identifier = "Earth",
+  Parent = EarthTilt.Identifier,
+  Transform = {
+    Rotation = {
+      Type = "ConstantRotation",
+      RotationAxis = { 0.0, 0.0, 1.0 },
+      RotationRate = 1.0 / SiderealDay
+    }
+  },
+  Renderable = {
+    Type = "RenderableGlobe",
+    Radii = { 6378137.0, 6378137.0, 6356752.314245 }
+  },
+  GUI = {
+    Name = "Earth",
+    Path = "/Solar System/Earth"
+  }
+}
+
+local BlueMarble = {
+  Identifier = "Blue_Marble",
+  Enabled = true,
+  Name = "Blue Marble",
+  ZIndex = 5,
+  FilePath = textures .. "earth_bluemarble.jpg",
+  Description = "Earth image from NASA's Blue Marble Next Generation"
+}
+
+asset.onInitialize(function()
+  openspace.addSceneGraphNode(EarthPosition)
+  openspace.addSceneGraphNode(EarthTilt)
+  openspace.addSceneGraphNode(Earth)
+  openspace.globebrowsing.addLayer(Earth.Identifier, "ColorLayers", BlueMarble)
+end)
+
+asset.onDeinitialize(function()
+  openspace.globebrowsing.deleteLayer(Earth.Identifier, "ColorLayers", BlueMarble)
+  openspace.removeSceneGraphNode(Earth)
+  openspace.removeSceneGraphNode(EarthTilt)
+  openspace.removeSceneGraphNode(EarthPosition)
+end)
+
+asset.export("EarthPosition", EarthPosition)
+asset.export("Earth", Earth)
+
+asset.meta = {
+  Name = "Earth",
+  Description = "Earth for the shared Kepler solar system",
+  Author = "OpenNova contributors",
+  URL = "https://github.com/micahnyc/OpenNova",
+  License = "MIT"
+}

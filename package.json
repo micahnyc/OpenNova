@@ -1,19 +1,20 @@
 {
-  "name": "opennova",
+  "name": "free-space-games",
   "private": true,
   "license": "MIT",
   "type": "module",
   "workspaces": [
-    "shared",
-    "backend",
-    "ui"
+    "common/backend",
+    "freelunarbase/shared",
+    "freelunarbase/backend",
+    "freelunarbase/ui"
   ],
   "scripts": {
-    "build": "npm run build -w ui && npm run build -w backend",
-    "dev": "npm run build -w ui && npm run dev -w backend",
-    "dev:ui": "npm run dev -w ui",
-    "test": "npm test -w backend",
-    "typecheck": "npm run typecheck --workspaces"
+    "build": "npm run build -w freelunarbase/ui && npm run build -w freelunarbase/backend",
+    "dev": "npm run build -w freelunarbase/ui && npm run dev -w freelunarbase/backend",
+    "dev:ui": "npm run dev -w freelunarbase/ui",
+    "test": "npm test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

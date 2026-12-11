@@ -1,0 +1,177 @@
+-- The Moon on a Kepler orbit around Earth, tidally locked.
+--
+--   Kepler_MoonPosition   Kepler orbit around Earth, ecliptic frame
+--     Kepler_MoonInertial undoes the ecliptic rotation, so its world frame is galactic
+--       Moon                +x (longitude 0) points at Earth, +z near the ecliptic pole;
+--                           the lock aims from MoonPosition to EarthPosition (see below)
+--
+-- FixedRotation aims axes with world-space positions but applies its result relative
+-- to the parent, so the Moon's parent must have no world rotation.
+
+local frames = asset.require("./frames")
+local orbits = asset.require("./orbits")
+local sunAsset = asset.require("./sun")
+local earthAsset = asset.require("./earth")
+
+local textures = asset.resource({
+  Type = "HttpSynchronization",
+  Name = "Moon textures",
+  Identifier = "moon_textures",
+  Version = 2
+})
+
+local MoonPosition = {
+  Identifier = "Kepler_MoonPosition",
+  Parent = earthAsset.EarthPosition.Identifier,
+  Transform = {
+    Translation = orbits.moonTranslation()
+  },
+  GUI = {
+    Name = "Moon position",
+    Path = "/Solar System/Earth/Moon",
+    Hidden = true
+  }
+}
+
+local MoonInertial = {
+  Identifier = "Kepler_MoonInertial",
+  Parent = MoonPosition.Identifier,
+  Transform = {
+    Rotation = {
+      Type = "StaticRotation",
+      Rotation = frames.GalacticToEcliptic
+    }
+  },
+  GUI = {
+    Name = "Moon inertial frame",
+    Path = "/Solar System/Earth/Moon",
+    Hidden = true
+  }
+}
+
+local Moon = {
+  Identifier = "Moon",
+  Parent = MoonInertial.Identifier,
+  Transform = {
+    -- Aim between two ancestors of this node. OpenSpace updates parents before
+    -- children, so both positions are from this frame. Aiming from "Moon" at "Earth"
+    -- used a position from the previous frame, which at sped-up time made the Moon
+    -- wobble by hundreds of metres at the surface.
+    Rotation = {
+      Type = "FixedRotation",
+      Attached = MoonPosition.Identifier,
+      XAxis = earthAsset.EarthPosition.Identifier,
+      ZAxis = frames.EclipticPole,
+      ZAxisOrthogonal = true
+    }
+  },
+  Renderable = {
+    Type = "RenderableGlobe",
+    Radii = 1738140,
+    ShadowGroup = {
+      Sources = {
+        { Name = sunAsset.Sun.Identifier, Radius = 696300000 }
+      },
+      Casters = {
+        { Name = earthAsset.Earth.Identifier, Radius = 6371000 }
+      }
+    }
+  },
+  GUI = {
+    Name = "Moon",
+    Path = "/Solar System/Earth/Moon"
+  }
+}
+
+-- Offline, low-resolution WAC mosaic: always available.
+local Texture = {
+  Identifier = "Moon_Texture",
+  Enabled = true,
+  Name = "Moon texture",
+  ZIndex = 5,
+  FilePath = textures .. "WAC_GLOBAL_E000N0000_032P.png",
+  Description = "Low-resolution offline LRO WAC mosaic"
+}
+
+-- Streamed layers from OpenSpace's map servers, chosen like OpenSpace's own assets.
+local LayerFiles = {
+  newyork = {
+    wac = asset.resource("layers/moon_wac_newyork.wms"),
+    kaguya = asset.resource("layers/moon_kaguya_newyork.vrt"),
+    dem = asset.resource("layers/moon_loladem_newyork.wms")
+  },
+  sweden = {
+    wac = asset.resource("layers/moon_wac_sweden.wms"),
+    kaguya = asset.resource("layers/moon_kaguya_sweden.vrt"),
+    dem = asset.resource("layers/moon_loladem_sweden.wms")
+  }
+}
+
+-- Kaguya (about 7.4 m per pixel) sits above WAC (about 100 m per pixel); its alpha band
+-- lets WAC show through where Kaguya has no data, such as near the poles.
+local function streamedLayers()
+  local server = openspace.layerServer()
+  if server == "None" then
+    return nil, nil, nil
+  end
+  local files = (server == "Sweden") and LayerFiles.sweden or LayerFiles.newyork
+  local wac = {
+    Identifier = "Moon_WAC",
+    Enabled = true,
+    Name = "LRO WAC mosaic",
+    ZIndex = 10,
+    FilePath = files.wac,
+    Settings = { Gamma = 0.84 },
+    Description = "Lunar Reconnaissance Orbiter Wide Angle Camera global mosaic"
+  }
+  local kaguya = {
+    Identifier = "Moon_Kaguya",
+    Enabled = true,
+    Name = "Kaguya TC mosaic",
+    ZIndex = 20,
+    FilePath = files.kaguya,
+    Settings = { Gamma = 1.0, Multiplier = 1.23 },
+    Description = "SELENE (Kaguya) Terrain Camera near-global mosaic, about 10 m per pixel"
+  }
+  local dem = {
+    Identifier = "Moon_LolaDem",
+    Enabled = true,
+    Name = "LOLA elevation",
+    ZIndex = 10,
+    FilePath = files.dem,
+    TilePixelSize = 360,
+    Settings = { Multiplier = 0.5 },
+    Description = "Lunar Orbiter Laser Altimeter digital elevation model"
+  }
+  return wac, kaguya, dem
+end
+
+asset.onInitialize(function()
+  openspace.addSceneGraphNode(MoonPosition)
+  openspace.addSceneGraphNode(MoonInertial)
+  openspace.addSceneGraphNode(Moon)
+  openspace.globebrowsing.addLayer(Moon.Identifier, "ColorLayers", Texture)
+  local wac, kaguya, dem = streamedLayers()
+  if wac then
+    openspace.globebrowsing.addLayer(Moon.Identifier, "ColorLayers", wac)
+    openspace.globebrowsing.addLayer(Moon.Identifier, "ColorLayers", kaguya)
+    openspace.globebrowsing.addLayer(Moon.Identifier, "HeightLayers", dem)
+  end
+end)
+
+asset.onDeinitialize(function()
+  openspace.removeSceneGraphNode(Moon)
+  openspace.removeSceneGraphNode(MoonInertial)
+  openspace.removeSceneGraphNode(MoonPosition)
+end)
+
+asset.export("MoonPosition", MoonPosition)
+asset.export("Moon", Moon)
+
+asset.meta = {
+  Name = "Moon",
+  Description = "The Moon for the shared Kepler solar system",
+  Author = "OpenNova contributors",
+  URL = "https://github.com/micahnyc/OpenNova",
+  License = "MIT"
+}

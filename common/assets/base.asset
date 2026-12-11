@@ -1,0 +1,30 @@
+-- Blank base that every game's scene starts from. It uses none of OpenSpace's stock
+-- scene, keybinding or GUI assets; each game adds its own content and UI on top.
+
+-- Hide OpenSpace's own on-screen overlays: the log, the version text and the camera
+-- friction display. Games draw their own UI.
+local HiddenOverlays = {
+  "RenderEngine.ShowLog",
+  "RenderEngine.ShowVersion",
+  "RenderEngine.ShowCamera"
+}
+
+asset.onInitialize(function()
+  for _, property in ipairs(HiddenOverlays) do
+    openspace.setPropertyValueSingle(property, false)
+  end
+end)
+
+asset.onDeinitialize(function()
+  for _, property in ipairs(HiddenOverlays) do
+    openspace.setPropertyValueSingle(property, true)
+  end
+end)
+
+asset.meta = {
+  Name = "Game base",
+  Description = "Blank starting point for game scenes on OpenSpace",
+  Author = "OpenNova contributors",
+  URL = "https://github.com/micahnyc/OpenNova",
+  License = "MIT"
+}

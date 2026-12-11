@@ -1,6 +1,12 @@
-# OpenNova
+# Free games on OpenSpace
 
-An original space trading and combat game built on [OpenSpace](https://github.com/OpenSpace/OpenSpace), set in the real star map.
+Open-source games built on [OpenSpace](https://github.com/OpenSpace/OpenSpace), the
+astrovisualization engine, using its real star map and real planets.
+
+| Game | Status |
+| --- | --- |
+| [Free Lunar Base](freelunarbase/) | Playable prototype: build and run a base on the real Moon |
+| [Free Star Trader](freestartrader/) | Planned: space trading and combat among the real stars |
 
 See [notes/architecture-proposal.md](notes/architecture-proposal.md) for the design.
 
@@ -9,14 +15,11 @@ See [notes/architecture-proposal.md](notes/architecture-proposal.md) for the des
 | Folder | Contents |
 | --- | --- |
 | `engine/OpenSpace/` | OpenSpace, as a git submodule (tracking master for now) |
-| `module/gameengine/` | Generic C++ `GameEngine` OpenSpace module, kept free of game concepts |
-| `shared/` | TypeScript types shared by the backend and UI |
-| `backend/` | Node backend: game rules, state and saves |
-| `ui/` | TypeScript web app shown in OpenSpace's browser overlay |
-| `data/` | Game data: ships, outfits, commodities, systems, missions |
-| `assets/` | OpenSpace `.asset` files and the game profile |
-| `config/` | OpenSpace configuration for the game |
-| `scripts/` | Build and run helpers |
+| `module/gameengine/` | Generic C++ `GameEngine` OpenSpace module, free of game concepts |
+| `common/` | Shared by the games: backend library (`@common/backend`), blank base and Kepler solar system assets, OpenSpace config, build and run scripts |
+| `freelunarbase/` | Free Lunar Base: `shared/`, `backend/`, `ui/`, `data/`, `assets/`, `scripts/` |
+| `freestartrader/` | Free Star Trader (not started) |
+| `notes/` | Design notes |
 | `LICENSES/` | Full texts of every license used ([REUSE](https://reuse.software/) layout) |
 
 ## Getting started (Windows)
@@ -26,7 +29,7 @@ Requirements: Visual Studio 2026 with the C++ workload (OpenSpace's presets use 
 ```powershell
 git clone --recurse-submodules git@github.com:micahnyc/OpenNova.git
 cd OpenNova
-./scripts/build.ps1
+./common/scripts/build.ps1
 ```
 
 The script links `module/gameengine` into `engine/OpenSpace/modules/`, configures with the `windows-msvc` preset and builds `RelWithDebInfo` (use `-Config Debug` or `-Config Release` to change it). The first configure builds all vcpkg dependencies and takes a long time.
@@ -34,18 +37,18 @@ The script links `module/gameengine` into `engine/OpenSpace/modules/`, configure
 ## Running
 
 ```powershell
-./scripts/run.ps1
+./common/scripts/run.ps1 -Game freelunarbase
 ```
 
-This builds the backend and UI (`npm run build`), then starts OpenSpace with [config/opennova.cfg](config/opennova.cfg) and the lunar base profile. OpenSpace's WebGui module launches our backend in place of its stock one, and the browser overlay shows our UI.
+This builds the game's backend and UI, then starts OpenSpace with [common/config/games.cfg](common/config/games.cfg) and the game's profile. OpenSpace's WebGui module launches the game's backend in place of its stock one, and the browser overlay shows the game's UI. Add `-OpenSpace <folder>` to use another OpenSpace install, such as a nightly build.
 
 For UI and rules work without the engine:
 
 ```powershell
 npm install
-npm run dev        # backend on http://localhost:4680/opennova/
+npm run dev        # Free Lunar Base backend on http://localhost:4680/freelunarbase/
 npm run dev:ui     # optional: Vite hot reload on http://localhost:5173, talking to that backend
-npm test           # rules tests
+npm test
 ```
 
 ## License

@@ -1,0 +1,44 @@
+-- Replaces OpenSpace's stock web GUI with a game's own backend and UI. The WebGui module
+-- starts the game's backend with the bundled Node.js, and the CEF overlay shows the
+-- game's UI. Each game calls useGameUi from its own asset's onInitialize:
+--
+--   local gameUi = asset.require("../../common/assets/game_ui")
+--   asset.onInitialize(function()
+--     gameUi.useGameUi(openspace.absPath("${GAME}"), "freelunarbase")
+--   end)
+--
+-- The game folder needs backend/dist/backend.js and ui/dist (npm run build).
+
+local function useGameUi(gameDir, endpoint)
+  local backend = gameDir .. "/backend/dist/backend.js"
+  if not openspace.fileExists(backend) then
+    openspace.printError("Game backend not built: run `npm run build` (" .. backend .. ")")
+    return
+  end
+
+  -- Disable while changing settings, so the server process restarts only once.
+  openspace.setPropertyValueSingle("Modules.WebGui.ServerProcessEnabled", false)
+  openspace.setPropertyValueSingle("Modules.WebGui.ServerProcessEntryPoint", backend)
+  openspace.setPropertyValueSingle(
+    "Modules.WebGui.Directories",
+    { endpoint, gameDir .. "/ui/dist" }
+  )
+  openspace.setPropertyValueSingle("Modules.WebGui.DefaultEndpoint", endpoint)
+  openspace.setPropertyValueSingle("Modules.WebGui.ServerProcessEnabled", true)
+
+  local port = openspace.propertyValue("Modules.WebGui.Port")
+  openspace.setPropertyValueSingle(
+    "Modules.CefWebGui.GuiUrl",
+    "http://127.0.0.1:" .. port .. "/" .. endpoint .. "/"
+  )
+end
+
+asset.export("useGameUi", useGameUi)
+
+asset.meta = {
+  Name = "Game UI",
+  Description = "Runs a game's backend and shows its UI in the browser overlay",
+  Author = "OpenNova contributors",
+  URL = "https://github.com/micahnyc/OpenNova",
+  License = "MIT"
+}

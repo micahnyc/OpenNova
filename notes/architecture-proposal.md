@@ -239,30 +239,39 @@ How per-item licenses would work:
 | Engine weight | OpenSpace needs OpenGL 4.6, pulls in CEF, SGCT and many vcpkg packages, and builds take a long time **(guess on build time)** | Turn off unused modules with `-DOPENSPACE_MODULE_<NAME>=OFF`; ship a trimmed build and a small game profile |
 | No macOS | Many indie players are on Mac | Accept Windows and Linux for now |
 | Tracking upstream | OpenSpace master moves fast (C++23, CMake 4); our module breaks when internal APIs change | Track master during early development, then pin a commit and upgrade on purpose |
-| Module placement | Master scans only its own `modules/` folder (confirmed in `modules/CMakeLists.txt`) | `scripts/build.ps1` links `module/gameengine` into the submodule's `modules/` with a directory junction; a patch adding an external module path is the fallback |
+| Module placement | Master scans only its own `modules/` folder (confirmed in `modules/CMakeLists.txt`) | `common/scripts/build.ps1` links `module/gameengine` into the submodule's `modules/` with a directory junction; a patch adding an external module path is the fallback |
 | CEF overlay cost and input routing | Every frame composites a browser texture; keys must go to the page in menus and to the ship in flight | Input-mode switch in `GameEngine`; keep the overlay light in flight |
 | Zones and jumps | Jump transitions and a ship-locked camera near a planet are untested in OpenSpace | Prototype two zones and one jump in milestone 1 |
 | Scope | EV-style games need lots of content | Data-driven content and a simple editor before writing story |
 | Originality | Genre and mechanics are open, but names, factions, story, ship designs and art are not | Original setting from day one; no EV Nova assets even as placeholders |
 
+## Naming
+
+**Working names: Free Star Trader and Free Lunar Base** (Micah, 10 Dec 2026). "Open" + a game's title is the usual name for a fan reimplementation (OpenTTD, OpenRA), so "OpenNova" and "OpenMoonbase" would suggest remakes of Escape Velocity Nova and Moonbase, which these games are not. "Free" signals open source without that. Names that contain another game's title, such as "FreeSpace", are avoided. Final titles get a trademark search before release; the GitHub repository keeps its current name until then.
+
 ## Repository layout
 
 The game repo, [micahnyc/OpenNova](https://github.com/micahnyc/OpenNova), pulls OpenSpace in as a git submodule rather than as a fork. For now the submodule tracks OpenSpace master; we pin a specific commit later, once the game stabilises (Micah, 10 Dec 2026). A submodule keeps our code separate and makes upgrades a one-line change; we switch to a fork only if we end up needing engine patches that upstream won't take.
 
+Each game has its own folder with its own backend, UI, data and assets; pieces both games use live in `common/` (Micah, 10 Dec 2026).
+
 ```
-OpenNova/
-  engine/OpenSpace/        git submodule, tracking master for now
-  module/gameengine/       generic C++ GameEngine module, OpenSpace style, upstreamable
+engine/OpenSpace/          git submodule, tracking master for now
+module/gameengine/         generic C++ GameEngine module, OpenSpace style, upstreamable
                            (linked into engine/OpenSpace/modules at configure time)
-  shared/                  TypeScript types: game state, GameEngine protocol
-  backend/                 Node backend: game rules, state, saves; replaces stock webgui backend
-  ui/                      TypeScript web app for the CEF overlay
-  data/                    ships, outfits, commodities, systems, missions (original content)
-  assets/                  OpenSpace .asset files and the opennova.profile
-  config/opennova.cfg      OpenSpace config: our profile, GuiUrl, server locked to localhost
-  scripts/                 build and run helpers
-  LICENSES/                full texts of every license used (REUSE layout)
-  LICENSE                  MIT, for all code
+common/
+  backend/                 @common/backend: OpenSpace connection, game clock, static
+                           server, save store, the stock backend's command line
+  assets/                  blank base (hides OpenSpace overlays), game UI helper,
+                           Kepler solar system (Sun, Earth, Moon, orbit trails)
+  config/games.cfg         OpenSpace config: picks the game, its profile, localhost only
+  scripts/                 build.ps1, run.ps1 -Game <game>, orbital-elements.mjs
+freelunarbase/             Free Lunar Base (milestone 0)
+  shared/ backend/ ui/     the game's TypeScript packages
+  data/ assets/ scripts/   game data, OpenSpace assets and profile, model builder
+freestartrader/            Free Star Trader (milestone 1 onwards)
+notes/                     design notes
+LICENSES/  LICENSE         license texts (REUSE layout); MIT for all code
 ```
 
 Keeping `module/gameengine/` self-contained, with its own tests and no imports from the rest of the repo, makes it easy to split into its own repo or PR later.

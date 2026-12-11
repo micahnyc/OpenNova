@@ -1,9 +1,0 @@
-{
-  "id": "lunarbase",
-  "name": "Lunar base test game",
-  "description": "Module types for the milestone 0 lunar base test game.",
-  "author": "OpenNova contributors",
-  "source": "https://github.com/micahnyc/OpenNova",
-  "license": "MIT",
-  "attribution": null
-}

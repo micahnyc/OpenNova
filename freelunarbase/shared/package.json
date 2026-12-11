@@ -1,0 +1,15 @@
+{
+  "name": "@freelunarbase/shared",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@common/backend": "*"
+  }
+}
