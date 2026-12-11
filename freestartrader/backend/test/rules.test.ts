@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { GameState } from '@freestartrader/shared';
+import { cargoUsed } from '@freestartrader/shared';
 import {
-  ArrivalDistance, buy, cargoUsed, dock, jump, newGame, sell, situation, undock, UndockDistance,
+  ArrivalDistance, buy, dock, jump, newGame, sell, situation, undock, UndockDistance,
 } from '../src/game/rules.ts';
 import { data, Start } from './data.ts';
 

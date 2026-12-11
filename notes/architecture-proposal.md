@@ -245,6 +245,16 @@ How per-item licenses would work:
 | Scope | EV-style games need lots of content | Data-driven content and a simple editor before writing story |
 | Originality | Genre and mechanics are open, but names, factions, story, ship designs and art are not | Original setting from day one; no EV Nova assets even as placeholders |
 
+## Races and stories
+
+**Races, missions and events are data** (Micah, 10 Dec 2026, from ideas in Jamie's design notes).
+
+- **Races** are sets of modifiers on dials the game already has (`freestartrader/data/races.json`), chosen on the start screen. Six of the proposed 15 are in, limited to bonuses that work today; the ones about weapons, hulls, research and fuel wait for those systems.
+- **Stories** are missions and events in one branching format: messages with choices, goals and endings, one JSON file each in `freestartrader/data/stories/`. Factions keep a standing with the player, and named flags let later stories remember earlier ones. Deadlines count jumps, which fits a galaxy that ticks once per jump.
+- **The story rules are pure functions in the shared package**, so the backend and the editor's play-test run the same code.
+- **The story editor** is a page served by the game backend, for writers who don't work with JSON. Its API writes files in the repository, so it only answers the same computer and refuses requests from other websites.
+- **The browser preview** (`preview.html`) is the normal game interface with a three.js view in place of OpenSpace, and the backend flying the ship. It exists so stories can be written and played on computers that can't run OpenSpace, such as Macs. It is a stand-in, not a second renderer to keep up to date.
+
 ## Naming
 
 **Working names: Free Star Trader and Free Lunar Base** (Micah, 10 Dec 2026). "Open" + a game's title is the usual name for a fan reimplementation (OpenTTD, OpenRA), so "OpenNova" and "OpenMoonbase" would suggest remakes of Escape Velocity Nova and Moonbase, which these games are not. "Free" signals open source without that. Names that contain another game's title, such as "FreeSpace", are avoided. Final titles get a trademark search before release; the GitHub repository keeps its current name until then.

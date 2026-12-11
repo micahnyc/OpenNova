@@ -10,8 +10,8 @@
 
 import path from 'node:path';
 import { type EngineConnection, firstReturn } from '@common/backend';
-import type { GameData, ShipMotion, Zone } from '@freestartrader/shared';
-import { MinAltitude } from './game/flight.js';
+import type { GameData, ShipMotion, ShipType, Zone } from '@freestartrader/shared';
+import { MinAltitude } from '@freestartrader/shared';
 
 // Every node this game adds starts with this, so a resync can remove them all.
 const NodePrefix = 'StarTrader_';
@@ -36,12 +36,16 @@ const CameraHeight = 50;
 export class SceneMirror {
   private ready = false;
   private engineFlight = false;
+  /** The ship as the player's race flies it; used whenever the ship is added. */
+  shipStats: ShipType;
 
   constructor(
     private readonly engine: EngineConnection,
     private readonly data: GameData,
     private readonly modelsDir: string,
-  ) {}
+  ) {
+    this.shipStats = data.ship;
+  }
 
   /** True once the zones' anchor nodes exist and our nodes are in place. */
   get isReady(): boolean {
@@ -201,7 +205,7 @@ export class SceneMirror {
 
   private async addShip(zone: string, ship: ShipMotion): Promise<void> {
     const z = this.zone(zone);
-    const stats = this.data.ship;
+    const stats = this.shipStats;
     const transform = this.engineFlight
       ? {
           Translation: {

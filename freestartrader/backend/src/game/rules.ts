@@ -2,7 +2,7 @@
 // they are easy to test and save.
 
 import type { GameData, GameState, ShipMotion, Situation, Station } from '@freestartrader/shared';
-import { speedOf } from './flight.js';
+import { cargoUsed, priceFor, raceById, shipFor, speedOf } from '@freestartrader/shared';
 
 /** Where an undocking ship appears, metres from the station, away from the planet. */
 export const UndockDistance = 5000;
@@ -36,21 +36,24 @@ function nearStation(station: Station, distance: number, facingStation: boolean)
   };
 }
 
-export function newGame(data: GameData, time: Date): GameState {
+/** A fresh game. Without a race it is only the backdrop to the start screen. */
+export function newGame(data: GameData, time: Date, race: string | null = null): GameState {
   const station = stationById(data, data.startStation);
   if (!station) throw new Error(`Unknown start station "${data.startStation}"`);
+  const modifiers = raceById(data, race)?.modifiers;
   return {
+    started: race !== null,
+    race,
     time: time.toISOString(),
-    credits: data.startingCredits,
+    reputation: { ...modifiers?.reputation },
+    flags: [],
+    stories: { active: [], done: {} },
+    credits: Math.max(0, data.startingCredits + (modifiers?.credits ?? 0)),
     cargo: {},
     zone: station.zone,
     docked: station.id,
     ship: nearStation(station, 0, false),
   };
-}
-
-export function cargoUsed(state: GameState): number {
-  return Object.values(state.cargo).reduce((sum, t) => sum + t, 0);
 }
 
 /** What the UI shows about the ship's surroundings. */
@@ -101,11 +104,11 @@ function validTonnes(tonnes: number): boolean {
 export function buy(state: GameState, data: GameData, commodity: string, tonnes: number): RuleResult {
   if (!state.docked) return fail('Dock at a station to trade');
   if (!validTonnes(tonnes)) return fail('Buy a whole number of tonnes');
-  const price = stationById(data, state.docked)!.market[commodity];
+  const price = priceFor(data, state.race, stationById(data, state.docked)!, commodity);
   if (!price) return fail('This station does not sell that');
   const cost = price.buy * tonnes;
   if (cost > state.credits) return fail(`That costs ${cost} credits`);
-  if (cargoUsed(state) + tonnes > data.ship.cargoCapacity) return fail('Not enough cargo space');
+  if (cargoUsed(state) + tonnes > shipFor(data, state.race).cargoCapacity) return fail('Not enough cargo space');
   return {
     ok: true,
     state: {
@@ -119,7 +122,7 @@ export function buy(state: GameState, data: GameData, commodity: string, tonnes:
 export function sell(state: GameState, data: GameData, commodity: string, tonnes: number): RuleResult {
   if (!state.docked) return fail('Dock at a station to trade');
   if (!validTonnes(tonnes)) return fail('Sell a whole number of tonnes');
-  const price = stationById(data, state.docked)!.market[commodity];
+  const price = priceFor(data, state.race, stationById(data, state.docked)!, commodity);
   if (!price) return fail('This station does not buy that');
   const held = state.cargo[commodity] ?? 0;
   if (tonnes > held) return fail(`You only have ${held} t`);

@@ -1,0 +1,95 @@
+{
+  "id": "stray-signal",
+  "kind": "event",
+  "title": "Stray Signal",
+  "summary": "A drifting beacon, found on arriving in a new zone.",
+  "author": "Example",
+  "draft": false,
+  "trigger": {
+    "on": "jump",
+    "zone": ""
+  },
+  "chance": 40,
+  "requires": [],
+  "repeat": false,
+  "first": "found",
+  "steps": [
+    {
+      "id": "found",
+      "type": "message",
+      "speaker": "Ship's computer",
+      "text": "Picking up a weak beacon on an old survey band. The casing is scorched, but the memory core is intact.",
+      "choices": [
+        {
+          "text": "Send the data to the Survey Order.",
+          "requires": [],
+          "effects": [
+            {
+              "type": "reputation",
+              "faction": "survey",
+              "amount": 10
+            }
+          ],
+          "next": "returned"
+        },
+        {
+          "text": "Sell the core to a Corsair buyer.",
+          "requires": [],
+          "effects": [
+            {
+              "type": "credits",
+              "amount": 250
+            },
+            {
+              "type": "reputation",
+              "faction": "corsairs",
+              "amount": 5
+            },
+            {
+              "type": "reputation",
+              "faction": "survey",
+              "amount": -10
+            }
+          ],
+          "next": "sold"
+        },
+        {
+          "text": "Read it yourself. You know this encoding.",
+          "requires": [
+            {
+              "type": "race",
+              "race": "lumen-scholars",
+              "is": true
+            }
+          ],
+          "effects": [
+            {
+              "type": "flag",
+              "flag": "read the beacon",
+              "set": true
+            }
+          ],
+          "next": "decoded"
+        }
+      ]
+    },
+    {
+      "id": "returned",
+      "type": "end",
+      "outcome": "success",
+      "text": "The Survey Order sends its thanks, and a very long form to fill in."
+    },
+    {
+      "id": "sold",
+      "type": "end",
+      "outcome": "success",
+      "text": "250 credits, no questions asked."
+    },
+    {
+      "id": "decoded",
+      "type": "end",
+      "outcome": "success",
+      "text": "It is a set of coordinates. You keep them to yourself."
+    }
+  ]
+}

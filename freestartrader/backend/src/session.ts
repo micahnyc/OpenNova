@@ -3,9 +3,12 @@
 
 import type { EngineConnection, GameClock, SaveStore } from '@common/backend';
 import type {
-  Controls, GameData, GameState, Intent, ServerMessage,
+  Controls, GameData, GameState, Intent, ServerMessage, Story, StoryEvent, StoryResult,
 } from '@freestartrader/shared';
-import { NoControls, stepFlight } from './game/flight.js';
+import {
+  abandonStory, boardStories, checkGoals, choose, findStory, NoControls, pruneStories, shipFor,
+  startStory, stepFlight, storyEvent,
+} from '@freestartrader/shared';
 import { buy, dock, jump, newGame, sell, situation, undock } from './game/rules.js';
 import type { RuleResult } from './game/rules.js';
 import type { SceneMirror } from './scene.js';
@@ -28,6 +31,7 @@ export class GameSession {
   private lastBroadcast = 0;
   /** A GameEngine read is in flight; don't start another. */
   private reading = false;
+  private stories: Story[] = [];
   private readonly listeners = new Set<Send>();
 
   constructor(
@@ -61,8 +65,41 @@ export class GameSession {
   addClient(send: Send): () => void {
     this.listeners.add(send);
     send({ type: 'data', data: this.data });
+    send({ type: 'stories', stories: this.stories });
     send(this.stateMessage());
     return () => this.listeners.delete(send);
+  }
+
+  /** Replaces the stories the game runs; progress in ones that are gone is dropped. */
+  setStories(stories: Story[]): void {
+    this.stories = stories;
+    this.state = pruneStories(this.state, stories);
+    for (const send of this.listeners) send({ type: 'stories', stories });
+    this.broadcast(true);
+  }
+
+  /** Starts a story now for the editor, afresh. Returns why it couldn't, or null. */
+  playStory(id: string): string | null {
+    if (!this.state.started) return 'Start a game first: pick a race in the game window';
+    if (!findStory(this.stories, id)) return 'Fix the problems in this story and save it first';
+    const { [id]: _ended, ...done } = this.state.stories.done;
+    const active = this.state.stories.active.filter((a) => a.story !== id);
+    this.state = { ...this.state, stories: { active, done } };
+    this.tell(startStory(this.state, this.data, this.stories, id));
+    this.broadcast(true);
+    return null;
+  }
+
+  /** Takes on what a story did, and shows its notices to the player. */
+  private tell(result: StoryResult): void {
+    this.state = result.state;
+    for (const message of result.notices) {
+      for (const send of this.listeners) send({ type: 'notice', message });
+    }
+  }
+
+  private storyEvent(event: StoryEvent): void {
+    this.tell(storyEvent(this.state, this.data, this.stories, event));
   }
 
   async handle(intent: Intent, reply: Send): Promise<void> {
@@ -75,6 +112,11 @@ export class GameSession {
       return true;
     };
 
+    if (!this.state.started && !['newGame', 'load', 'listSaves'].includes(intent.type)) {
+      if (intent.type !== 'controls') reply({ type: 'error', message: 'Start a game first' });
+      return;
+    }
+
     switch (intent.type) {
       case 'controls':
         // With GameEngine the keyboard flies the ship inside OpenSpace.
@@ -85,6 +127,7 @@ export class GameSession {
           this.controls = NoControls;
           this.scene.setShip(this.state.ship);
           this.scene.setControlsEnabled(false);
+          this.storyEvent('dock');
         }
         break;
       case 'undock':
@@ -95,7 +138,9 @@ export class GameSession {
         }
         break;
       case 'buy':
-        apply(buy(this.state, this.data, intent.commodity, intent.tonnes));
+        if (apply(buy(this.state, this.data, intent.commodity, intent.tonnes))) {
+          this.tell(checkGoals(this.state, this.data, this.stories));
+        }
         break;
       case 'sell':
         apply(sell(this.state, this.data, intent.commodity, intent.tonnes));
@@ -106,10 +151,33 @@ export class GameSession {
           await this.scene.moveShipTo(this.state.zone, this.state.ship);
           this.scene.followShip(this.state.ship);
           this.scene.setControlsEnabled(true);
+          this.storyEvent('jump');
         }
         break;
+      case 'takeStory':
+        if (!boardStories(this.state, this.stories).some((s) => s.id === intent.story)) {
+          return reply({ type: 'error', message: 'That mission is no longer available' });
+        }
+        this.tell(startStory(this.state, this.data, this.stories, intent.story));
+        break;
+      case 'choose': {
+        const result = choose(
+          this.state, this.data, this.stories, intent.story, intent.choice,
+        );
+        if ('error' in result) return reply({ type: 'error', message: result.error });
+        this.tell(result);
+        break;
+      }
+      case 'abandonStory':
+        this.tell(abandonStory(this.state, this.stories, intent.story));
+        break;
       case 'newGame':
-        this.state = newGame(this.data, this.clock.time);
+        if (!this.data.races.some((r) => r.id === intent.race)) {
+          return reply({ type: 'error', message: 'Pick a race' });
+        }
+        this.state = newGame(this.data, this.clock.time, intent.race);
+        this.controls = NoControls;
+        this.storyEvent('newGame');
         this.syncScene();
         break;
       case 'save':
@@ -118,7 +186,7 @@ export class GameSession {
         reply({ type: 'saves', slots: await this.saves.list() });
         return;
       case 'load':
-        this.state = await this.saves.load(intent.slot);
+        this.state = pruneStories(await this.saves.load(intent.slot), this.stories);
         this.controls = NoControls;
         this.syncScene();
         reply({ type: 'notice', message: `Loaded "${intent.slot}"` });
@@ -159,7 +227,9 @@ export class GameSession {
     const zone = this.data.zones.find((z) => z.id === this.state.zone)!;
     this.state = {
       ...this.state,
-      ship: stepFlight(this.state.ship, this.controls, this.data.ship, dt, zone.bodyRadius),
+      ship: stepFlight(
+        this.state.ship, this.controls, shipFor(this.data, this.state.race), dt, zone.bodyRadius,
+      ),
     };
     this.scene.updateShip(this.state.ship, 1 / FlightHz);
     this.broadcast();
@@ -168,6 +238,7 @@ export class GameSession {
   private syncScene(): void {
     if (this.sceneRetry) clearTimeout(this.sceneRetry);
     this.sceneRetry = null;
+    this.scene.shipStats = shipFor(this.data, this.state.race);
     if (!this.engine.connected) return;
     this.scene.resync(this.state.zone, this.state.ship)
       .then((synced) => {

@@ -2,10 +2,14 @@
 // backend; the UI renders it and sends intents.
 
 import type { ClockStatus } from '@common/backend/types';
+import type { Story, StoryProgress } from './story.js';
 
 export type { ClockStatus };
+export * from './flight.js';
+export * from './races.js';
+export * from './story.js';
 
-// ---- Game data (data/game.json) ----
+// ---- Game data (data/*.json) ----
 
 export interface ShipType {
   id: string;
@@ -59,7 +63,42 @@ export interface Zone {
   bodyRadius: number;
 }
 
+/** A playable race: who the player is. Chosen once, at the start of a game. */
+export interface Race {
+  id: string;
+  name: string;
+  playstyle: string;
+  description: string;
+  /** What the player is told; must match the modifiers. */
+  bonus: string;
+  weakness: string;
+  modifiers: {
+    /** Added to the starting credits. */
+    credits?: number;
+    /** Tonnes added to the hold. */
+    cargoCapacity?: number;
+    /** Multipliers; 1 changes nothing. */
+    buyPrice?: number;
+    sellPrice?: number;
+    thrust?: number;
+    turnRate?: number;
+    maxSpeed?: number;
+    /** Starting standing by faction, -100 to 100. */
+    reputation?: Record<string, number>;
+  };
+}
+
+/** A power in the galaxy that keeps an opinion of the player. */
+export interface Faction {
+  id: string;
+  name: string;
+  description: string;
+}
+
+/** data/game.json, with races and factions from their own files. */
 export interface GameData {
+  races: Race[];
+  factions: Faction[];
   startTime: string;
   startingCredits: number;
   startStation: string;
@@ -90,8 +129,17 @@ export interface ShipMotion {
 }
 
 export interface GameState {
+  /** False until the player has picked a race or loaded a save. */
+  started: boolean;
+  /** The player's race, or null in saves from before races existed. */
+  race: string | null;
   /** Simulation time, ISO 8601 UTC. */
   time: string;
+  /** Standing with each faction, -100 to 100. */
+  reputation: Record<string, number>;
+  /** Facts that stories have set, to remember what the player did. */
+  flags: string[];
+  stories: StoryProgress;
   credits: number;
   /** Tonnes held, by commodity id. */
   cargo: Record<string, number>;
@@ -119,7 +167,12 @@ export type Intent =
   | { type: 'buy'; commodity: string; tonnes: number }
   | { type: 'sell'; commodity: string; tonnes: number }
   | { type: 'jump'; zone: string }
-  | { type: 'newGame' }
+  /** Takes a story from the mission board of the station the ship is docked at. */
+  | { type: 'takeStory'; story: string }
+  /** Answers the message a story is showing. */
+  | { type: 'choose'; story: string; choice: number }
+  | { type: 'abandonStory'; story: string }
+  | { type: 'newGame'; race: string }
   | { type: 'save'; slot: string }
   | { type: 'load'; slot: string }
   | { type: 'listSaves' };
@@ -135,6 +188,8 @@ export interface Situation {
 
 export type ServerMessage =
   | { type: 'data'; data: GameData }
+  /** Sent on connecting, and again whenever the story editor changes one. */
+  | { type: 'stories'; stories: Story[] }
   | {
       type: 'state';
       state: GameState;

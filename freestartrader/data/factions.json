@@ -1,0 +1,27 @@
+[
+  {
+    "id": "concord",
+    "name": "The Concord",
+    "description": "The established government: safe space, patrols and bounties."
+  },
+  {
+    "id": "free-reach",
+    "name": "The Free Reach",
+    "description": "Rebels against the Concord, working from hidden bases."
+  },
+  {
+    "id": "corsairs",
+    "name": "The Corsair Syndicate",
+    "description": "Pirates: raiding and black-market goods."
+  },
+  {
+    "id": "merchants",
+    "name": "The Merchant League",
+    "description": "The trade combine: contracts, routes and good prices."
+  },
+  {
+    "id": "survey",
+    "name": "The Survey Order",
+    "description": "Researchers and explorers."
+  }
+]

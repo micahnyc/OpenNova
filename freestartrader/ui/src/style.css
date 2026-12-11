@@ -115,22 +115,26 @@ input { width: 100%; box-sizing: border-box; }
 .saves input { flex: 1; }
 .slot-list { display: flex; flex-wrap: wrap; gap: 6px; }
 
-#toast {
+#toasts {
   position: fixed;
-  bottom: 16px;
+  top: 16px;
   left: 50%;
   transform: translateX(-50%);
-  max-width: calc(100vw - 32px);
+  width: max-content;
+  max-width: min(520px, calc(100vw - 32px));
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  pointer-events: none;
+  z-index: 3;
+}
+.toast {
   padding: 8px 14px;
   border-radius: 6px;
   background: var(--panel);
   border: 1px solid var(--panel-border);
-  opacity: 0;
-  transition: opacity 0.2s;
-  pointer-events: none;
 }
-#toast.show { opacity: 1; }
-#toast.error { border-color: var(--bad); }
+.toast.error { border-color: var(--bad); }
 
 /* ---- Free Star Trader additions ---- */
 
@@ -166,3 +170,75 @@ kbd {
 .market .price { color: var(--muted); font-size: 12px; }
 .stack { display: flex; flex-wrap: wrap; gap: 6px; }
 .dockable { color: var(--ok); }
+
+[hidden] { display: none !important; }
+.warn { color: var(--warn); }
+
+.mission {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  padding: 8px 0;
+}
+.mission + .mission { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+
+/* A story's message, over the ship view. */
+#comms {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 16px 18px;
+  display: grid;
+  gap: 8px;
+  background: rgba(12, 16, 24, 0.95);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  z-index: 1;
+}
+#comms h3, #comms p { margin: 0; }
+#comms p { white-space: pre-line; line-height: 1.5; margin-bottom: 6px; }
+#comms button { text-align: left; padding: 8px 10px; }
+.comms-title { color: var(--muted); font-size: 12px; }
+.price { color: var(--muted); font-size: 12px; }
+.price.warn { color: var(--warn); }
+
+/* Choosing a race. */
+#start {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px 16px;
+  background: rgba(4, 7, 12, 0.82);
+  z-index: 2;
+}
+#start h1, #start p { margin: 0; text-align: center; }
+.races {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 12px;
+  width: min(920px, 100%);
+}
+.race {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 14px 16px;
+  text-align: left;
+  background: var(--panel);
+  border-radius: 8px;
+}
+.race strong { font-size: 17px; }
+.good { color: var(--ok); }
+.bad { color: var(--warn); }
+
+/* The browser preview's 3D view, behind everything. */
+canvas.preview { position: fixed; inset: 0; z-index: -1; }

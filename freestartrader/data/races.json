@@ -1,0 +1,56 @@
+[
+  {
+    "id": "ledgerfolk",
+    "name": "Ledgerfolk",
+    "playstyle": "Trade",
+    "description": "Every deal is written down, and every deal is a little better than yours.",
+    "bonus": "Sell for 10% more at every station",
+    "weakness": "Ship accelerates 15% slower",
+    "modifiers": { "sellPrice": 1.1, "thrust": 0.85 }
+  },
+  {
+    "id": "caravan-kin",
+    "name": "Caravan Kin",
+    "playstyle": "Trade",
+    "description": "Families who live aboard, and pack like it.",
+    "bonus": "8 t of extra cargo space",
+    "weakness": "Top speed is 20% lower",
+    "modifiers": { "cargoCapacity": 8, "maxSpeed": 0.8 }
+  },
+  {
+    "id": "tollwrights",
+    "name": "Tollwrights",
+    "playstyle": "Trade",
+    "description": "They built the ports, so they never pay the port fees.",
+    "bonus": "Buy for 10% less at every station",
+    "weakness": "6 t less cargo space",
+    "modifiers": { "buyPrice": 0.9, "cargoCapacity": -6 }
+  },
+  {
+    "id": "lumen-scholars",
+    "name": "Lumen Scholars",
+    "playstyle": "Research",
+    "description": "Rich in questions, poor in everything else.",
+    "bonus": "The Survey Order trusts you from the start",
+    "weakness": "Start with 400 fewer credits",
+    "modifiers": { "credits": -400, "reputation": { "survey": 30 } }
+  },
+  {
+    "id": "skyhawk-clans",
+    "name": "Skyhawk Clans",
+    "playstyle": "Combat",
+    "description": "Pilots first, and pilots second.",
+    "bonus": "Turn 35% faster and accelerate 20% harder",
+    "weakness": "8 t less cargo space",
+    "modifiers": { "turnRate": 1.35, "thrust": 1.2, "cargoCapacity": -8 }
+  },
+  {
+    "id": "reaver-kin",
+    "name": "Reaver Kin",
+    "playstyle": "Outlaw",
+    "description": "The Corsairs call you cousin. So does the Concord's wanted list.",
+    "bonus": "The Corsair Syndicate starts friendly",
+    "weakness": "The Concord starts hostile",
+    "modifiers": { "reputation": { "corsairs": 40, "concord": -40 } }
+  }
+]

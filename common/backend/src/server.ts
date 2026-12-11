@@ -2,7 +2,7 @@
 // OpenSpace asks for, accepts the UI's WebSocket, reports served directories to the
 // WebGui module, and shuts down with OpenSpace when started with --auto-close.
 
-import { createServer } from 'node:http';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import path from 'node:path';
 import { WebSocketServer } from 'ws';
 import type { BackendArgs } from './args.js';
@@ -29,6 +29,8 @@ export interface GameServerOptions<Intent, Message> {
   onClient(send: (message: Message) => void): ClientHandlers<Intent>;
   /** Reply to a message that isn't valid JSON. */
   malformed?: Message;
+  /** Answers the game's own HTTP requests; returns false to leave one to the file server. */
+  onRequest?(req: IncomingMessage, res: ServerResponse): boolean;
   /** Called before the process exits. */
   onShutdown?(): void;
 }
@@ -43,6 +45,7 @@ export function startGameServer<Intent, Message>(o: GameServerOptions<Intent, Me
   const handleStatic = createStaticHandler(endpoints, o.args.redirect || o.game);
 
   const http = createServer((req, res) => {
+    if (o.onRequest?.(req, res)) return;
     handleStatic(req, res).catch(() => res.writeHead(500).end());
   });
 

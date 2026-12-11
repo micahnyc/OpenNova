@@ -19,10 +19,18 @@ export interface BackendArgs {
 }
 
 export function parseBackendArgs(argv = process.argv.slice(2)): BackendArgs {
+  // parseArgs drops the values of options it isn't told about, so declare a game's own
+  // ones, --name value, as they come.
+  const own = Object.fromEntries(argv.flatMap((arg, i) => {
+    const value = argv[i + 1];
+    return arg.startsWith('--') && value !== undefined && !value.startsWith('--')
+      ? [[arg.slice(2), { type: 'string' as const }]] : [];
+  }));
   const { values } = parseArgs({
     args: argv,
     strict: false,
     options: {
+      ...own,
       'directories': { type: 'string' },
       'redirect': { type: 'string' },
       'http-port': { type: 'string', default: '4680' },

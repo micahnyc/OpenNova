@@ -1,0 +1,124 @@
+{
+  "id": "thirsty-highlands",
+  "kind": "mission",
+  "title": "Thirsty Highlands",
+  "summary": "Highland Depot is rationing water. The League will pay for 6 t delivered in one jump.",
+  "author": "Example",
+  "draft": false,
+  "trigger": {
+    "on": "board",
+    "station": "meridian"
+  },
+  "chance": 100,
+  "requires": [],
+  "repeat": false,
+  "first": "offer",
+  "steps": [
+    {
+      "id": "offer",
+      "type": "message",
+      "speaker": "Dockmaster Ives",
+      "text": "Highland's recycler died this morning and they are down to a glass a day each. I have six tonnes of water and nobody to fly it.\n\nOne jump, straight there. Can you do it?",
+      "choices": [
+        {
+          "text": "Load it up.",
+          "requires": [],
+          "effects": [
+            {
+              "type": "cargo",
+              "commodity": "water",
+              "tonnes": 6
+            }
+          ],
+          "next": "deliver"
+        },
+        {
+          "text": "Not today.",
+          "requires": [],
+          "effects": [],
+          "next": "declined"
+        }
+      ]
+    },
+    {
+      "id": "deliver",
+      "type": "goal",
+      "summary": "Take 6 t of water to Highland Depot before the next jump",
+      "goal": {
+        "type": "deliver",
+        "station": "highland",
+        "commodity": "water",
+        "tonnes": 6
+      },
+      "jumpLimit": 1,
+      "effects": [],
+      "next": "thanks",
+      "failNext": "too-late"
+    },
+    {
+      "id": "thanks",
+      "type": "message",
+      "speaker": "Quartermaster Oduya",
+      "text": "You have no idea how good that sounds going into the tanks. The League covers your fee. If you would rather leave it with us, we could use the parts.",
+      "choices": [
+        {
+          "text": "I'll take the fee.",
+          "requires": [],
+          "effects": [
+            {
+              "type": "credits",
+              "amount": 600
+            },
+            {
+              "type": "reputation",
+              "faction": "merchants",
+              "amount": 5
+            }
+          ],
+          "next": "paid"
+        },
+        {
+          "text": "Keep it. Fix your recycler.",
+          "requires": [],
+          "effects": [
+            {
+              "type": "reputation",
+              "faction": "merchants",
+              "amount": 15
+            },
+            {
+              "type": "flag",
+              "flag": "helped highland",
+              "set": true
+            }
+          ],
+          "next": "generous"
+        }
+      ]
+    },
+    {
+      "id": "paid",
+      "type": "end",
+      "outcome": "success",
+      "text": "600 credits, and a depot that can wash again."
+    },
+    {
+      "id": "generous",
+      "type": "end",
+      "outcome": "success",
+      "text": "Highland Depot will remember this."
+    },
+    {
+      "id": "too-late",
+      "type": "end",
+      "outcome": "failed",
+      "text": "Another pilot got there first. The League is not impressed."
+    },
+    {
+      "id": "declined",
+      "type": "end",
+      "outcome": "declined",
+      "text": "Ives nods and turns to the next pilot."
+    }
+  ]
+}

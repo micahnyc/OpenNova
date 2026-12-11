@@ -1,0 +1,269 @@
+// A stand-in for OpenSpace's 3D view, drawn with three.js, so the game can be played in
+// an ordinary browser: for writing and testing stories on computers that can't run
+// OpenSpace. Distances, models and flight are the game's own. The planets are plain
+// painted spheres and the stars are random; the real ones come from OpenSpace.
+
+import {
+  AdditiveBlending, AmbientLight, BufferAttribute, BufferGeometry, CanvasTexture, Color,
+  DirectionalLight, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, Points,
+  PointsMaterial, Scene, SphereGeometry, SRGBColorSpace, Vector3, WebGLRenderer,
+} from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import {
+  type Controls, type GameData, type GameState, NoControls, shipFor, type ShipMotion, stepFlight,
+} from '@freestartrader/shared';
+
+const modelUrls = import.meta.glob<string>('../../assets/models/*.glb', {
+  query: '?url', import: 'default', eager: true,
+});
+const modelUrl = (file: string): string | undefined => modelUrls[`../../assets/models/${file}`];
+
+// GameEngine's chase camera settings, metres.
+const Chase = { distance: 120, height: 40, lookAhead: 60 };
+const DustCount = 1500;
+const DustBox = 6000;
+const StarDistance = 5e8;
+
+/** Deterministic noise, so a planet looks the same every time. */
+function random(seed: number): () => number {
+  let s = seed;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return s / 2147483647;
+  };
+}
+
+function planetTexture(body: 'earth' | 'moon'): CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 2048;
+  canvas.height = 1024;
+  const g = canvas.getContext('2d')!;
+  const rnd = random(body === 'earth' ? 7 : 42);
+  g.fillStyle = body === 'earth' ? '#123a68' : '#77746f';
+  g.fillRect(0, 0, canvas.width, canvas.height);
+  const blob = (x: number, y: number, r: number, color: string) => {
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(x, y, r, 0, 2 * Math.PI);
+    g.fill();
+  };
+  if (body === 'earth') {
+    for (let i = 0; i < 60; i++) {
+      const x = rnd() * 2048;
+      const y = 150 + rnd() * 724;
+      for (let j = 0; j < 14; j++) {
+        blob(x + (rnd() - 0.5) * 170, y + (rnd() - 0.5) * 110, 6 + rnd() * 30,
+          rnd() < 0.6 ? '#3d5f3a' : '#7d7350');
+      }
+    }
+    for (let i = 0; i < 900; i++) {
+      blob(rnd() * 2048, rnd() * 1024, 4 + rnd() * 26, `rgba(255,255,255,${0.04 + rnd() * 0.16})`);
+    }
+  }
+  else {
+    for (let i = 0; i < 40; i++) {
+      blob(rnd() * 2048, 200 + rnd() * 624, 30 + rnd() * 110, 'rgba(60,58,56,0.28)');
+    }
+    for (let i = 0; i < 1600; i++) {
+      const x = rnd() * 2048;
+      const y = rnd() * 1024;
+      const r = 1 + rnd() * rnd() * 16;
+      blob(x, y, r, 'rgba(190,186,180,0.35)');
+      blob(x + r * 0.15, y + r * 0.15, r * 0.75, 'rgba(70,68,66,0.35)');
+    }
+  }
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
+}
+
+export class Preview {
+  private readonly renderer: WebGLRenderer;
+  private readonly scene = new Scene();
+  private readonly camera = new PerspectiveCamera(60, 1, 1, 2e9);
+  private readonly loader = new GLTFLoader();
+  /** Everything fixed to the zone, moved so that the ship stays at the origin. */
+  private readonly zoneGroup = new Group();
+  private readonly ship = new Group();
+  private readonly dust: Points;
+  private readonly dustSeeds: Float32Array;
+  private readonly stars: Points;
+
+  private data: GameData | null = null;
+  private state: GameState | null = null;
+  private paused = false;
+  private controls: Controls = NoControls;
+  private zone = '';
+  /** Where the backend says the ship is, flown on from its last update. */
+  private target: ShipMotion | null = null;
+  /** What is drawn: follows the target smoothly. */
+  private shown: ShipMotion | null = null;
+  private last = performance.now();
+
+  constructor(parent: HTMLElement) {
+    // Logarithmic depth: an 18 m ship and a 12,000 km planet in one picture.
+    this.renderer = new WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.renderer.domElement.className = 'preview';
+    parent.prepend(this.renderer.domElement);
+
+    // The game's flight plane is x-y, so z is up. The Sun is towards -y (see the note on
+    // station positions in game.json).
+    this.camera.up.set(0, 0, 1);
+    this.scene.background = new Color(0x010206);
+    const sun = new DirectionalLight(0xffffff, 3);
+    sun.position.set(0.35, -1, 0.35);
+    this.scene.add(sun, new AmbientLight(0x8fa8d0, 0.35), this.zoneGroup, this.ship);
+
+    const rnd = random(1337);
+    const starPositions = new Float32Array(3000 * 3);
+    for (let i = 0; i < starPositions.length; i += 3) {
+      const v = new Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize();
+      v.multiplyScalar(StarDistance).toArray(starPositions, i);
+    }
+    this.stars = this.points(starPositions, 1.6, 0xdfe8ff);
+    this.dustSeeds = new Float32Array(DustCount * 3).map(() => rnd() * DustBox);
+    this.dust = this.points(new Float32Array(DustCount * 3), 2, 0x9fb4d0);
+    this.scene.add(this.stars, this.dust);
+
+    const resize = () => {
+      this.renderer.setSize(innerWidth, innerHeight);
+      this.camera.aspect = innerWidth / innerHeight;
+      this.camera.updateProjectionMatrix();
+    };
+    addEventListener('resize', resize);
+    resize();
+    this.renderer.setAnimationLoop(() => this.frame());
+  }
+
+  private points(positions: Float32Array, size: number, color: number): Points {
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(positions, 3));
+    const points = new Points(geometry, new PointsMaterial({
+      size, color, sizeAttenuation: false, transparent: true, depthWrite: false,
+      blending: AdditiveBlending,
+    }));
+    points.frustumCulled = false;
+    return points;
+  }
+
+  setControls(controls: Controls): void {
+    this.controls = controls;
+  }
+
+  update(data: GameData, state: GameState, paused: boolean): void {
+    if (this.data !== data) {
+      this.data = data;
+      this.zone = '';
+      this.ship.clear();
+      this.addModel(this.ship, data.ship.model, 1);
+    }
+    const jumped = this.zone !== state.zone;
+    const teleported = jumped || this.state?.docked !== state.docked;
+    this.state = state;
+    this.paused = paused;
+    this.target = { ...state.ship };
+    if (teleported || !this.shown) this.shown = { ...state.ship };
+    if (jumped) this.buildZone(state.zone);
+  }
+
+  private addModel(group: Group, file: string | undefined, scale: number): void {
+    const url = file && modelUrl(file);
+    if (!url) return;
+    this.loader.load(url, (gltf) => {
+      gltf.scene.scale.setScalar(scale);
+      group.add(gltf.scene);
+    }, undefined, (e) => console.warn(`Could not load ${file}`, e));
+  }
+
+  private buildZone(id: string): void {
+    this.zone = id;
+    this.zoneGroup.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      o.geometry.dispose();
+      for (const m of [o.material].flat() as MeshStandardMaterial[]) {
+        m.map?.dispose();
+        m.dispose();
+      }
+    });
+    this.zoneGroup.clear();
+    const zone = this.data!.zones.find((z) => z.id === id);
+    if (!zone) return;
+    const planet = new Mesh(
+      new SphereGeometry(zone.bodyRadius, 256, 128),
+      new MeshStandardMaterial({
+        map: planetTexture(/earth/i.test(zone.anchorNode) ? 'earth' : 'moon'), roughness: 1,
+      }),
+    );
+    // Sphere poles are on y; the flight plane's normal is z.
+    planet.rotation.x = Math.PI / 2;
+    this.zoneGroup.add(planet);
+    for (const s of this.data!.stations.filter((x) => x.zone === id)) {
+      const group = new Group();
+      group.position.set(s.position[0], s.position[1], 0);
+      this.addModel(group, s.model, s.modelScale ?? 1);
+      this.zoneGroup.add(group);
+    }
+  }
+
+  private frame(): void {
+    const now = performance.now();
+    const dt = Math.min((now - this.last) / 1000, 0.1);
+    this.last = now;
+    const { data, state } = this;
+    if (data && state && this.target && this.shown) {
+      const radius = data.zones.find((z) => z.id === state.zone)?.bodyRadius ?? 0;
+      if (!state.docked && !this.paused) {
+        // Updates come ten times a second: fly on between them, and close any gap gently.
+        const stats = shipFor(data, state.race);
+        this.target = stepFlight(this.target, this.controls, stats, dt, radius);
+        this.shown = stepFlight(this.shown, this.controls, stats, dt, radius);
+        const k = Math.min(1, dt * 8);
+        const turn = Math.atan2(
+          Math.sin(this.target.heading - this.shown.heading),
+          Math.cos(this.target.heading - this.shown.heading),
+        );
+        this.shown = {
+          ...this.target,
+          x: this.shown.x + (this.target.x - this.shown.x) * k,
+          y: this.shown.y + (this.target.y - this.shown.y) * k,
+          heading: this.shown.heading + turn * k,
+        };
+      }
+      this.place(this.shown, state.docked !== null, now / 1000);
+    }
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  private place(m: ShipMotion, docked: boolean, seconds: number): void {
+    this.zoneGroup.position.set(-m.x, -m.y, 0);
+    this.ship.rotation.z = m.heading;
+    // Docked ships sit inside the station's hub; look at the station instead.
+    this.ship.visible = !docked;
+    if (docked) {
+      const a = Math.atan2(m.y, m.x) + Math.sin(seconds * 0.05) * 0.6;
+      this.camera.position.set(Math.cos(a) * 7500, Math.sin(a) * 7500, 2600);
+      this.camera.lookAt(0, 0, 0);
+    }
+    else {
+      const c = Math.cos(m.heading);
+      const s = Math.sin(m.heading);
+      this.camera.position.set(-c * Chase.distance, -s * Chase.distance, Chase.height);
+      this.camera.lookAt(c * Chase.lookAhead, s * Chase.lookAhead, 0);
+    }
+
+    this.stars.position.copy(this.camera.position);
+    // Specks stay put in the zone and wrap round into a box about the ship.
+    this.dust.visible = !docked;
+    const position = this.dust.geometry.getAttribute('position') as BufferAttribute;
+    const p = position.array as Float32Array;
+    const wrap = (v: number) => ((v % DustBox) + DustBox) % DustBox - DustBox / 2;
+    for (let i = 0; i < p.length; i += 3) {
+      p[i] = wrap(this.dustSeeds[i]! - m.x);
+      p[i + 1] = wrap(this.dustSeeds[i + 1]! - m.y);
+      p[i + 2] = wrap(this.dustSeeds[i + 2]!);
+    }
+    position.needsUpdate = true;
+  }
+}

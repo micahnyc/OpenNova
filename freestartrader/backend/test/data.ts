@@ -1,9 +1,12 @@
-import { readFileSync } from 'node:fs';
-import type { GameData } from '@freestartrader/shared';
+import { fileURLToPath } from 'node:url';
+import { loadGameData, StoryStore } from '../src/content.ts';
 
-/** The real game data, so tests catch data mistakes too. */
-export const data = JSON.parse(
-  readFileSync(new URL('../../data/game.json', import.meta.url), 'utf8'),
-) as GameData;
+const dir = fileURLToPath(new URL('../../data', import.meta.url));
+
+/** The real game data and stories, so tests catch data mistakes too. */
+export const data = await loadGameData(dir);
+const loaded = await new StoryStore(`${dir}/stories`).load();
+if (loaded.unreadable.length) throw new Error(loaded.unreadable.join('\n'));
+export const stories = loaded.stories;
 
 export const Start = new Date('2026-12-20T12:00:00Z');

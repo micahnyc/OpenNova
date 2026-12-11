@@ -1,8 +1,8 @@
 // Ship flight on a zone's flat plane: turn, thrust, brake, top speed, and no flying into
-// the planet. This is the placeholder flight model the backend runs until the
-// GameEngine module moves ships every frame inside OpenSpace.
+// the planet. The backend flies ships with this when OpenSpace's GameEngine module isn't
+// there to do it, and the browser preview uses it to move smoothly between updates.
 
-import type { Controls, ShipMotion, ShipType } from '@freestartrader/shared';
+import type { Controls, ShipMotion, ShipType } from './index.js';
 
 /** Closest a ship may get to the body's surface, metres. */
 export const MinAltitude = 100_000;

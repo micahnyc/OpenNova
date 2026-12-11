@@ -43,12 +43,12 @@ The script links `module/gameengine` into `engine/OpenSpace/modules/`, configure
 
 This builds the game's backend and UI, then starts OpenSpace with [common/config/games.cfg](common/config/games.cfg) and the game's profile. OpenSpace's WebGui module launches the game's backend in place of its stock one, and the browser overlay shows the game's UI. Add `-OpenSpace <folder>` to use another OpenSpace install, such as a nightly build.
 
-For UI and rules work without the engine:
+For UI, rules and story work without the engine, on Windows, macOS or Linux:
 
 ```powershell
 npm install
-npm run dev        # Free Lunar Base backend on http://localhost:4680/freelunarbase/
-npm run dev:ui     # optional: Vite hot reload on http://localhost:5173, talking to that backend
+npm run dev:lunarbase    # Free Lunar Base on http://localhost:4680/freelunarbase/
+npm run dev:startrader   # Free Star Trader: prints the story editor and browser preview links
 npm test
 ```
 

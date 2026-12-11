@@ -2,7 +2,6 @@
 // backend (see @common/backend's parseBackendArgs for the command line). It can also run
 // on its own (npm run dev:startrader) for UI work without the engine.
 
-import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -13,8 +12,10 @@ import {
   SaveStore,
   startGameServer,
 } from '@common/backend';
-import type { GameData, GameState, Intent, ServerMessage } from '@freestartrader/shared';
+import type { GameState, Intent, ServerMessage } from '@freestartrader/shared';
 import { GameSocketPath } from '@freestartrader/shared';
+import { loadGameData, playable, StoryStore } from './content.js';
+import { createEditorApi } from './editorApi.js';
 import { SceneMirror } from './scene.js';
 import { GameSession } from './session.js';
 
@@ -25,18 +26,38 @@ const gameRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const args = parseBackendArgs();
 const dataDir = args.extra['data'] ?? path.join(gameRoot, 'data');
 const saveDir = args.extra['saves'] ?? defaultSaveDir(Game);
-const SaveVersion = 1;
+
+// Version 1 had no races or stories.
+const SaveVersion = 2;
+function upgradeSave(state: unknown): GameState {
+  return {
+    started: true,
+    race: null,
+    reputation: {},
+    flags: [],
+    stories: { active: [], done: {} },
+    ...(state as Omit<GameState, 'started' | 'race' | 'reputation' | 'flags' | 'stories'>),
+  };
+}
 
 async function main(): Promise<void> {
-  const data = JSON.parse(await readFile(path.join(dataDir, 'game.json'), 'utf8')) as GameData;
+  const data = await loadGameData(dataDir);
 
   const engine = new EngineConnection(`ws://${args.wsAddress}:${args.wsPort}`);
   // Flight happens in real time: one simulated second per real second.
   const clock = new GameClock(engine, new Date(data.startTime), 1);
   const scene = new SceneMirror(engine, data, path.join(gameRoot, 'assets', 'models'));
   const session = new GameSession(
-    data, engine, clock, new SaveStore<GameState>(saveDir, SaveVersion), scene,
+    data, engine, clock, new SaveStore<GameState>(saveDir, SaveVersion, upgradeSave), scene,
   );
+
+  const store = new StoryStore(path.join(dataDir, 'stories'));
+  const reloadStories = async (): Promise<void> => {
+    const { stories, unreadable } = await store.load();
+    for (const problem of unreadable) console.warn(`Skipping story ${problem}`);
+    session.setStories(playable(stories, data));
+  };
+  await reloadStories();
 
   startGameServer<Intent, ServerMessage>({
     game: Game,
@@ -57,8 +78,14 @@ async function main(): Promise<void> {
         onClose: removeClient,
       };
     },
+    onRequest: createEditorApi({
+      data, store, onChange: reloadStories, play: (id) => session.playStory(id),
+    }),
     onShutdown: () => session.stop(),
   });
+  const site = `http://localhost:${args.httpPort}/${Game}`;
+  console.log(`Story editor: ${site}/editor.html`);
+  console.log(`Game in a browser, without OpenSpace: ${site}/preview.html`);
 
   engine.start();
   session.start();

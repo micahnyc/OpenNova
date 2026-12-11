@@ -1,29 +1,59 @@
 // Free Star Trader UI: renders backend state and sends player intents. No game rules here.
 
 import {
+  boardStories,
+  cargoUsed,
+  choiceBlocked,
   type Controls,
+  describeGoal,
+  findStep,
+  findStory,
   type GameData,
   GameSocketPath,
   type GameState,
   type Intent,
+  type MessageStep,
+  nameOf,
+  priceFor,
+  raceById,
   type ServerMessage,
+  shipFor,
   type Situation,
+  type Story,
 } from '@freestartrader/shared';
+import type { Preview } from './preview.js';
 import './style.css';
 
 const app = document.querySelector<HTMLElement>('#app')!;
 const hud = document.createElement('section');
 hud.id = 'hud';
 hud.className = 'panel';
-const toast = document.createElement('div');
-toast.id = 'toast';
-document.body.append(hud, toast);
+const toasts = document.createElement('div');
+toasts.id = 'toasts';
+/** Messages from stories, over the ship view. */
+const comms = document.createElement('section');
+comms.id = 'comms';
+/** The race picker. */
+const startScreen = document.createElement('section');
+startScreen.id = 'start';
+document.body.append(hud, comms, startScreen, toasts);
+
+// preview.html asks for a 3D view of its own; inside OpenSpace the page stays clear.
+let preview: Preview | null = null;
+if (document.documentElement.dataset['preview'] !== undefined) {
+  import('./preview.js')
+    .then((m) => { preview = new m.Preview(document.body); })
+    .catch((e: Error) => showToast(`No 3D preview: ${e.message}`, true));
+}
 
 let socket: WebSocket | null = null;
 let data: GameData | null = null;
 let state: GameState | null = null;
 let situation: Situation | null = null;
+let stories: Story[] = [];
 let engineConnected = false;
+/** The player asked for a new game and is picking a race again. */
+let picking = false;
 let saveSlots: string[] = [];
 let saveName = 'pilot';
 /** Set when the side panels need redrawing; the HUD redraws on every update. */
@@ -54,17 +84,19 @@ function handle(message: ServerMessage): void {
       data = message.data;
       panelsDirty = true;
       break;
+    case 'stories':
+      stories = message.stories;
+      panelsDirty = true;
+      break;
     case 'state': {
       const before = state;
       state = message.state;
       situation = message.situation;
       engineConnected = message.engineConnected;
-      // Redraw the side panels only when something they show changed.
-      if (!before || before.docked !== state.docked || before.zone !== state.zone
-        || before.credits !== state.credits
-        || JSON.stringify(before.cargo) !== JSON.stringify(state.cargo)) {
-        panelsDirty = true;
-      }
+      // Redraw the panels only when something they show changed: all but the motion.
+      const shown = (s: GameState) => JSON.stringify({ ...s, time: null, ship: null });
+      if (!before || shown(before) !== shown(state)) panelsDirty = true;
+      if (data) preview?.update(data, state, message.clock.paused);
       break;
     }
     case 'saves':
@@ -102,28 +134,38 @@ const controls: Controls = { thrust: false, left: false, right: false, brake: fa
 
 function setKey(e: KeyboardEvent, down: boolean): void {
   if (e.target instanceof HTMLInputElement) return;
+  // 1 to 9 answer the message on screen.
+  const choice = e.keyCode - 49;
+  if (down && !e.repeat && choice >= 0 && choice < 9) {
+    const button = comms.querySelectorAll('button')[choice];
+    if (button && !button.disabled) button.click();
+    return;
+  }
   const control = keyCodeMap[e.keyCode] ?? codeMap[e.code];
   if (!control) return;
   e.preventDefault();
   if (controls[control] === down) return;
   controls[control] = down;
+  sendControls();
+}
+function sendControls(): void {
   send({ type: 'controls', controls: { ...controls } });
+  preview?.setControls({ ...controls });
 }
 window.addEventListener('keydown', (e) => setKey(e, true));
 window.addEventListener('keyup', (e) => setKey(e, false));
 window.addEventListener('blur', () => {
   for (const k of Object.keys(controls) as (keyof Controls)[]) controls[k] = false;
-  send({ type: 'controls', controls: { ...controls } });
+  sendControls();
 });
 
 // ---- Rendering ----
 
-let toastTimer: number | undefined;
 function showToast(text: string, error = false): void {
-  toast.textContent = text;
-  toast.className = `show${error ? ' error' : ''}`;
-  clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => { toast.className = ''; }, 3000);
+  const toast = el('div', { className: `toast${error ? ' error' : ''}`, textContent: text });
+  toasts.append(toast);
+  // Long enough to read: mission endings can be a couple of sentences.
+  setTimeout(() => toast.remove(), 3000 + text.length * 50);
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -146,7 +188,6 @@ function formatDistance(metres: number): string {
 
 const stationName = (id: string) => data?.stations.find((s) => s.id === id)?.name ?? id;
 const zoneName = (id: string) => data?.zones.find((z) => z.id === id)?.name ?? id;
-const cargoUsed = (s: GameState) => Object.values(s.cargo).reduce((a, b) => a + b, 0);
 
 /** Angle from the ship's nose to the nearest station, in degrees; 0 is straight ahead. */
 function bearingToNearest(s: GameState, sit: Situation): number | null {
@@ -180,28 +221,108 @@ function renderHud(s: GameState, sit: Situation): void {
       el('kbd', {}, 'S'), ' brake'));
   }
   children.push(el('div', { className: 'row' },
-    el('span', {}, el('span', { className: `dot${engineConnected ? ' on' : ''}` }),
-      engineConnected ? 'OpenSpace' : 'No engine'),
+    preview ? el('span', {}, 'Browser preview')
+      : el('span', {}, el('span', { className: `dot${engineConnected ? ' on' : ''}` }),
+        engineConnected ? 'OpenSpace' : 'No engine'),
     el('span', { className: 'value' }, new Date(s.time).toISOString().slice(0, 16).replace('T', ' '))));
   hud.replaceChildren(...children);
 }
 
 function shipPanel(s: GameState): HTMLElement {
-  const capacity = data?.ship.cargoCapacity ?? 0;
-  const cargo = Object.entries(s.cargo).map(([id, t]) =>
-    row(data?.commodities.find((c) => c.id === id)?.name ?? id, `${t} t`));
+  const d = data!;
+  const race = raceById(d, s.race);
+  const standing = Object.entries(s.reputation).filter(([, n]) => n !== 0);
   return el('section', { className: 'panel' },
-    el('h2', {}, data?.ship.name ?? 'Ship'),
+    el('h2', {}, d.ship.name),
+    ...(race ? [row('Race', race.name)] : []),
     row('Credits', Math.floor(s.credits).toLocaleString()),
-    row('Cargo', `${cargoUsed(s)} / ${capacity} t`),
-    ...cargo);
+    row('Cargo', `${cargoUsed(s)} / ${shipFor(d, s.race).cargoCapacity} t`),
+    ...Object.entries(s.cargo).map(([id, t]) => row(nameOf(d.commodities, id), `${t} t`)),
+    ...standing.map(([id, n]) => row(nameOf(d.factions, id), `${n > 0 ? '+' : ''}${n}`)));
+}
+
+/** Goals the player is working on. */
+function missionsPanel(s: GameState): HTMLElement[] {
+  const items = s.stories.active.flatMap((a) => {
+    const story = findStory(stories, a.story);
+    const step = story && findStep(story, a.step);
+    if (!story || step?.type !== 'goal') return [];
+    const left = a.jumpsLeft;
+    return [el('div', { className: 'mission' },
+      el('strong', {}, story.title),
+      el('span', {}, step.summary || describeGoal(data!, step.goal)),
+      ...(left === null ? [] : [el('span', { className: left ? 'price' : 'price warn' },
+        left ? `${left} jump${left === 1 ? '' : 's'} left` : 'Fails on your next jump')]),
+      el('button', {
+        textContent: 'Abandon',
+        onclick: () => send({ type: 'abandonStory', story: story.id }),
+      }))];
+  });
+  return items.length
+    ? [el('section', { className: 'panel' }, el('h2', {}, 'Missions'), ...items)] : [];
+}
+
+/** The message a story is showing, if any, with the player's answers. */
+function renderComms(s: GameState): void {
+  const showing = s.stories.active
+    .map((a) => ({ story: findStory(stories, a.story), step: a.step }))
+    .map(({ story, step }) => ({ story, step: story && findStep(story, step) }))
+    .find((x): x is { story: Story; step: MessageStep } => x.step?.type === 'message');
+  comms.hidden = !showing;
+  comms.replaceChildren();
+  if (!showing) return;
+  const { story, step } = showing;
+  comms.append(
+    el('div', { className: 'comms-title' }, story.title),
+    el('h3', {}, step.speaker || story.title),
+    el('p', {}, step.text),
+    ...step.choices.map((c, i) => {
+      const blocked = choiceBlocked(s, data!, c);
+      return el('button', {
+        disabled: blocked !== null,
+        onclick: () => send({ type: 'choose', story: story.id, choice: i }),
+      }, el('kbd', {}, String(i + 1)), ` ${c.text}`,
+      ...(blocked ? [el('span', { className: 'price' }, ` (${blocked})`)] : []));
+    }));
+}
+
+function renderStart(s: GameState): void {
+  startScreen.hidden = s.started && !picking;
+  startScreen.replaceChildren();
+  if (startScreen.hidden) return;
+  startScreen.append(
+    el('h1', {}, 'Free Star Trader'),
+    el('p', {}, 'Choose who you are. Everyone starts with the same ship at Meridian Station.'),
+    el('div', { className: 'races' }, ...data!.races.map((r) => el('button', {
+      className: 'race',
+      onclick: () => {
+        picking = false;
+        panelsDirty = true;
+        send({ type: 'newGame', race: r.id });
+      },
+    },
+    el('span', { className: 'price' }, r.playstyle),
+    el('strong', {}, r.name),
+    el('span', {}, r.description),
+    el('span', { className: 'good' }, `+ ${r.bonus}`),
+    el('span', { className: 'bad' }, `− ${r.weakness}`)))),
+    el('div', { className: 'stack' },
+      ...saveSlots.map((slot) => el('button', {
+        textContent: `Load ${slot}`,
+        onclick: () => { picking = false; send({ type: 'load', slot }); },
+      })),
+      ...(s.started ? [el('button', {
+        textContent: 'Back to the game',
+        onclick: () => { picking = false; panelsDirty = true; render(); },
+      })] : [])));
 }
 
 function stationPanel(s: GameState): HTMLElement {
   const station = data!.stations.find((st) => st.id === s.docked)!;
   const market = el('div', { className: 'market' });
-  for (const [id, price] of Object.entries(station.market)) {
-    const name = data!.commodities.find((c) => c.id === id)?.name ?? id;
+  for (const id of Object.keys(station.market)) {
+    const price = priceFor(data!, s.race, station, id)!;
+    const name = nameOf(data!.commodities, id);
     const held = s.cargo[id] ?? 0;
     market.append(
       el('div', { className: 'commodity' },
@@ -215,10 +336,19 @@ function stationPanel(s: GameState): HTMLElement {
         el('button', { textContent: 'Sell all', disabled: held < 1, onclick: () => send({ type: 'sell', commodity: id, tonnes: held }) })),
     );
   }
+  const board = boardStories(s, stories);
   return el('section', { className: 'panel' },
     el('h2', {}, station.name),
     el('div', { className: 'row' }, station.description),
     market,
+    ...(board.length ? [el('h2', {}, 'Mission board')] : []),
+    ...board.map((story) => el('div', { className: 'mission' },
+      el('strong', {}, story.title),
+      el('span', {}, story.summary),
+      el('button', {
+        textContent: 'Ask about it',
+        onclick: () => send({ type: 'takeStory', story: story.id }),
+      }))),
     el('div', { className: 'speeds' },
       el('button', { textContent: 'Undock', onclick: () => send({ type: 'undock' }) })));
 }
@@ -249,15 +379,23 @@ function gamePanel(): HTMLElement {
       el('button', { textContent: 'Save', onclick: () => send({ type: 'save', slot: saveName.trim() }) })),
     el('div', { className: 'slot-list' },
       ...saveSlots.map((slot) => el('button', { textContent: `Load ${slot}`, onclick: () => send({ type: 'load', slot }) })),
-      el('button', { textContent: 'New game', onclick: () => send({ type: 'newGame' }) })));
+      el('button', {
+        textContent: 'New game',
+        onclick: () => { picking = true; panelsDirty = true; render(); },
+      })));
 }
 
 function render(): void {
   if (!state || !situation || !data) {
+    hud.hidden = false;
     hud.replaceChildren('Connecting to the game backend…');
     app.replaceChildren();
+    comms.hidden = startScreen.hidden = true;
     return;
   }
+  const inGame = state.started && !picking;
+  hud.hidden = !inGame;
+  app.hidden = !inGame;
   renderHud(state, situation);
 
   // Keep focus and caret in a text field across redraws.
@@ -265,8 +403,15 @@ function render(): void {
   if (active instanceof HTMLInputElement && app.contains(active)) return;
   if (!panelsDirty) return;
   panelsDirty = false;
+  renderStart(state);
+  renderComms(state);
+  if (!inGame) {
+    comms.hidden = true;
+    return;
+  }
   app.replaceChildren(
     shipPanel(state),
+    ...missionsPanel(state),
     state.docked ? stationPanel(state) : flightPanel(state),
     gamePanel(),
   );

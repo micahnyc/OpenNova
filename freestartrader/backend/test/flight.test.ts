@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ShipMotion } from '@freestartrader/shared';
-import { MinAltitude, NoControls, speedOf, stepFlight } from '../src/game/flight.ts';
+import { MinAltitude, NoControls, speedOf, stepFlight } from '@freestartrader/shared';
 import { data } from './data.ts';
 
 const ship = data.ship;

@@ -3,8 +3,19 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   // Served by the backend at /freestartrader/, so asset URLs must be relative.
   base: './',
+  build: {
+    rollupOptions: {
+      // The game overlay, the same game with a 3D view for browsers, and the story editor.
+      input: ['index.html', 'preview.html', 'editor.html'],
+    },
+    // three.js is one large file; only the preview loads it.
+    chunkSizeWarningLimit: 800,
+  },
   server: {
-    // `npm run dev:ui` for hot reload; game messages go to a running backend.
-    proxy: { '/game': { target: 'ws://localhost:4680', ws: true } },
+    // `npm run dev -w freestartrader/ui` for hot reload, with a backend running.
+    proxy: {
+      '/game': { target: 'ws://localhost:4680', ws: true },
+      '/api': { target: 'http://localhost:4680' },
+    },
   },
 });
