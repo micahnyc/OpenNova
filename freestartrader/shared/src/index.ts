@@ -111,7 +111,17 @@ export interface GameData {
   /** How slow a ship must be moving to dock, m/s. */
   dockingSpeed: number;
   /** Specks around the camera that show speed in open space (GameEngine only). */
-  spaceDust?: { count: number; boxSize: number; pointSize: number };
+  spaceDust?: {
+    count: number;
+    /** Edge of the box around the camera that the specks fill, metres. */
+    boxSize: number;
+    /** Pixels. */
+    pointSize: number;
+    /** Streak length, as the distance flown in this many seconds. */
+    streakTime: number;
+    /** 0 to 1. */
+    opacity: number;
+  };
 }
 
 // ---- Game state ----

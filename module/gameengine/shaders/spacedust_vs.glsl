@@ -17,6 +17,9 @@ uniform mat4 projectionTransform;
 uniform vec3 cameraInBox;
 uniform float boxSize;
 uniform float pointSize;
+// How far the camera moves while a speck streaks, in the node's frame, in meters
+uniform vec3 streak;
+uniform bool isStreak;
 
 void main() {
   // Wrap the speck into the box centred on the camera: positions relative to the camera,
@@ -27,6 +30,12 @@ void main() {
   // Fade out towards the edge of the box so specks don't pop in and out
   float d = length(relative) / (0.5 * boxSize);
   vs_fade = clamp(1.0 - d * d, 0.0, 1.0);
+
+  if (isStreak && gl_VertexID == 1) {
+    // The far end: ahead of the speck, where the camera sees it coming from
+    relative += streak;
+    vs_fade = 0.0;
+  }
 
   vec4 positionViewSpace = vec4(modelViewRotation * relative, 1.0);
   gl_Position = z_normalization(projectionTransform * positionViewSpace);

@@ -86,6 +86,10 @@ export class GameSession {
     const active = this.state.stories.active.filter((a) => a.story !== id);
     this.state = { ...this.state, stories: { active, done } };
     this.tell(startStory(this.state, this.data, this.stories, id));
+    // Ahead of any message already showing: it's the one being tried.
+    const { stories } = this.state;
+    const first = [...stories.active].sort((x, y) => Number(y.story === id) - Number(x.story === id));
+    this.state = { ...this.state, stories: { ...stories, active: first } };
     this.broadcast(true);
     return null;
   }
@@ -127,6 +131,7 @@ export class GameSession {
           this.controls = NoControls;
           this.scene.setShip(this.state.ship);
           this.scene.setControlsEnabled(false);
+          this.scene.viewStation(this.state.docked!);
           this.storyEvent('dock');
         }
         break;
@@ -245,6 +250,7 @@ export class GameSession {
         if (synced) {
           this.scene.followShip(this.state.ship);
           this.scene.setControlsEnabled(this.state.docked === null);
+          if (this.state.docked) this.scene.viewStation(this.state.docked);
           return;
         }
         this.sceneRetry = setTimeout(() => this.syncScene(), SceneRetryMs);

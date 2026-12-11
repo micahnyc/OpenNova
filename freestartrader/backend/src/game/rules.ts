@@ -4,7 +4,7 @@
 import type { GameData, GameState, ShipMotion, Situation, Station } from '@freestartrader/shared';
 import { cargoUsed, priceFor, raceById, shipFor, speedOf } from '@freestartrader/shared';
 
-/** Where an undocking ship appears, metres from the station, away from the planet. */
+/** Where an undocking ship appears, metres from the station. */
 export const UndockDistance = 5000;
 /** Where a jumping ship arrives, metres from the destination station. */
 export const ArrivalDistance = 100_000;
@@ -18,21 +18,20 @@ function stationById(data: GameData, id: string): Station | undefined {
 }
 
 /**
- * A point `distance` metres from the station, on the side away from the planet. The ship
- * faces the station, or else along the orbit, so the planet is off to one side.
+ * A point `distance` metres from the station, at rest. `aside` turns it round the station
+ * from the side facing away from the planet, in radians. The ship always faces the
+ * planet: from straight out the station is dead ahead, and from aside it is off to one
+ * edge of the view.
  */
-function nearStation(station: Station, distance: number, facingStation: boolean): ShipMotion {
+function nearStation(station: Station, distance: number, aside = 0): ShipMotion {
   const [sx, sy] = station.position;
-  const r = Math.hypot(sx, sy) || 1;
-  const nx = sx / r;
-  const ny = sy / r;
-  const outward = Math.atan2(ny, nx);
+  const outward = Math.atan2(sy, sx);
   return {
-    x: sx + nx * distance,
-    y: sy + ny * distance,
+    x: sx + Math.cos(outward + aside) * distance,
+    y: sy + Math.sin(outward + aside) * distance,
     vx: 0,
     vy: 0,
-    heading: facingStation ? outward + Math.PI : outward + Math.PI / 2,
+    heading: outward + Math.PI,
   };
 }
 
@@ -52,7 +51,7 @@ export function newGame(data: GameData, time: Date, race: string | null = null):
     cargo: {},
     zone: station.zone,
     docked: station.id,
-    ship: nearStation(station, 0, false),
+    ship: nearStation(station, 0),
   };
 }
 
@@ -84,7 +83,7 @@ export function dock(state: GameState, data: GameData): RuleResult {
   const station = stationById(data, s.nearest.station)!;
   return {
     ok: true,
-    state: { ...state, docked: station.id, ship: nearStation(station, 0, false) },
+    state: { ...state, docked: station.id, ship: nearStation(station, 0) },
   };
 }
 
@@ -93,7 +92,7 @@ export function undock(state: GameState, data: GameData): RuleResult {
   const station = stationById(data, state.docked)!;
   return {
     ok: true,
-    state: { ...state, docked: null, ship: nearStation(station, UndockDistance, false) },
+    state: { ...state, docked: null, ship: nearStation(station, UndockDistance, Math.PI / 4) },
   };
 }
 
@@ -140,6 +139,6 @@ export function jump(state: GameState, data: GameData, zone: string): RuleResult
   if (!station) return fail('Nothing to jump to there');
   return {
     ok: true,
-    state: { ...state, zone, ship: nearStation(station, ArrivalDistance, true) },
+    state: { ...state, zone, ship: nearStation(station, ArrivalDistance) },
   };
 }

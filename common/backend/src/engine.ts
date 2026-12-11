@@ -24,6 +24,12 @@ export class EngineConnection extends EventEmitter<EngineEvents> {
   private socket: WebSocket | null = null;
   private nextTopic = 1;
   private pending = new Map<number, Pending>();
+  /**
+   * Topics that have answered and can be asked again. OpenSpace keeps a topic that
+   * returned a value until its id is used again, and refuses new topics after 1024, so
+   * a fresh id for every question would soon leave the connection unable to ask any.
+   */
+  private freeTopics: number[] = [];
   private subscriptions = new Map<number, (payload: unknown) => void>();
   private stopped = false;
   private _connected = false;
@@ -55,19 +61,37 @@ export class EngineConnection extends EventEmitter<EngineEvents> {
     if (!socket || !this._connected) {
       return Promise.reject(new Error('Not connected to OpenSpace'));
     }
-    const topic = this.nextTopic++;
-    const returnValue = options.returnValue ?? false;
+    if (options.returnValue) return this.ask({ function: fn, arguments: args }, fn);
     socket.send(JSON.stringify({
-      topic,
+      topic: this.nextTopic++,
       type: 'luascript',
-      payload: { function: fn, arguments: args, return: returnValue },
+      payload: { function: fn, arguments: args, return: false },
     }));
-    if (!returnValue) return Promise.resolve(undefined);
+    return Promise.resolve(undefined);
+  }
 
+  /**
+   * Runs a Lua script and resolves to what it returns. Only for code we write; never
+   * pass player input.
+   */
+  evaluate(script: string): Promise<unknown> {
+    if (!this.socket || !this._connected) {
+      return Promise.reject(new Error('Not connected to OpenSpace'));
+    }
+    return this.ask({ script }, 'a script');
+  }
+
+  private ask(payload: object, what: string): Promise<unknown> {
+    const topic = this.freeTopics.pop() ?? this.nextTopic++;
+    this.socket!.send(JSON.stringify({
+      topic, type: 'luascript', payload: { ...payload, return: true },
+    }));
     return new Promise((resolve, reject) => {
+      // A topic that times out isn't free until its late answer comes, or that answer
+      // could be taken for the next question's.
       const timer = setTimeout(() => {
         this.pending.delete(topic);
-        reject(new Error(`No reply from OpenSpace for ${fn}`));
+        reject(new Error(`No reply from OpenSpace for ${what}`));
       }, ReturnTimeoutMs);
       this.pending.set(topic, { resolve, reject, timer });
     });
@@ -119,6 +143,7 @@ export class EngineConnection extends EventEmitter<EngineEvents> {
         subscriber(message.payload);
         return;
       }
+      this.freeTopics.push(message.topic);
       const waiting = this.pending.get(message.topic);
       if (waiting) {
         clearTimeout(waiting.timer);
@@ -137,6 +162,7 @@ export class EngineConnection extends EventEmitter<EngineEvents> {
       }
       this.pending.clear();
       this.subscriptions.clear();
+      this.freeTopics = [];
       if (wasConnected) this.emit('disconnected');
       if (!this.stopped) setTimeout(() => this.open(), ReconnectDelayMs);
     });

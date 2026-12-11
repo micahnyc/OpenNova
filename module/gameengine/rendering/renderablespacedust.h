@@ -31,6 +31,7 @@
 #include <openspace/properties/scalar/floatproperty.h>
 #include <openspace/properties/vector/vec3property.h>
 #include <openspace/opengl/gl.h>
+#include <chrono>
 
 namespace openspace {
 
@@ -39,8 +40,8 @@ namespace opengl { class ProgramObject; }
 /**
  * A field of faint specks that surrounds the camera wherever it goes, fixed in the
  * frame of the node it is attached to. Moving through that frame streams the specks
- * past, which shows speed and direction when nothing else is close by. The field never
- * runs out: each speck wraps around inside a box centred on the camera.
+ * past, stretched into streaks along the direction of travel, which shows speed and
+ * direction when nothing else is close by. The field never runs out: each speck wraps around inside a box centred on the camera.
  */
 class RenderableSpaceDust : public Renderable {
 public:
@@ -55,14 +56,23 @@ public:
     static openspace::Documentation Documentation();
 
 private:
+    /// Keeps track of how fast the camera moves through the node's frame
+    void updateVelocity(const glm::dvec3& cameraModel);
+
     int _count = 4000;
     DoubleProperty _boxSize;
     FloatProperty _pointSize;
+    FloatProperty _streakTime;
     Vec3Property _color;
 
     opengl::ProgramObject* _program = nullptr;
     GLuint _vao = 0;
     GLuint _vbo = 0;
+
+    /// The camera's velocity in the node's frame, in meters per second
+    glm::dvec3 _velocity = glm::dvec3(0.0);
+    glm::dvec3 _lastCamera = glm::dvec3(0.0);
+    std::chrono::steady_clock::time_point _lastTime;
 };
 
 } // namespace openspace

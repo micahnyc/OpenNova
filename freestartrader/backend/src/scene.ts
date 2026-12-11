@@ -25,10 +25,23 @@ for _, id in ipairs(openspace.sceneGraphNodes()) do
   end
 end`;
 
+/** The ship's motion, all from the same moment. */
+const ReadShipScript = `
+local body = "Scene.${ShipNode}.Translation."
+local p = openspace.propertyValue(body .. "Position")
+local v = openspace.propertyValue(body .. "Velocity")
+return { p[1], p[2], v[1], v[2], openspace.propertyValue(body .. "Heading") }`;
+
 const SunLight = [{
   Type: 'SceneGraphLightSource', Identifier: 'Sun', Node: 'Sun', Intensity: 1.0,
 }];
 
+/** GameEngine's chase camera behind the ship, metres. */
+const Chase = { distance: 120, height: 40, lookAhead: 60 };
+/** How far to the right of a station its planet appears while docked, radians. */
+const DockedViewAngle = 0.4;
+/** Radius of the station models before scaling, metres. */
+const StationRadius = 60;
 /** Camera distance from the ship and height above its plane, metres. */
 const CameraDistance = 160;
 const CameraHeight = 50;
@@ -86,6 +99,12 @@ export class SceneMirror {
         Parent: anchor,
         Transform: {
           Translation: { Type: 'StaticTranslation', Position: [s.position[0], s.position[1], 0] },
+          // Facing a little past the planet, so it is behind the station in the docked
+          // view, which looks along the station's +x.
+          Rotation: {
+            Type: 'StaticRotation',
+            Rotation: [0, 0, Math.atan2(-s.position[1], -s.position[0]) + DockedViewAngle],
+          },
         },
         Renderable: this.model(s.model, s.modelScale),
         GUI: { Name: s.name, Path: '/Free Star Trader/Stations' },
@@ -123,6 +142,8 @@ export class SceneMirror {
         Count: dust.count,
         BoxSize: dust.boxSize,
         PointSize: dust.pointSize,
+        StreakTime: dust.streakTime,
+        Opacity: dust.opacity,
       },
       GUI: { Name: 'Space dust', Path: '/Free Star Trader', Hidden: true },
     }]);
@@ -158,19 +179,11 @@ export class SceneMirror {
   /** GameEngine flight: the ship's current motion, read from its body. */
   async readShip(): Promise<ShipMotion | null> {
     if (!this.flightInEngine) return null;
-    const result = firstReturn(await this.engine.call('openspace.propertyValue', [
-      `Scene.${ShipNode}.Translation.Position`,
-    ], { returnValue: true }));
-    const velocity = firstReturn(await this.engine.call('openspace.propertyValue', [
-      `Scene.${ShipNode}.Translation.Velocity`,
-    ], { returnValue: true }));
-    const heading = firstReturn(await this.engine.call('openspace.propertyValue', [
-      `Scene.${ShipNode}.Translation.Heading`,
-    ], { returnValue: true }));
-    const p = vector(result);
-    const v = vector(velocity);
-    if (!p || !v || typeof heading !== 'number') return null;
-    return { x: p[0], y: p[1], vx: v[0], vy: v[1], heading };
+    const m = firstReturn(await this.engine.evaluate(ReadShipScript));
+    const n = Array.isArray(m) ? m : Object.values(m ?? {});
+    if (n.length !== 5 || !n.every(Number.isFinite)) return null;
+    const [x, y, vx, vy, heading] = n as [number, number, number, number, number];
+    return { x, y, vx, vy, heading };
   }
 
   /** GameEngine flight: whether the keyboard flies the ship (off while docked). */
@@ -188,7 +201,7 @@ export class SceneMirror {
     if (this.engineFlight) {
       this.set('NavigationHandler.OrbitalNavigator.Anchor', ShipNode);
       this.set('Modules.GameEngine.PlayerBody', ShipNode);
-      this.set('Modules.GameEngine.ChaseNode', ShipNode);
+      this.chase(ShipNode, Chase.distance, Chase.height, Chase.lookAhead);
       return;
     }
     // The navigation state's position is in the ship node's frame, which is turned by
@@ -201,6 +214,24 @@ export class SceneMirror {
       ],
       Up: [0, 0, 1],
     }]).catch(() => {});
+  }
+
+  /**
+   * The view while docked: the whole station, from outside. The ship is inside the hub,
+   * where a camera behind it would see only the station's insides. GameEngine only.
+   */
+  viewStation(id: string): void {
+    if (!this.flightInEngine) return;
+    const station = this.data.stations.find((s) => s.id === id);
+    const radius = StationRadius * (station?.modelScale ?? 1);
+    this.chase(`${NodePrefix}Station_${id}`, radius * 3.1, radius * 1.1, 0);
+  }
+
+  private chase(node: string, distance: number, height: number, lookAhead: number): void {
+    this.set('Modules.GameEngine.ChaseDistance', distance);
+    this.set('Modules.GameEngine.ChaseHeight', height);
+    this.set('Modules.GameEngine.ChaseLookAhead', lookAhead);
+    this.set('Modules.GameEngine.ChaseNode', node);
   }
 
   private async addShip(zone: string, ship: ShipMotion): Promise<void> {
@@ -253,14 +284,4 @@ export class SceneMirror {
     if (!zone) throw new Error(`Unknown zone "${id}"`);
     return zone;
   }
-}
-
-/** A Lua vector comes back as an array or as a dictionary keyed "1", "2", "3". */
-function vector(value: unknown): [number, number, number] | null {
-  if (Array.isArray(value)) return value.length >= 3 ? [value[0], value[1], value[2]] : null;
-  if (value && typeof value === 'object') {
-    const v = value as Record<string, number>;
-    if (typeof v['1'] === 'number') return [v['1'], v['2'] ?? 0, v['3'] ?? 0];
-  }
-  return null;
 }

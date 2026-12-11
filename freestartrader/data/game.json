@@ -38,11 +38,11 @@
     {
       "id": "meridian",
       "name": "Meridian Station",
-      "description": "A busy trading station in low Earth orbit, 400 km up.",
+      "description": "A busy trading station in high Earth orbit, 20,000 km up.",
       "zone": "earth-orbit",
       "position": [
         0,
-        -6778137
+        -26400000
       ],
       "market": {
         "water": {
@@ -56,11 +56,11 @@
     {
       "id": "highland",
       "name": "Highland Depot",
-      "description": "A supply depot in lunar orbit, 100 km above the highlands. Water is scarce here.",
+      "description": "A supply depot 5,500 km above the Moon. Water is scarce here.",
       "zone": "lunar-orbit",
       "position": [
         0,
-        -1838140
+        -7200000
       ],
       "market": {
         "water": {
@@ -72,11 +72,13 @@
       "modelScale": 40
     }
   ],
-  "stationsNote": "Station positions are on the flight plane (the ecliptic plane through the body), metres from its centre. Both sit on the sunward side (-y) for the start date, so the planet below them is lit. Station models are scaled up 40x (about 4.8 km across) so there is something big to fly around.",
+  "stationsNote": "Station positions are on the flight plane (the ecliptic plane through the body), metres from its centre. Both sit on the sunward side (-y) for the start date, so the planet behind them is lit, and about 4 planet radii out, where the whole planet is in view and its imagery looks sharp. Station models are scaled up 40x (about 4.8 km across) so there is something big to fly around; ships are life size.",
   "shipNote": "Arcade tuning, not real spacecraft: about 3 s to top speed, so motion reads against a planet 400 km below.",
   "spaceDust": {
-    "count": 6000,
+    "count": 3500,
     "boxSize": 6000,
-    "pointSize": 2
+    "pointSize": 3,
+    "streakTime": 0.015,
+    "opacity": 0.6
   }
 }

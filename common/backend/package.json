@@ -9,12 +9,14 @@
     "./types": "./src/types.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "test": "node --import tsx --test test/engine.test.ts"
   },
   "dependencies": {
     "ws": "^8.23.2"
   },
   "devDependencies": {
-    "@types/ws": "^8.18.2"
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.15"
   }
 }
