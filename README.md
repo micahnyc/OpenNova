@@ -5,8 +5,8 @@ astrovisualization engine, using its real star map and real planets.
 
 | Game | Status |
 | --- | --- |
-| [Free Lunar Base](freelunarbase/) | Playable prototype: build and run a base on the real Moon |
-| [Free Star Trader](freestartrader/) | Planned: space trading and combat among the real stars |
+| [Free Lunar Base](freelunarbase/) | Scaffold of a prototype: build and run a base on the real Moon |
+| [Free Star Trader](freestartrader/) | Milestone 1 in progress: space trading and combat among the real stars |
 
 See [notes/architecture-proposal.md](notes/architecture-proposal.md) for the design.
 
