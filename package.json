@@ -1,0 +1,22 @@
+{
+  "name": "opennova",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "backend",
+    "ui"
+  ],
+  "scripts": {
+    "build": "npm run build -w ui && npm run build -w backend",
+    "dev": "npm run build -w ui && npm run dev -w backend",
+    "dev:ui": "npm run dev -w ui",
+    "test": "npm test -w backend",
+    "typecheck": "npm run typecheck --workspaces"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}

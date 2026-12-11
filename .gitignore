@@ -1,0 +1,15 @@
+# Build output
+/build/
+node_modules/
+dist/
+*.log
+
+# Editors and OS
+.vs/
+.vscode/
+*.swp
+Thumbs.db
+.DS_Store
+
+# Local Claude settings
+.claude/settings.local.json

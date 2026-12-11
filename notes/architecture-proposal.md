@@ -168,6 +168,7 @@ Two loops run at different rates, and each owns different state.
 - **Engine loop (every frame, fixed 60 Hz step inside it, guess):** `GameEngine` integrates motion, applies the player's input, runs AI behaviour trees and steering, moves projectiles, tests collisions and draws HUD markers. It owns positions, velocities and moment-to-moment AI.
 - **Rules loop (Node, about 10 Hz, guess):** the backend reads snapshots and events, then decides: which behaviour each AI runs and what is on its blackboard, damage, cargo, missions, the economy. It sends commands that change parameters, not positions every frame.
 - **Consequence:** a hit is detected in the engine within a frame, but its effect (shields drop, ship explodes) shows up one rules tick later, about 100 ms. That's fine for this genre **(guess; to test in milestone 1)**, and the engine can play immediate generic feedback, such as a flash, on the hit event itself. AI reactions in a fight don't wait on Node, because the trees run in the engine.
+- **Lunar base clock: OpenSpace's own time** (Micah, 10 Dec 2026). The lunar base uses OpenSpace's simulation time as its game clock. The backend subscribes to the `time` topic and advances the rules by the simulated time that passed, in steps of at most one simulated hour; rates in game data are per simulated day. Pause and speed buttons call `openspace.time.setPause` and `interpolateDeltaTime`, so the Sun crosses the base at game speed and lunar day and night become gameplay. Saves record the simulated time and loading moves OpenSpace's clock back to it. OpenNova's flight game still needs the separate `GameEngine` game clock, so planets hold still during a fight.
 - **Saving:** the backend saves its own state plus the latest entity snapshot and each AI's behaviour and blackboard, so a load can restore positions and AI too.
 
 ## Travel model: local flight plus jumps
@@ -188,6 +189,8 @@ What it means in practice:
 
 - **Real planets too** (Micah, 11 Dec 2026). Zones use real planets: the Solar System's detailed planets and moons, and real exoplanets from the data OpenSpace's `exoplanets` module loads (prepared from the NASA Exoplanet Archive). No invented planets.
 - **Up-close detail:** Solar System bodies have real surface imagery. Exoplanets have only measured values such as size, mass, orbit and temperature, so we generate their surface textures from those values and store them as equirectangular JPGs (decided by Micah, 11 Dec 2026). That is the format OpenSpace already uses for planet maps: a globe takes one as a SingleImageProvider layer, and RenderableSphereImageLocal takes one directly, so no engine work is needed to show them. Generation is an offline bake: a tool writes the JPGs, and they ship as ordinary assets in a content pack, with license metadata, just like ship models (Micah, 11 Dec 2026). Nothing is generated on the player's machine **(guess: how good the exoplanets module looks at zone distance is untested)**.
+- **Kepler orbits, not SPICE** (Micah, 11 Dec 2026). Our own Solar System assets place bodies with `KeplerTranslation` instead of OpenSpace's SPICE-based ones, which makes planet trails cheaper. Exoplanets already use Kepler orbits, so every system works the same way, and Kepler works at any date while SPICE kernels cover fixed ranges. Rotations need replacing too: a constant rotation for planets, and the Moon aimed at Earth to stay tidally locked. OpenSpace's stock surface layer assets require its SPICE-based globe assets, so we copy their layer definitions onto our own nodes.
+- **Our own blank profile** (Micah, 11 Dec 2026). OpenNova scenes start from `assets/base.asset`, which loads only the OpenNova UI, and require none of OpenSpace's stock scene, keybinding or GUI assets. OpenSpace's clock needs no SPICE asset, since the engine has the leap-second kernel built in.
 - **Stars without known planets:** zones around the star itself, or stations in orbit around it.
 - **Factions and story** are original and are laid over real geography.
 
@@ -235,8 +238,8 @@ How per-item licenses would work:
 | Upstream acceptance | OpenSpace maintainers may not want a game module, or may want changes | Follow OpenSpace's `AGENTS.md` style and module rules from day one; talk to maintainers before the PR; the game doesn't depend on it being merged |
 | Engine weight | OpenSpace needs OpenGL 4.6, pulls in CEF, SGCT and many vcpkg packages, and builds take a long time **(guess on build time)** | Turn off unused modules with `-DOPENSPACE_MODULE_<NAME>=OFF`; ship a trimmed build and a small game profile |
 | No macOS | Many indie players are on Mac | Accept Windows and Linux for now |
-| Tracking upstream | OpenSpace master moves fast (C++23, CMake 4); our module breaks when internal APIs change | Pin OpenSpace to a release tag or commit; upgrade on purpose |
-| Module placement | Master appears to scan only its own `modules/` folder **(guess)** | Link `module/gameengine` into the OpenSpace submodule's `modules/` at configure time, or carry a small patch that adds an external module path |
+| Tracking upstream | OpenSpace master moves fast (C++23, CMake 4); our module breaks when internal APIs change | Track master during early development, then pin a commit and upgrade on purpose |
+| Module placement | Master scans only its own `modules/` folder (confirmed in `modules/CMakeLists.txt`) | `scripts/build.ps1` links `module/gameengine` into the submodule's `modules/` with a directory junction; a patch adding an external module path is the fallback |
 | CEF overlay cost and input routing | Every frame composites a browser texture; keys must go to the page in menus and to the ship in flight | Input-mode switch in `GameEngine`; keep the overlay light in flight |
 | Zones and jumps | Jump transitions and a ship-locked camera near a planet are untested in OpenSpace | Prototype two zones and one jump in milestone 1 |
 | Scope | EV-style games need lots of content | Data-driven content and a simple editor before writing story |
@@ -244,11 +247,11 @@ How per-item licenses would work:
 
 ## Repository layout
 
-The game repo, [micahnyc/OpenNova](https://github.com/micahnyc/OpenNova), pulls OpenSpace in as a git submodule pinned to a tagged release, rather than as a fork. A submodule keeps our code separate and makes upgrades a one-line change; we switch to a fork only if we end up needing engine patches that upstream won't take.
+The game repo, [micahnyc/OpenNova](https://github.com/micahnyc/OpenNova), pulls OpenSpace in as a git submodule rather than as a fork. For now the submodule tracks OpenSpace master; we pin a specific commit later, once the game stabilises (Micah, 10 Dec 2026). A submodule keeps our code separate and makes upgrades a one-line change; we switch to a fork only if we end up needing engine patches that upstream won't take.
 
 ```
 OpenNova/
-  engine/OpenSpace/        git submodule, pinned to a release tag
+  engine/OpenSpace/        git submodule, tracking master for now
   module/gameengine/       generic C++ GameEngine module, OpenSpace style, upstreamable
                            (linked into engine/OpenSpace/modules at configure time)
   shared/                  TypeScript types: game state, GameEngine protocol
@@ -269,7 +272,7 @@ Keeping `module/gameengine/` self-contained, with its own tests and no imports f
 
 A small lunar-base management game makes a good first user of `GameEngine` (Micah's idea, 11 Dec 2026). It's an original game in the colony-builder genre that the 1990 game Moonbase belongs to: place modules on the real Moon, balance air, power and money, and keep the base running. It borrows no names, art or specifics from that game.
 
-It uses OpenSpace's stock `OrbitalNavigator` as is, so it can start before our camera work, and it proves the module is generic because two different games use it.
+It uses OpenSpace's stock `OrbitalNavigator` as is, so it can start before our camera work, and it proves the module is generic because two different games use it. The camera always anchors to the Moon, never to a base module (Micah, 10 Dec 2026): a small node riding a fast-moving, heightmap-adjusted globe makes the camera jitter, especially at sped-up game time.
 
 | Capability | Lunar base | OpenNova |
 | --- | --- | --- |

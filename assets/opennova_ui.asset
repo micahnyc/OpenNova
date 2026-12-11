@@ -1,0 +1,38 @@
+-- Replaces OpenSpace's stock web GUI with the OpenNova backend and UI. The WebGui module
+-- starts our backend with the bundled Node.js, and the CEF overlay shows our UI.
+-- Run `npm run build` first so backend/dist and ui/dist exist.
+
+local Endpoint = "opennova"
+
+asset.onInitialize(function()
+  local root = openspace.absPath("${OPENNOVA}")
+  local backend = root .. "/backend/dist/backend.js"
+  if not openspace.fileExists(backend) then
+    openspace.printError("OpenNova backend not built: run `npm run build` in " .. root)
+    return
+  end
+
+  -- Disable while changing settings, so the server process restarts only once.
+  openspace.setPropertyValueSingle("Modules.WebGui.ServerProcessEnabled", false)
+  openspace.setPropertyValueSingle("Modules.WebGui.ServerProcessEntryPoint", backend)
+  openspace.setPropertyValueSingle(
+    "Modules.WebGui.Directories",
+    { Endpoint, root .. "/ui/dist" }
+  )
+  openspace.setPropertyValueSingle("Modules.WebGui.DefaultEndpoint", Endpoint)
+  openspace.setPropertyValueSingle("Modules.WebGui.ServerProcessEnabled", true)
+
+  local port = openspace.propertyValue("Modules.WebGui.Port")
+  openspace.setPropertyValueSingle(
+    "Modules.CefWebGui.GuiUrl",
+    "http://127.0.0.1:" .. port .. "/" .. Endpoint .. "/"
+  )
+end)
+
+asset.meta = {
+  Name = "OpenNova UI",
+  Description = "Runs the OpenNova backend and shows its UI in the browser overlay",
+  Author = "OpenNova contributors",
+  URL = "https://github.com/micahnyc/OpenNova",
+  License = "MIT"
+}

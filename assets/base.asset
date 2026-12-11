@@ -1,0 +1,32 @@
+-- OpenNova's blank base: what every OpenNova scene loads. It uses none of OpenSpace's
+-- stock scene, keybinding or GUI assets; scenes add their own content on top.
+
+asset.require("./opennova_ui")
+
+-- Hide OpenSpace's own on-screen overlays: the log, the version text and the camera
+-- friction display. Games draw their own UI.
+local HiddenOverlays = {
+  "RenderEngine.ShowLog",
+  "RenderEngine.ShowVersion",
+  "RenderEngine.ShowCamera"
+}
+
+asset.onInitialize(function()
+  for _, property in ipairs(HiddenOverlays) do
+    openspace.setPropertyValueSingle(property, false)
+  end
+end)
+
+asset.onDeinitialize(function()
+  for _, property in ipairs(HiddenOverlays) do
+    openspace.setPropertyValueSingle(property, true)
+  end
+end)
+
+asset.meta = {
+  Name = "OpenNova base",
+  Description = "Blank starting point for OpenNova scenes",
+  Author = "OpenNova contributors",
+  URL = "https://github.com/micahnyc/OpenNova",
+  License = "MIT"
+}

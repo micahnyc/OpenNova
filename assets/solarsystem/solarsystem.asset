@@ -1,0 +1,15 @@
+-- OpenNova's Kepler-based solar system: Sun, Earth, Moon and orbit trails for every
+-- planet. Uses no SPICE data; positions come from Kepler elements in orbits.asset.
+
+asset.require("./sun")
+asset.require("./earth")
+asset.require("./moon")
+asset.require("./trails")
+
+asset.meta = {
+  Name = "OpenNova solar system",
+  Description = "Kepler-based Sun, Earth and Moon with planet orbit trails",
+  Author = "OpenNova contributors",
+  URL = "https://github.com/micahnyc/OpenNova",
+  License = "MIT"
+}

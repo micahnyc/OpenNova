@@ -1,0 +1,77 @@
+-- Orbit trails for every planet and the Moon, from the same Kepler elements the bodies
+-- use. Planets without bodies yet still get a trail.
+
+local frames = asset.require("./frames")
+local orbits = asset.require("./orbits")
+local earthAsset = asset.require("./earth")
+
+local Colors = {
+  Mercury = { 0.6, 0.5, 0.5 },
+  Venus = { 1.0, 0.5, 0.2 },
+  Earth = { 0.5, 0.8, 1.0 },
+  Mars = { 0.814, 0.305, 0.22 },
+  Jupiter = { 0.8, 0.7, 0.7 },
+  Saturn = { 0.85, 0.75, 0.51 },
+  Uranus = { 0.6, 0.95, 1.0 },
+  Neptune = { 0.2, 0.5, 1.0 },
+  Moon = { 0.7, 0.7, 0.7 }
+}
+
+local function trail(name, parent, translation, periodDays)
+  return {
+    Identifier = "OpenNova_" .. name .. "Trail",
+    Parent = parent,
+    Renderable = {
+      Type = "RenderableTrailOrbit",
+      -- Off by default: they clutter the view close to a globe. Toggle per trail with
+      -- Scene.OpenNova_<Name>Trail.Renderable.Enabled.
+      Enabled = false,
+      Translation = translation,
+      Color = Colors[name],
+      Period = periodDays,
+      Resolution = 1000,
+      EnableFade = true
+    },
+    GUI = {
+      Name = name .. " trail",
+      Path = "/OpenNova/Solar System/Trails",
+      Focusable = false
+    }
+  }
+end
+
+local Trails = {}
+for _, name in ipairs(orbits.PlanetOrder) do
+  Trails[#Trails + 1] = trail(
+    name,
+    frames.Ecliptic.Identifier,
+    orbits.planetTranslation(name),
+    orbits.Planets[name].PeriodDays
+  )
+end
+Trails[#Trails + 1] = trail(
+  "Moon",
+  earthAsset.EarthPosition.Identifier,
+  orbits.moonTranslation(),
+  orbits.Moon.PeriodDays
+)
+
+asset.onInitialize(function()
+  for _, node in ipairs(Trails) do
+    openspace.addSceneGraphNode(node)
+  end
+end)
+
+asset.onDeinitialize(function()
+  for i = #Trails, 1, -1 do
+    openspace.removeSceneGraphNode(Trails[i])
+  end
+end)
+
+asset.meta = {
+  Name = "Orbit trails",
+  Description = "Kepler orbit trails for the planets and the Moon",
+  Author = "OpenNova contributors",
+  URL = "https://github.com/micahnyc/OpenNova",
+  License = "MIT"
+}

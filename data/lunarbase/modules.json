@@ -1,0 +1,41 @@
+{
+  "startingCredits": 5000,
+  "startingAir": 100,
+  "baseAirCapacity": 100,
+  "startTime": "2026-12-17T16:00:00Z",
+  "startTimeNote": "Early lunar morning at the Apollo 11 site (Sun about 5 degrees up); daylight lasts about two weeks. Rates below are per simulated day.",
+  "modelScale": 50,
+  "modelScaleNote": "Exaggerates every module model so it reads against the Moon's terrain imagery (Kaguya is about 7.4 m per pixel). 1 is real size.",
+  "modules": [
+    {
+      "id": "solar-array",
+      "name": "Solar array",
+      "description": "Panels that turn sunlight into power.",
+      "cost": 800,
+      "power": 6,
+      "air": 0,
+      "income": 0,
+      "model": "lunarbase/solar-array.glb"
+    },
+    {
+      "id": "habitat",
+      "name": "Habitat",
+      "description": "Living space for a small crew. The crew breathes and earns credits.",
+      "cost": 1200,
+      "power": -2,
+      "air": -2,
+      "income": 25,
+      "model": "lunarbase/habitat.glb"
+    },
+    {
+      "id": "oxygen-plant",
+      "name": "Oxygen plant",
+      "description": "Extracts oxygen from lunar regolith. Uses a lot of power.",
+      "cost": 1500,
+      "power": -4,
+      "air": 3,
+      "income": -5,
+      "model": "lunarbase/oxygen-plant.glb"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+[submodule "engine/OpenSpace"]
+	path = engine/OpenSpace
+	url = https://github.com/OpenSpace/OpenSpace.git
+	branch = master
