@@ -28,6 +28,11 @@ const app = document.querySelector<HTMLElement>('#app')!;
 const hud = document.createElement('section');
 hud.id = 'hud';
 hud.className = 'panel';
+/** Flight instruments, shown while undocked. */
+const helm = document.createElement('section');
+helm.id = 'helm';
+helm.className = 'panel';
+helm.hidden = true;
 const toasts = document.createElement('div');
 toasts.id = 'toasts';
 /** Messages from stories, over the ship view. */
@@ -36,7 +41,7 @@ comms.id = 'comms';
 /** The race picker. */
 const startScreen = document.createElement('section');
 startScreen.id = 'start';
-document.body.append(hud, comms, startScreen, toasts);
+document.body.append(hud, helm, comms, startScreen, toasts);
 
 // preview.html asks for a 3D view of its own; inside OpenSpace the page stays clear.
 let preview: Preview | null = null;
@@ -182,6 +187,18 @@ function row(label: string, value: Node | string): HTMLElement {
   return el('div', { className: 'row' }, el('span', {}, label), el('span', { className: 'value' }, value));
 }
 
+/** A panel's heading; the span is the tab drawn behind the words. */
+function heading(text: string): HTMLElement {
+  return el('h2', {}, el('span', {}, text));
+}
+
+/** A row of blocks, lit up to `fraction`. Anything above zero lights at least one. */
+function gauge(fraction: number, blocks: number): HTMLElement {
+  const lit = fraction > 0 ? Math.max(1, Math.round(Math.min(fraction, 1) * blocks)) : 0;
+  return el('div', { className: 'gauge' },
+    ...Array.from({ length: blocks }, (_, i) => el('i', { className: i < lit ? 'on' : '' })));
+}
+
 function formatDistance(metres: number): string {
   return metres < 1000 ? `${Math.round(metres)} m` : `${(metres / 1000).toFixed(1)} km`;
 }
@@ -197,46 +214,58 @@ function bearingToNearest(s: GameState, sit: Situation): number | null {
   return ((toStation - s.ship.heading) * 180) / Math.PI;
 }
 
-function renderHud(s: GameState, sit: Situation): void {
-  const children: (Node | string)[] = [
-    el('h2', {}, zoneName(s.zone)),
-  ];
-  if (s.docked) {
-    children.push(el('div', { className: 'big' }, `Docked`), row('At', stationName(s.docked)));
-  }
-  else {
-    children.push(el('div', { className: 'big' }, `${Math.round(sit.speed)} m/s`));
-    if (sit.nearest) {
-      const bearing = bearingToNearest(s, sit) ?? 0;
-      // Screen up is straight ahead; a positive bearing is to the left.
-      const arrow = el('div', { className: 'arrow' }, el('span', { textContent: '▲' }));
-      (arrow.firstChild as HTMLElement).style.transform = `rotate(${-bearing}deg)`;
-      children.push(el('div', { className: 'bearing' }, arrow, el('div', {},
-        el('div', {}, stationName(sit.nearest.station)),
-        el('div', { className: sit.dockable ? 'dockable' : 'value' },
-          `${formatDistance(sit.nearest.distance)}${sit.dockable ? ' · can dock' : ''}`))));
-    }
-    children.push(el('div', { className: 'keys' },
-      el('kbd', {}, 'W'), ' thrust  ', el('kbd', {}, 'A'), el('kbd', {}, 'D'), ' turn  ',
-      el('kbd', {}, 'S'), ' brake'));
-  }
-  children.push(el('div', { className: 'row' },
-    preview ? el('span', {}, 'Browser preview')
+function renderHud(s: GameState): void {
+  hud.replaceChildren(
+    heading(zoneName(s.zone)),
+    el('div', { className: 'big' }, s.docked ? 'Docked' : 'In flight'),
+    ...(s.docked ? [row('At', stationName(s.docked))] : []),
+    row('Date', new Date(s.time).toISOString().slice(0, 16).replace('T', ' ')),
+    row('View', preview ? 'Browser preview'
       : el('span', {}, el('span', { className: `dot${engineConnected ? ' on' : ''}` }),
-        engineConnected ? 'OpenSpace' : 'No engine'),
-    el('span', { className: 'value' }, new Date(s.time).toISOString().slice(0, 16).replace('T', ' '))));
-  hud.replaceChildren(...children);
+        engineConnected ? 'OpenSpace' : 'No engine')));
+}
+
+function renderHelm(s: GameState, sit: Situation): void {
+  // Both sit at the bottom of the screen, and a message needs answering first.
+  helm.hidden = s.docked !== null || !comms.hidden;
+  if (helm.hidden) return;
+  const near = sit.nearest;
+  const dial = el('div');
+  // Up is straight ahead; a positive bearing is to the left.
+  dial.innerHTML = `<svg viewBox="-58 -58 116 116">
+    <circle class="dial-ring" r="54"/><circle class="dial-ticks" r="46"/>
+    <path class="dial-ship" d="M0-13L10 11L0 5L-10 11Z"/>
+    ${near ? `<path class="dial-mark${sit.dockable ? ' dockable' : ''}" d="M0-50L8-32L0-36L-8-32Z"
+      transform="rotate(${-(bearingToNearest(s, sit) ?? 0)})"/>` : ''}</svg>`;
+  helm.replaceChildren(
+    el('div', {},
+      el('div', { className: 'label' }, 'Speed'),
+      el('div', { className: 'reading' }, Math.round(sit.speed).toLocaleString('en'), el('small', {}, ' m/s')),
+      gauge(sit.speed / shipFor(data!, s.race).maxSpeed, 20)),
+    dial,
+    el('div', { className: 'target' },
+      ...(near ? [
+        el('div', { className: 'label' }, stationName(near.station)),
+        el('div', { className: 'reading' }, formatDistance(near.distance)),
+        el('div', { className: sit.dockable ? 'dockable' : 'price' },
+          sit.dockable ? 'Clear to dock' : 'Out of docking range'),
+      ] : [el('div', { className: 'label' }, 'No station near')])),
+    el('div', { className: 'keys' },
+      el('kbd', {}, 'W'), ' thrust  ', el('kbd', {}, 'A'), ' ', el('kbd', {}, 'D'), ' turn  ',
+      el('kbd', {}, 'S'), ' brake'));
 }
 
 function shipPanel(s: GameState): HTMLElement {
   const d = data!;
   const race = raceById(d, s.race);
+  const capacity = shipFor(d, s.race).cargoCapacity;
   const standing = Object.entries(s.reputation).filter(([, n]) => n !== 0);
   return el('section', { className: 'panel' },
-    el('h2', {}, d.ship.name),
+    heading(d.ship.name),
     ...(race ? [row('Race', race.name)] : []),
     row('Credits', Math.floor(s.credits).toLocaleString()),
-    row('Cargo', `${cargoUsed(s)} / ${shipFor(d, s.race).cargoCapacity} t`),
+    row('Cargo', `${cargoUsed(s)} / ${capacity} t`),
+    gauge(cargoUsed(s) / capacity, 20),
     ...Object.entries(s.cargo).map(([id, t]) => row(nameOf(d.commodities, id), `${t} t`)),
     ...standing.map(([id, n]) => row(nameOf(d.factions, id), `${n > 0 ? '+' : ''}${n}`)));
 }
@@ -259,7 +288,7 @@ function missionsPanel(s: GameState): HTMLElement[] {
       }))];
   });
   return items.length
-    ? [el('section', { className: 'panel' }, el('h2', {}, 'Missions'), ...items)] : [];
+    ? [el('section', { className: 'panel' }, heading('Missions'), ...items)] : [];
 }
 
 /** The message a story is showing, if any, with the player's answers. */
@@ -327,7 +356,7 @@ function stationPanel(s: GameState): HTMLElement {
     market.append(
       el('div', { className: 'commodity' },
         el('span', {}, name),
-        el('span', { className: 'price' }, `Buy ${price.buy} cr/t · sell ${price.sell} cr/t · you have ${held} t`)),
+        el('span', { className: 'price' }, `Buy ${price.buy} · sell ${price.sell} cr/t · have ${held} t`)),
       el('div', { className: 'stack' },
         el('button', { textContent: 'Buy 1', onclick: () => send({ type: 'buy', commodity: id, tonnes: 1 }) }),
         el('button', { textContent: 'Buy 5', onclick: () => send({ type: 'buy', commodity: id, tonnes: 5 }) })),
@@ -338,10 +367,10 @@ function stationPanel(s: GameState): HTMLElement {
   }
   const board = boardStories(s, stories);
   return el('section', { className: 'panel' },
-    el('h2', {}, station.name),
+    heading(station.name),
     el('div', { className: 'row' }, station.description),
     market,
-    ...(board.length ? [el('h2', {}, 'Mission board')] : []),
+    ...(board.length ? [heading('Mission board')] : []),
     ...board.map((story) => el('div', { className: 'mission' },
       el('strong', {}, story.title),
       el('span', {}, story.summary),
@@ -349,15 +378,15 @@ function stationPanel(s: GameState): HTMLElement {
         textContent: 'Ask about it',
         onclick: () => send({ type: 'takeStory', story: story.id }),
       }))),
-    el('div', { className: 'speeds' },
+    el('div', { className: 'actions' },
       el('button', { textContent: 'Undock', onclick: () => send({ type: 'undock' }) })));
 }
 
 function flightPanel(s: GameState): HTMLElement {
   const others = data!.zones.filter((z) => z.id !== s.zone);
   return el('section', { className: 'panel' },
-    el('h2', {}, 'Navigation'),
-    el('div', { className: 'speeds' },
+    heading('Navigation'),
+    el('div', { className: 'actions' },
       el('button', {
         textContent: 'Dock',
         onclick: () => send({ type: 'dock' }),
@@ -374,7 +403,7 @@ function gamePanel(): HTMLElement {
     oninput: (e: Event) => { saveName = (e.target as HTMLInputElement).value; },
   });
   return el('section', { className: 'panel' },
-    el('h2', {}, 'Game'),
+    heading('Game'),
     el('div', { className: 'saves' }, name,
       el('button', { textContent: 'Save', onclick: () => send({ type: 'save', slot: saveName.trim() }) })),
     el('div', { className: 'slot-list' },
@@ -390,25 +419,27 @@ function render(): void {
     hud.hidden = false;
     hud.replaceChildren('Connecting to the game backend…');
     app.replaceChildren();
-    comms.hidden = startScreen.hidden = true;
+    helm.hidden = comms.hidden = startScreen.hidden = true;
     return;
   }
   const inGame = state.started && !picking;
   hud.hidden = !inGame;
   app.hidden = !inGame;
-  renderHud(state, situation);
+  renderHud(state);
+  if (panelsDirty) {
+    renderStart(state);
+    renderComms(state);
+    if (!inGame) comms.hidden = true;
+  }
+  if (inGame) renderHelm(state, situation);
+  else helm.hidden = true;
 
   // Keep focus and caret in a text field across redraws.
   const active = document.activeElement;
   if (active instanceof HTMLInputElement && app.contains(active)) return;
   if (!panelsDirty) return;
   panelsDirty = false;
-  renderStart(state);
-  renderComms(state);
-  if (!inGame) {
-    comms.hidden = true;
-    return;
-  }
+  if (!inGame) return;
   app.replaceChildren(
     shipPanel(state),
     ...missionsPanel(state),

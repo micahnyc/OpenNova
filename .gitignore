@@ -19,3 +19,9 @@ Thumbs.db
 
 # OpenSpace crash dumps
 *.dmp
+
+# Raw 3D model files are large and kept outside the repository. The finished .glb stays.
+*.obj
+*.mtl
+*.fbx
+*.stl

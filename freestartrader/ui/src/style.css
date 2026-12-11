@@ -1,14 +1,36 @@
+/*
+ * The look of an old ship's computer: thin cyan lines, cut corners, amber gauges.
+ * Cyan is structure, amber is a live reading or something asking for an answer,
+ * green is good to go.
+ */
+@font-face {
+  font-family: 'Tektur';
+  font-weight: 400;
+  src: url('./fonts/tektur-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Tektur';
+  font-weight: 600;
+  src: url('./fonts/tektur-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Share Tech Mono';
+  src: url('./fonts/share-tech-mono.woff2') format('woff2');
+}
+
 :root {
-  --panel: rgba(12, 16, 24, 0.86);
-  --panel-border: rgba(140, 170, 210, 0.25);
-  --text: #e4ebf5;
-  --muted: #8d9bb0;
-  --accent: #6cb4ff;
-  --ok: #5fd39a;
-  --warn: #f2c14e;
-  --bad: #ff6b6b;
-  font-family: system-ui, 'Segoe UI', sans-serif;
-  font-size: 14px;
+  --line: rgba(39, 196, 216, 0.6);
+  --line-dim: rgba(39, 196, 216, 0.28);
+  --fill: rgba(39, 196, 216, 0.13);
+  --text: #e6f2ee;
+  --muted: #86b3ba;
+  --accent: #3fe0f2;
+  --amber: #ffab2e;
+  --ok: #6fe36a;
+  --bad: #ff6a55;
+  --display: 'Tektur', 'Share Tech Mono', sans-serif;
+  font-family: 'Share Tech Mono', Consolas, monospace;
+  font-size: 15px;
   color: var(--text);
 }
 
@@ -18,30 +40,48 @@ html, body {
   background: transparent;
 }
 
+[hidden] { display: none !important; }
+
 #app {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  width: 320px;
+  gap: 10px;
+  width: 350px;
   max-width: calc(100vw - 32px);
   padding: 16px;
 }
 
-.panel {
-  background: var(--panel);
-  border: 1px solid var(--panel-border);
-  border-radius: 8px;
-  padding: 12px 14px;
+/* The outline and fill are one stretched drawing, so the corners can be cut. */
+.panel, #comms, .race {
+  box-sizing: border-box;
+  border: 16px solid transparent;
+  border-image: url('./panel.svg') 16 fill;
 }
+.panel { padding: 0 2px; }
 
+/* A slanted tab with a dashed line running on from it. */
 .panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 8px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font: 600 13px var(--display);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--accent);
 }
+.panel h2 span {
+  padding: 3px 20px 3px 10px;
+  background: rgba(39, 196, 216, 0.24);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+.panel h2::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--line) 0 10px, transparent 10px 14px);
+}
+.panel * + h2 { margin-top: 12px; }
 
 .row {
   display: flex;
@@ -50,27 +90,13 @@ html, body {
   gap: 8px;
   padding: 3px 0;
 }
-
+.row > span:first-child { color: var(--muted); }
 .value { font-variant-numeric: tabular-nums; }
-
-.bar {
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.08);
-  overflow: hidden;
-  margin: 2px 0 6px;
-}
-.bar > div { height: 100%; background: var(--accent); transition: width 0.3s; }
-
-.status-ok { color: var(--ok); }
-.status-power-shortage, .status-low-air { color: var(--warn); }
-.status-failed { color: var(--bad); }
 
 .dot {
   display: inline-block;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
   margin-right: 6px;
   background: var(--bad);
 }
@@ -79,41 +105,135 @@ html, body {
 button, input {
   font: inherit;
   color: var(--text);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--panel-border);
-  border-radius: 5px;
-  padding: 5px 9px;
+  background: var(--fill);
+  border: 1px solid var(--line-dim);
+  border-radius: 0;
+  padding: 5px 10px;
 }
-button { cursor: pointer; }
-button.active { border-color: var(--accent); color: var(--accent); }
-
-.speeds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-button:hover:not(:disabled) { border-color: var(--accent); }
+button {
+  cursor: pointer;
+  border-left: 3px solid var(--line);
+}
+.panel button, #start .stack button {
+  font: 400 13px var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+button:hover:not(:disabled), button:focus-visible {
+  color: #fff;
+  background-color: rgba(39, 196, 216, 0.3);
+  border-color: var(--accent);
+  outline: none;
+}
 button:disabled { opacity: 0.45; cursor: default; }
 input { width: 100%; box-sizing: border-box; }
+input:focus { outline: 1px solid var(--accent); }
 
-.build {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2px 8px;
-  align-items: center;
-  padding: 6px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+kbd {
+  display: inline-block;
+  min-width: 16px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  font: inherit;
+  color: var(--accent);
+  text-align: center;
 }
-.build:first-of-type { border-top: none; }
-.build small { grid-column: 1; color: var(--muted); }
-.build button { grid-row: 1 / span 2; grid-column: 2; }
 
-.coords { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-.coords label { display: flex; flex-direction: column; gap: 3px; color: var(--muted); font-size: 12px; }
-
-.modules { list-style: none; margin: 0; padding: 0; max-height: 180px; overflow-y: auto; }
-.modules li { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; }
-.modules .offline { color: var(--warn); }
-
+.actions, .stack, .slot-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.actions { margin-top: 8px; }
 .saves { display: flex; gap: 6px; margin-bottom: 6px; }
-.saves input { flex: 1; }
-.slot-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.saves input { flex: 1; min-width: 0; }
+
+.good, .dockable { color: var(--ok); }
+.bad, .warn { color: var(--amber); }
+.price { color: var(--muted); font-size: 13px; }
+.price.warn { color: var(--amber); }
+
+/* A gauge made of blocks that light up. */
+.gauge { display: flex; gap: 3px; height: 9px; }
+.gauge i {
+  flex: 1;
+  background: rgba(255, 171, 46, 0.16);
+  transform: skewX(-20deg);
+}
+.gauge i.on { background: var(--amber); }
+
+.market { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 8px 6px; margin: 8px 0; }
+.market .stack { flex-wrap: nowrap; }
+.market button { padding: 5px 8px; white-space: nowrap; }
+.market .commodity { grid-column: 1 / -1; display: flex; flex-direction: column; }
+
+.mission {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  padding: 8px 0;
+}
+.mission + .mission { border-top: 1px dashed var(--line-dim); }
+.mission strong { font: 600 15px var(--display); }
+
+/* Top right: where and when. */
+#hud { position: fixed; top: 16px; right: 16px; width: 270px; }
+#hud .big { font: 600 22px var(--display); text-transform: uppercase; }
+
+/* Bottom centre while flying: speed, direction and what is ahead. */
+#helm {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(620px, calc(100vw - 32px));
+  display: grid;
+  grid-template-columns: 1fr 116px 1fr;
+  align-items: center;
+  gap: 4px 18px;
+}
+#helm .label {
+  font: 600 12px var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+#helm .reading {
+  font: 600 24px/1.3 var(--display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#helm .reading small { font-size: 13px; font-weight: 400; color: var(--muted); }
+#helm .target { text-align: right; }
+#helm .keys { grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: 13px; }
+#helm svg { display: block; width: 116px; height: 116px; }
+.dial-ring { fill: rgba(39, 196, 216, 0.08); stroke: var(--line); }
+.dial-ticks { fill: none; stroke: var(--accent); stroke-width: 6; stroke-dasharray: 1.5 10.065; }
+.dial-ship { fill: none; stroke: var(--text); stroke-width: 2; }
+.dial-mark { fill: var(--amber); }
+.dial-mark.dockable { fill: var(--ok); }
+
+/* A story's message, over the ship view. Amber: it wants an answer. */
+#comms {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  width: min(600px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding: 0 4px;
+  display: grid;
+  gap: 8px;
+  border-image-source: url('./panel-amber.svg');
+  z-index: 1;
+}
+#comms h3, #comms p { margin: 0; }
+#comms h3 { font: 600 19px var(--display); color: var(--amber); }
+#comms p { white-space: pre-line; line-height: 1.5; margin-bottom: 6px; }
+#comms button { text-align: left; padding: 8px 10px; }
+.comms-title {
+  font: 400 12px var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 
 #toasts {
   position: fixed;
@@ -130,82 +250,11 @@ input { width: 100%; box-sizing: border-box; }
 }
 .toast {
   padding: 8px 14px;
-  border-radius: 6px;
-  background: var(--panel);
-  border: 1px solid var(--panel-border);
+  background: rgba(3, 20, 27, 0.92);
+  border: 1px solid var(--line-dim);
+  border-left: 4px solid var(--accent);
 }
-.toast.error { border-color: var(--bad); }
-
-/* ---- Free Star Trader additions ---- */
-
-#hud { position: fixed; top: 16px; right: 16px; width: 240px; }
-#hud .big { font-size: 22px; font-weight: 600; }
-
-.bearing { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
-.arrow {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid var(--panel-border);
-  display: grid;
-  place-items: center;
-  font-size: 18px;
-  color: var(--accent);
-}
-.arrow span { display: block; transition: transform 0.1s linear; }
-
-.keys { color: var(--muted); font-size: 12px; margin-top: 8px; }
-kbd {
-  display: inline-block;
-  min-width: 16px;
-  padding: 0 4px;
-  border: 1px solid var(--panel-border);
-  border-radius: 3px;
-  font: inherit;
-  text-align: center;
-}
-
-.market { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
-.market .commodity { grid-column: 1 / -1; display: flex; flex-direction: column; }
-.market .price { color: var(--muted); font-size: 12px; }
-.stack { display: flex; flex-wrap: wrap; gap: 6px; }
-.dockable { color: var(--ok); }
-
-[hidden] { display: none !important; }
-.warn { color: var(--warn); }
-
-.mission {
-  display: grid;
-  gap: 4px;
-  justify-items: start;
-  padding: 8px 0;
-}
-.mission + .mission { border-top: 1px solid rgba(255, 255, 255, 0.06); }
-
-/* A story's message, over the ship view. */
-#comms {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%);
-  width: min(560px, calc(100vw - 32px));
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
-  box-sizing: border-box;
-  padding: 16px 18px;
-  display: grid;
-  gap: 8px;
-  background: rgba(12, 16, 24, 0.95);
-  border: 1px solid var(--accent);
-  border-radius: 10px;
-  z-index: 1;
-}
-#comms h3, #comms p { margin: 0; }
-#comms p { white-space: pre-line; line-height: 1.5; margin-bottom: 6px; }
-#comms button { text-align: left; padding: 8px 10px; }
-.comms-title { color: var(--muted); font-size: 12px; }
-.price { color: var(--muted); font-size: 12px; }
-.price.warn { color: var(--warn); }
+.toast.error { border-left-color: var(--bad); }
 
 /* Choosing a race. */
 #start {
@@ -213,32 +262,41 @@ kbd {
   inset: 0;
   overflow-y: auto;
   display: grid;
-  align-content: center;
+  align-content: safe center;
   justify-items: center;
   gap: 16px;
   padding: 24px 16px;
-  background: rgba(4, 7, 12, 0.82);
+  background:
+    repeating-linear-gradient(0deg, rgba(63, 224, 242, 0.035) 0 1px, transparent 1px 4px),
+    rgba(2, 9, 13, 0.86);
   z-index: 2;
 }
 #start h1, #start p { margin: 0; text-align: center; }
+#start h1 {
+  font: 600 38px var(--display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
 .races {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: 12px;
-  width: min(920px, 100%);
+  width: min(980px, 100%);
 }
 .race {
   display: grid;
   align-content: start;
   gap: 6px;
-  padding: 14px 16px;
+  padding: 0 2px;
   text-align: left;
-  background: var(--panel);
-  border-radius: 8px;
+  background: none;
 }
-.race strong { font-size: 17px; }
-.good { color: var(--ok); }
-.bad { color: var(--warn); }
+.race strong { font: 600 19px var(--display); }
+.race:hover:not(:disabled), .race:focus-visible {
+  background: none;
+  border-image-source: url('./panel-amber.svg');
+}
 
 /* The browser preview's 3D view, behind everything. */
 canvas.preview { position: fixed; inset: 0; z-index: -1; }
