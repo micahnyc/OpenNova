@@ -1,0 +1,9 @@
+{
+  "id": "freestartrader",
+  "name": "Free Star Trader game data",
+  "description": "Ship, commodity, zones and stations for Free Star Trader.",
+  "author": "OpenNova contributors",
+  "source": "https://github.com/micahnyc/OpenNova",
+  "license": "MIT",
+  "attribution": null
+}

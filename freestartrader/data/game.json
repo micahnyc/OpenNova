@@ -1,0 +1,82 @@
+{
+  "startTime": "2026-12-20T12:00:00Z",
+  "startingCredits": 1000,
+  "startStation": "meridian",
+  "dockingRange": 4000,
+  "dockingSpeed": 300,
+  "ship": {
+    "id": "courier",
+    "name": "Courier",
+    "cargoCapacity": 20,
+    "thrust": 6000,
+    "turnRate": 180,
+    "maxSpeed": 20000,
+    "model": "courier.glb"
+  },
+  "commodities": [
+    {
+      "id": "water",
+      "name": "Water",
+      "description": "Drinking, farming and rocket fuel. Plentiful on Earth, precious everywhere else."
+    }
+  ],
+  "zones": [
+    {
+      "id": "earth-orbit",
+      "name": "Earth orbit",
+      "anchorNode": "Kepler_EarthPosition",
+      "bodyRadius": 6378137
+    },
+    {
+      "id": "lunar-orbit",
+      "name": "Lunar orbit",
+      "anchorNode": "Kepler_MoonPosition",
+      "bodyRadius": 1738140
+    }
+  ],
+  "stations": [
+    {
+      "id": "meridian",
+      "name": "Meridian Station",
+      "description": "A busy trading station in low Earth orbit, 400 km up.",
+      "zone": "earth-orbit",
+      "position": [
+        0,
+        -6778137
+      ],
+      "market": {
+        "water": {
+          "buy": 120,
+          "sell": 100
+        }
+      },
+      "model": "station.glb",
+      "modelScale": 40
+    },
+    {
+      "id": "highland",
+      "name": "Highland Depot",
+      "description": "A supply depot in lunar orbit, 100 km above the highlands. Water is scarce here.",
+      "zone": "lunar-orbit",
+      "position": [
+        0,
+        -1838140
+      ],
+      "market": {
+        "water": {
+          "buy": 260,
+          "sell": 230
+        }
+      },
+      "model": "station.glb",
+      "modelScale": 40
+    }
+  ],
+  "stationsNote": "Station positions are on the flight plane (the ecliptic plane through the body), metres from its centre. Both sit on the sunward side (-y) for the start date, so the planet below them is lit. Station models are scaled up 40x (about 4.8 km across) so there is something big to fly around.",
+  "shipNote": "Arcade tuning, not real spacecraft: about 3 s to top speed, so motion reads against a planet 400 km below.",
+  "spaceDust": {
+    "count": 6000,
+    "boxSize": 6000,
+    "pointSize": 2
+  }
+}

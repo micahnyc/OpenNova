@@ -1,0 +1,96 @@
+// The server every game backend runs: serves the game's UI and whatever directories
+// OpenSpace asks for, accepts the UI's WebSocket, reports served directories to the
+// WebGui module, and shuts down with OpenSpace when started with --auto-close.
+
+import { createServer } from 'node:http';
+import path from 'node:path';
+import { WebSocketServer } from 'ws';
+import type { BackendArgs } from './args.js';
+import type { EngineConnection } from './engine.js';
+import { createStaticHandler, parseDirectories } from './static.js';
+
+export interface ClientHandlers<Intent> {
+  onIntent(intent: Intent): void;
+  onClose(): void;
+}
+
+export interface GameServerOptions<Intent, Message> {
+  /** The game's id: its folder name and the URL path its UI is served at. */
+  game: string;
+  /** Name for log messages. */
+  title: string;
+  /** The game's folder; its UI is served from ui/dist inside it. */
+  gameRoot: string;
+  args: BackendArgs;
+  engine: EngineConnection;
+  /** Path of the UI's WebSocket on the HTTP port. */
+  socketPath: string;
+  /** Called for each UI connection with a function that sends it a message. */
+  onClient(send: (message: Message) => void): ClientHandlers<Intent>;
+  /** Reply to a message that isn't valid JSON. */
+  malformed?: Message;
+  /** Called before the process exits. */
+  onShutdown?(): void;
+}
+
+export function startGameServer<Intent, Message>(o: GameServerOptions<Intent, Message>): void {
+  // Serve what OpenSpace asks for, plus the game's UI unless a directory claims it.
+  const directoryList = [...o.args.directories];
+  if (!directoryList.some((entry, i) => i % 2 === 0 && entry === o.game)) {
+    directoryList.push(o.game, path.join(o.gameRoot, 'ui', 'dist'));
+  }
+  const endpoints = parseDirectories(directoryList);
+  const handleStatic = createStaticHandler(endpoints, o.args.redirect || o.game);
+
+  const http = createServer((req, res) => {
+    handleStatic(req, res).catch(() => res.writeHead(500).end());
+  });
+
+  const sockets = new WebSocketServer({ server: http, path: o.socketPath });
+  sockets.on('connection', (socket) => {
+    const send = (message: Message) => socket.send(JSON.stringify(message));
+    const client = o.onClient(send);
+    socket.on('message', (raw) => {
+      let intent: Intent;
+      try {
+        intent = JSON.parse(raw.toString()) as Intent;
+      }
+      catch {
+        if (o.malformed) send(o.malformed);
+        return;
+      }
+      client.onIntent(intent);
+    });
+    socket.on('close', () => client.onClose());
+  });
+
+  const host = o.args.local ? '127.0.0.1' : undefined;
+  http.listen(o.args.httpPort, host, () => {
+    console.log(`${o.title} backend on http://${host ?? 'localhost'}:${o.args.httpPort}/${o.game}/`);
+    for (const e of endpoints) console.log(`  /${e.name}/ -> ${e.dir}`);
+  });
+
+  o.engine.on('connected', () => {
+    console.log('Connected to OpenSpace');
+    // Tell the WebGui module which directories are actually served, as the stock
+    // backend does.
+    o.engine.call('openspace.setPropertyValueSingle', [
+      'Modules.WebGui.ServedDirectories',
+      endpoints.flatMap((e) => [e.name, e.dir]),
+    ]).catch(() => {});
+  });
+  o.engine.on('disconnected', () => {
+    console.log('Disconnected from OpenSpace');
+    if (o.args.autoClose) shutdown();
+  });
+
+  function shutdown(): void {
+    o.onShutdown?.();
+    o.engine.stop();
+    sockets.close();
+    http.close();
+    process.exit(0);
+  }
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+}

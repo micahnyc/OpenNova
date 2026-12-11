@@ -65,7 +65,17 @@ try {
     Invoke-Checked cmake @('--preset', $Preset)
     if (-not $ConfigureOnly) {
         $buildPreset = if ($Config -eq 'Debug') { "$Preset-debug" } else { "$Preset-$($Config.ToLower())" }
-        Invoke-Checked cmake @('--build', '--preset', $buildPreset, '--parallel')
+
+        # OpenSpace's codegen step walks modules/ without following directory links, so
+        # it skips our linked module. Build the codegen tool and run it on the module
+        # ourselves before the main build.
+        Invoke-Checked cmake @('--build', '--preset', $buildPreset, '--target', 'codegen-tool', '--parallel')
+        $codegen = Get-ChildItem (Join-Path $Engine 'bin') -Recurse -Filter 'codegen-tool.exe' |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        if (-not $codegen) { throw 'codegen-tool.exe was not built' }
+        Invoke-Checked $codegen.FullName @($ModuleSource)
+
+        Invoke-Checked cmake @('--build', '--preset', $buildPreset, '--target', 'OpenSpace', '--parallel')
     }
 }
 finally {

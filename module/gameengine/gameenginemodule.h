@@ -27,12 +27,16 @@
 
 #include <openspace/util/openspacemodule.h>
 
+#include <openspace/properties/misc/stringproperty.h>
+#include <openspace/properties/scalar/boolproperty.h>
+#include <openspace/properties/scalar/doubleproperty.h>
+
 namespace openspace {
 
 /**
- * Generic real-time game features for OpenSpace: runtime entities, steering, input
- * actions, game cameras, AI behaviours, collisions and a game state topic. This module
- * must not contain any game-specific concepts.
+ * Generic real-time game features for OpenSpace: bodies that fly under their own thrust
+ * (BodyTranslation, BodyRotation), keyboard flight for the player's body, and a chase
+ * camera. This module must not contain any game-specific concepts.
  */
 class GameEngineModule : public OpenSpaceModule {
 public:
@@ -40,8 +44,23 @@ public:
 
     GameEngineModule();
 
+    std::vector<openspace::Documentation> documentations() const override;
+
 protected:
     void internalInitialize(const Dictionary& configuration) override;
+
+private:
+    /// Before each frame: held keys become the player body's controls
+    void applyPlayerControls();
+    /// After the scene update: places the camera behind the chased node
+    void updateChaseCamera();
+
+    StringProperty _playerBody;
+    BoolProperty _controlsEnabled;
+    StringProperty _chaseNode;
+    DoubleProperty _chaseDistance;
+    DoubleProperty _chaseHeight;
+    DoubleProperty _chaseLookAhead;
 };
 
 } // namespace openspace

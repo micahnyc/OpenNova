@@ -3,18 +3,15 @@
 // on its own (npm run dev) for UI work without the engine.
 
 import { readFile } from 'node:fs/promises';
-import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { WebSocketServer } from 'ws';
 import {
-  createStaticHandler,
   defaultSaveDir,
   EngineConnection,
   GameClock,
   parseBackendArgs,
-  parseDirectories,
   SaveStore,
+  startGameServer,
 } from '@common/backend';
 import { GameSocketPath, type GameState, type Intent, type ServerMessage } from '@freelunarbase/shared';
 import type { GameData } from './game/rules.js';
@@ -45,14 +42,6 @@ async function main(): Promise<void> {
     await readFile(path.join(dataDir, 'modules.json'), 'utf8'),
   ) as GameData;
 
-  // Serve what OpenSpace asks for, plus our own UI unless a directory already claims it.
-  const directoryList = [...args.directories];
-  if (!directoryList.some((entry, i) => i % 2 === 0 && entry === Game)) {
-    directoryList.push(Game, path.join(gameRoot, 'ui', 'dist'));
-  }
-  const endpoints = parseDirectories(directoryList);
-  const handleStatic = createStaticHandler(endpoints, args.redirect || Game);
-
   const engine = new EngineConnection(`ws://${args.wsAddress}:${args.wsPort}`);
   // Simulated seconds per real second until OpenSpace reports its own speed.
   const InitialSpeed = 3600;
@@ -65,59 +54,27 @@ async function main(): Promise<void> {
     path.join(gameRoot, 'assets', 'models'),
   );
 
-  const http = createServer((req, res) => {
-    handleStatic(req, res).catch(() => res.writeHead(500).end());
+  startGameServer<Intent, ServerMessage>({
+    game: Game,
+    title: 'Free Lunar Base',
+    gameRoot,
+    args,
+    engine,
+    socketPath: GameSocketPath,
+    malformed: { type: 'error', message: 'Malformed message' },
+    onClient: (send) => {
+      const removeClient = session.addClient(send);
+      return {
+        onIntent: (intent) => {
+          session.handle(intent, send).catch((e: Error) => {
+            send({ type: 'error', message: e.message });
+          });
+        },
+        onClose: removeClient,
+      };
+    },
+    onShutdown: () => session.stop(),
   });
-  const sockets = new WebSocketServer({ server: http, path: GameSocketPath });
-  sockets.on('connection', (socket) => {
-    const send = (message: ServerMessage) => socket.send(JSON.stringify(message));
-    const removeClient = session.addClient(send);
-    socket.on('message', (raw) => {
-      let intent: Intent;
-      try {
-        intent = JSON.parse(raw.toString()) as Intent;
-      }
-      catch {
-        send({ type: 'error', message: 'Malformed message' });
-        return;
-      }
-      session.handle(intent, send).catch((e: Error) => {
-        send({ type: 'error', message: e.message });
-      });
-    });
-    socket.on('close', removeClient);
-  });
-
-  const port = args.httpPort;
-  const host = args.local ? '127.0.0.1' : undefined;
-  http.listen(port, host, () => {
-    console.log(`Free Lunar Base backend on http://${host ?? 'localhost'}:${port}/${Game}/`);
-    for (const e of endpoints) console.log(`  /${e.name}/ -> ${e.dir}`);
-  });
-
-  engine.on('connected', () => {
-    console.log('Connected to OpenSpace');
-    // Tell the WebGui module which directories are actually served, as the stock
-    // backend does.
-    engine.call('openspace.setPropertyValueSingle', [
-      'Modules.WebGui.ServedDirectories',
-      endpoints.flatMap((e) => [e.name, e.dir]),
-    ]).catch(() => {});
-  });
-  engine.on('disconnected', () => {
-    console.log('Disconnected from OpenSpace');
-    if (args.autoClose) shutdown();
-  });
-
-  function shutdown(): void {
-    session.stop();
-    engine.stop();
-    sockets.close();
-    http.close();
-    process.exit(0);
-  }
-  process.on('SIGINT', shutdown);
-  process.on('SIGTERM', shutdown);
 
   engine.start();
   session.start();

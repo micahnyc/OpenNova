@@ -1,0 +1,142 @@
+// Free Star Trader rules: docking, trading and jumps. Pure functions over GameState so
+// they are easy to test and save.
+
+import type { GameData, GameState, ShipMotion, Situation, Station } from '@freestartrader/shared';
+import { speedOf } from './flight.js';
+
+/** Where an undocking ship appears, metres from the station, away from the planet. */
+export const UndockDistance = 5000;
+/** Where a jumping ship arrives, metres from the destination station. */
+export const ArrivalDistance = 100_000;
+
+export type RuleResult = { ok: true; state: GameState } | { ok: false; error: string };
+
+const fail = (error: string): RuleResult => ({ ok: false, error });
+
+function stationById(data: GameData, id: string): Station | undefined {
+  return data.stations.find((s) => s.id === id);
+}
+
+/**
+ * A point `distance` metres from the station, on the side away from the planet. The ship
+ * faces the station, or else along the orbit, so the planet is off to one side.
+ */
+function nearStation(station: Station, distance: number, facingStation: boolean): ShipMotion {
+  const [sx, sy] = station.position;
+  const r = Math.hypot(sx, sy) || 1;
+  const nx = sx / r;
+  const ny = sy / r;
+  const outward = Math.atan2(ny, nx);
+  return {
+    x: sx + nx * distance,
+    y: sy + ny * distance,
+    vx: 0,
+    vy: 0,
+    heading: facingStation ? outward + Math.PI : outward + Math.PI / 2,
+  };
+}
+
+export function newGame(data: GameData, time: Date): GameState {
+  const station = stationById(data, data.startStation);
+  if (!station) throw new Error(`Unknown start station "${data.startStation}"`);
+  return {
+    time: time.toISOString(),
+    credits: data.startingCredits,
+    cargo: {},
+    zone: station.zone,
+    docked: station.id,
+    ship: nearStation(station, 0, false),
+  };
+}
+
+export function cargoUsed(state: GameState): number {
+  return Object.values(state.cargo).reduce((sum, t) => sum + t, 0);
+}
+
+/** What the UI shows about the ship's surroundings. */
+export function situation(state: GameState, data: GameData): Situation {
+  const speed = speedOf(state.ship);
+  let nearest: Situation['nearest'] = null;
+  for (const s of data.stations) {
+    if (s.zone !== state.zone) continue;
+    const d = Math.hypot(s.position[0] - state.ship.x, s.position[1] - state.ship.y);
+    if (!nearest || d < nearest.distance) nearest = { station: s.id, distance: d };
+  }
+  const dockable = state.docked === null && nearest
+    && nearest.distance <= data.dockingRange && speed <= data.dockingSpeed
+    ? nearest.station
+    : null;
+  return { dockable, nearest, speed };
+}
+
+export function dock(state: GameState, data: GameData): RuleResult {
+  if (state.docked) return fail('Already docked');
+  const s = situation(state, data);
+  if (!s.nearest || s.nearest.distance > data.dockingRange) {
+    return fail(`Get within ${data.dockingRange} m of a station to dock`);
+  }
+  if (s.speed > data.dockingSpeed) {
+    return fail(`Slow below ${data.dockingSpeed} m/s to dock`);
+  }
+  const station = stationById(data, s.nearest.station)!;
+  return {
+    ok: true,
+    state: { ...state, docked: station.id, ship: nearStation(station, 0, false) },
+  };
+}
+
+export function undock(state: GameState, data: GameData): RuleResult {
+  if (!state.docked) return fail('Not docked');
+  const station = stationById(data, state.docked)!;
+  return {
+    ok: true,
+    state: { ...state, docked: null, ship: nearStation(station, UndockDistance, false) },
+  };
+}
+
+function validTonnes(tonnes: number): boolean {
+  return Number.isInteger(tonnes) && tonnes > 0;
+}
+
+export function buy(state: GameState, data: GameData, commodity: string, tonnes: number): RuleResult {
+  if (!state.docked) return fail('Dock at a station to trade');
+  if (!validTonnes(tonnes)) return fail('Buy a whole number of tonnes');
+  const price = stationById(data, state.docked)!.market[commodity];
+  if (!price) return fail('This station does not sell that');
+  const cost = price.buy * tonnes;
+  if (cost > state.credits) return fail(`That costs ${cost} credits`);
+  if (cargoUsed(state) + tonnes > data.ship.cargoCapacity) return fail('Not enough cargo space');
+  return {
+    ok: true,
+    state: {
+      ...state,
+      credits: state.credits - cost,
+      cargo: { ...state.cargo, [commodity]: (state.cargo[commodity] ?? 0) + tonnes },
+    },
+  };
+}
+
+export function sell(state: GameState, data: GameData, commodity: string, tonnes: number): RuleResult {
+  if (!state.docked) return fail('Dock at a station to trade');
+  if (!validTonnes(tonnes)) return fail('Sell a whole number of tonnes');
+  const price = stationById(data, state.docked)!.market[commodity];
+  if (!price) return fail('This station does not buy that');
+  const held = state.cargo[commodity] ?? 0;
+  if (tonnes > held) return fail(`You only have ${held} t`);
+  const cargo = { ...state.cargo, [commodity]: held - tonnes };
+  if (cargo[commodity] === 0) delete cargo[commodity];
+  return { ok: true, state: { ...state, credits: state.credits + price.sell * tonnes, cargo } };
+}
+
+/** Jumps to another zone, arriving near its first station. */
+export function jump(state: GameState, data: GameData, zone: string): RuleResult {
+  if (state.docked) return fail('Undock before jumping');
+  if (zone === state.zone) return fail('Already here');
+  if (!data.zones.some((z) => z.id === zone)) return fail('Unknown destination');
+  const station = data.stations.find((s) => s.zone === zone);
+  if (!station) return fail('Nothing to jump to there');
+  return {
+    ok: true,
+    state: { ...state, zone, ship: nearStation(station, ArrivalDistance, true) },
+  };
+}

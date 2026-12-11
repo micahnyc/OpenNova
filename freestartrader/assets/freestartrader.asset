@@ -1,0 +1,22 @@
+-- Free Star Trader: the shared blank base and Kepler solar system, OpenSpace's star
+-- catalogue, and this game's backend and UI. Stations and the player's ship are added
+-- by the game's backend from data/game.json.
+
+asset.require("../../common/assets/base")
+asset.require("../../common/assets/solarsystem/solarsystem")
+asset.require("scene/digitaluniverse/stars")
+local gameUi = asset.require("../../common/assets/game_ui")
+
+asset.onInitialize(function()
+  gameUi.useGameUi(openspace.absPath("${GAME}"), "freestartrader")
+  -- Flight happens in real time.
+  openspace.time.setDeltaTime(1)
+end)
+
+asset.meta = {
+  Name = "Free Star Trader",
+  Description = "Scene for the Free Star Trader game",
+  Author = "OpenNova contributors",
+  URL = "https://github.com/micahnyc/OpenNova",
+  License = "MIT"
+}

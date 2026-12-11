@@ -7,12 +7,15 @@
     "common/backend",
     "freelunarbase/shared",
     "freelunarbase/backend",
-    "freelunarbase/ui"
+    "freelunarbase/ui",
+    "freestartrader/shared",
+    "freestartrader/backend",
+    "freestartrader/ui"
   ],
   "scripts": {
-    "build": "npm run build -w freelunarbase/ui && npm run build -w freelunarbase/backend",
-    "dev": "npm run build -w freelunarbase/ui && npm run dev -w freelunarbase/backend",
-    "dev:ui": "npm run dev -w freelunarbase/ui",
+    "build": "npm run build --workspaces --if-present",
+    "dev:lunarbase": "npm run build -w freelunarbase/ui && npm run dev -w freelunarbase/backend",
+    "dev:startrader": "npm run build -w freestartrader/ui && npm run dev -w freestartrader/backend",
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },

@@ -1,0 +1,262 @@
+// Puts the game into OpenSpace's scene: a node per station and one for the player's
+// ship, on the flat flight plane of the current zone. A zone's plane is the ecliptic
+// plane through its body (the anchor nodes have no rotation of their own), with x and y
+// in metres from the body's centre.
+//
+// With OpenSpace's GameEngine module, the ship is a BodyTranslation that flies itself
+// every frame from the keyboard, with GameEngine's chase camera; the backend reads its
+// motion back. Without it (for example on a stock nightly), the backend flies the ship
+// as a placeholder, setting its position many times a second.
+
+import path from 'node:path';
+import { type EngineConnection, firstReturn } from '@common/backend';
+import type { GameData, ShipMotion, Zone } from '@freestartrader/shared';
+import { MinAltitude } from './game/flight.js';
+
+// Every node this game adds starts with this, so a resync can remove them all.
+const NodePrefix = 'StarTrader_';
+export const ShipNode = `${NodePrefix}Ship`;
+const DustNode = `${NodePrefix}Dust`;
+
+const RemoveOurNodesScript = `
+for _, id in ipairs(openspace.sceneGraphNodes()) do
+  if string.sub(id, 1, ${NodePrefix.length}) == "${NodePrefix}" then
+    openspace.removeSceneGraphNode(id)
+  end
+end`;
+
+const SunLight = [{
+  Type: 'SceneGraphLightSource', Identifier: 'Sun', Node: 'Sun', Intensity: 1.0,
+}];
+
+/** Camera distance from the ship and height above its plane, metres. */
+const CameraDistance = 160;
+const CameraHeight = 50;
+
+export class SceneMirror {
+  private ready = false;
+  private engineFlight = false;
+
+  constructor(
+    private readonly engine: EngineConnection,
+    private readonly data: GameData,
+    private readonly modelsDir: string,
+  ) {}
+
+  /** True once the zones' anchor nodes exist and our nodes are in place. */
+  get isReady(): boolean {
+    return this.ready;
+  }
+
+  /** True when OpenSpace's GameEngine module flies the ship. */
+  get flightInEngine(): boolean {
+    return this.ready && this.engineFlight;
+  }
+
+  /**
+   * Removes our nodes and adds the stations and the ship. Returns false when the
+   * scene isn't loaded yet (anchor nodes missing); the caller retries.
+   */
+  async resync(zone: string, ship: ShipMotion): Promise<boolean> {
+    for (const z of this.data.zones) {
+      const has = await this.engine.call('openspace.hasSceneGraphNode', [z.anchorNode], {
+        returnValue: true,
+      });
+      if (firstReturn(has) !== true) {
+        this.ready = false;
+        return false;
+      }
+    }
+    const hasGameEngine = await this.engine.call(
+      'openspace.hasProperty', ['Modules.GameEngine.PlayerBody'], { returnValue: true },
+    );
+    this.engineFlight = firstReturn(hasGameEngine) === true;
+    console.log(this.engineFlight
+      ? 'Flight: GameEngine module'
+      : 'Flight: backend placeholder (no GameEngine module)');
+    this.engine.runScript(RemoveOurNodesScript);
+    for (const s of this.data.stations) {
+      const anchor = this.zone(s.zone).anchorNode;
+      await this.engine.call('openspace.addSceneGraphNode', [{
+        Identifier: `${NodePrefix}Station_${s.id}`,
+        Parent: anchor,
+        Transform: {
+          Translation: { Type: 'StaticTranslation', Position: [s.position[0], s.position[1], 0] },
+        },
+        Renderable: this.model(s.model, s.modelScale),
+        GUI: { Name: s.name, Path: '/Free Star Trader/Stations' },
+      }]);
+    }
+    await this.addShip(zone, ship);
+    await this.addDust(zone);
+    this.ready = true;
+    return true;
+  }
+
+  /** Moves the ship to another zone, for a jump. */
+  async moveShipTo(zone: string, ship: ShipMotion): Promise<void> {
+    if (!this.ready) return;
+    await this.engine.call('openspace.removeSceneGraphNode', [ShipNode]);
+    await this.addShip(zone, ship);
+    if (this.engineFlight && this.data.spaceDust) {
+      await this.engine.call('openspace.removeSceneGraphNode', [DustNode]);
+      await this.addDust(zone);
+    }
+  }
+
+  /**
+   * GameEngine only: a field of specks fixed to the zone, so flying through it shows
+   * speed and direction even with nothing else nearby.
+   */
+  private async addDust(zone: string): Promise<void> {
+    const dust = this.data.spaceDust;
+    if (!this.engineFlight || !dust) return;
+    await this.engine.call('openspace.addSceneGraphNode', [{
+      Identifier: DustNode,
+      Parent: this.zone(zone).anchorNode,
+      Renderable: {
+        Type: 'RenderableSpaceDust',
+        Count: dust.count,
+        BoxSize: dust.boxSize,
+        PointSize: dust.pointSize,
+      },
+      GUI: { Name: 'Space dust', Path: '/Free Star Trader', Hidden: true },
+    }]);
+  }
+
+  /** Placeholder flight: moves the ship's node, gliding there over `seconds`. */
+  updateShip(ship: ShipMotion, seconds: number): void {
+    if (!this.ready || this.engineFlight) return;
+    this.engine.call('openspace.setPropertyValueSingle', [
+      `Scene.${ShipNode}.Translation.Position`, [ship.x, ship.y, 0], seconds,
+    ]).catch(() => {});
+    this.engine.call('openspace.setPropertyValueSingle', [
+      `Scene.${ShipNode}.Rotation.Rotation`, [0, 0, ship.heading], seconds,
+    ]).catch(() => {});
+  }
+
+  /**
+   * Teleports the ship: dock, undock, load. With GameEngine this sets the body's
+   * motion; otherwise it moves the placeholder node.
+   */
+  setShip(ship: ShipMotion): void {
+    if (!this.ready) return;
+    if (!this.engineFlight) {
+      this.updateShip(ship, 0);
+      return;
+    }
+    const body = `Scene.${ShipNode}.Translation`;
+    this.set(`${body}.Position`, [ship.x, ship.y, 0]);
+    this.set(`${body}.Velocity`, [ship.vx, ship.vy, 0]);
+    this.set(`${body}.Heading`, ship.heading);
+  }
+
+  /** GameEngine flight: the ship's current motion, read from its body. */
+  async readShip(): Promise<ShipMotion | null> {
+    if (!this.flightInEngine) return null;
+    const result = firstReturn(await this.engine.call('openspace.propertyValue', [
+      `Scene.${ShipNode}.Translation.Position`,
+    ], { returnValue: true }));
+    const velocity = firstReturn(await this.engine.call('openspace.propertyValue', [
+      `Scene.${ShipNode}.Translation.Velocity`,
+    ], { returnValue: true }));
+    const heading = firstReturn(await this.engine.call('openspace.propertyValue', [
+      `Scene.${ShipNode}.Translation.Heading`,
+    ], { returnValue: true }));
+    const p = vector(result);
+    const v = vector(velocity);
+    if (!p || !v || typeof heading !== 'number') return null;
+    return { x: p[0], y: p[1], vx: v[0], vy: v[1], heading };
+  }
+
+  /** GameEngine flight: whether the keyboard flies the ship (off while docked). */
+  setControlsEnabled(enabled: boolean): void {
+    if (this.flightInEngine) this.set('Modules.GameEngine.ControlsEnabled', enabled);
+  }
+
+  /**
+   * Points the camera at the ship. With GameEngine, its chase camera follows the ship
+   * every frame. Otherwise the camera is anchored to the ship from the side away from
+   * the planet, looking back past the ship at the planet.
+   */
+  followShip(ship: ShipMotion): void {
+    if (!this.ready) return;
+    if (this.engineFlight) {
+      this.set('NavigationHandler.OrbitalNavigator.Anchor', ShipNode);
+      this.set('Modules.GameEngine.PlayerBody', ShipNode);
+      this.set('Modules.GameEngine.ChaseNode', ShipNode);
+      return;
+    }
+    // The navigation state's position is in the ship node's frame, which is turned by
+    // the ship's heading.
+    const outward = Math.atan2(ship.y, ship.x) - ship.heading;
+    this.engine.call('openspace.navigation.setNavigationState', [{
+      Anchor: ShipNode,
+      Position: [
+        Math.cos(outward) * CameraDistance, Math.sin(outward) * CameraDistance, CameraHeight,
+      ],
+      Up: [0, 0, 1],
+    }]).catch(() => {});
+  }
+
+  private async addShip(zone: string, ship: ShipMotion): Promise<void> {
+    const z = this.zone(zone);
+    const stats = this.data.ship;
+    const transform = this.engineFlight
+      ? {
+          Translation: {
+            Type: 'BodyTranslation',
+            Position: [ship.x, ship.y, 0],
+            Velocity: [ship.vx, ship.vy, 0],
+            Heading: ship.heading,
+            Acceleration: stats.thrust,
+            TurnRate: stats.turnRate,
+            MaxSpeed: stats.maxSpeed,
+            KeepOutRadius: z.bodyRadius + MinAltitude,
+          },
+          Rotation: { Type: 'BodyRotation' },
+        }
+      : {
+          Translation: { Type: 'StaticTranslation', Position: [ship.x, ship.y, 0] },
+          Rotation: { Type: 'StaticRotation', Rotation: [0, 0, ship.heading] },
+        };
+    await this.engine.call('openspace.addSceneGraphNode', [{
+      Identifier: ShipNode,
+      Parent: z.anchorNode,
+      Transform: transform,
+      Renderable: this.model(this.data.ship.model),
+      GUI: { Name: this.data.ship.name, Path: '/Free Star Trader' },
+    }]);
+  }
+
+  private set(uri: string, value: unknown): void {
+    this.engine.call('openspace.setPropertyValueSingle', [uri, value]).catch(() => {});
+  }
+
+  private model(file: string | undefined, scale = 1): object {
+    return file
+      ? {
+          Type: 'RenderableModel',
+          GeometryFile: path.join(this.modelsDir, file),
+          ModelScale: scale,
+          LightSources: SunLight,
+        }
+      : { Type: 'RenderableCartesianAxes' };
+  }
+
+  private zone(id: string): Zone {
+    const zone = this.data.zones.find((z) => z.id === id);
+    if (!zone) throw new Error(`Unknown zone "${id}"`);
+    return zone;
+  }
+}
+
+/** A Lua vector comes back as an array or as a dictionary keyed "1", "2", "3". */
+function vector(value: unknown): [number, number, number] | null {
+  if (Array.isArray(value)) return value.length >= 3 ? [value[0], value[1], value[2]] : null;
+  if (value && typeof value === 'object') {
+    const v = value as Record<string, number>;
+    if (typeof v['1'] === 'number') return [v['1'], v['2'] ?? 0, v['3'] ?? 0];
+  }
+  return null;
+}
