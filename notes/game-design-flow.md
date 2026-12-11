@@ -44,9 +44,11 @@ You are a pilot in a real-star galaxy. Up close you fly, trade and fight around 
 
   - **How each weapon uses it:** guns get a small bullet bend, lasers snap to the best target in the cone, and missiles need a lock before they home.
 - **Two identity choices.** A race at the start (15 of them, each with a unique bonus) and a faction late in the game (one of 5: government, rebels, pirates, traders and researchers). Everyone starts in a weak ship so early fighting is discouraged. See the storyboard section.
-- **Custom races are an option** on top of the 15 presets. Every preset race has exactly one positive and one negative, and no two share the same pair. An industrialist race (better at building ships) is part of the roster.
+- **Races peak at different times.** Some are strongest early, some mid-game, and some late. See the race pacing table. A late race's minuses fade over time.
+- **Custom races are an option** on top of the 15 presets. Every preset race has two pluses and two minuses, and no two share the same combination. An industrialist race (better at building ships) is part of the roster.
 - **You cannot do everything on the first turn.** The player spends a small starting pool on one main thing (one of the options offered from a pool of 35: a base, a scout ship, industry and so on), and can always do things in orbit. One nearby system is open for expansion at the start; after that, expansion is unlocked through the skill tree, missions, trade, or a pirated ship. Each planet has a unique set of atmosphere traits that decide what tech you need to settle it. See the storyboard section.
 - **Background pick is in.** On top of race, the player picks a background (three options per race). Race and background decide which starting options are open to them.
+- **Society is part of the skill tree.** Politics and religion keep outpost populations growing and happy. **Population is also the ground force:** the people of an outpost are its troops, and happiness decides how well they fight.
 - **A skill tree is part of the game** (Micah, 11 Dec 2026). Details not decided; see the open questions.
 - **Bases can grow into outposts.** Colonization is a race strength, not a separate management game: a well-kept base can become an outpost that earns credits or research each jump.
 - **Colonies become defense bases.** The player can build and hold defense bases; there is no colony management. **Bases need maintenance and can be destroyed.** Upkeep and loss give pirates a reason to raid and the player a reason to keep coming back.
@@ -237,31 +239,61 @@ Race is who you are. Faction is what you do about the galaxy's problems. Because
 
 **Races** *(working titles and bonuses are ideas)*
 
-**Rule (Micah, 11 Dec 2026): every race has exactly one positive and one negative, and no two races share the same pair.** No race is best at everything. Races cluster into seven playstyles: trade, research and exploring, colonization, industry, combat, outlaw and survival.
+**Rule (Micah, 11 Dec 2026): every race has two pluses and two minuses, and no two races share the same combination.** This replaces the earlier one-plus-one-minus rule and the two-plus-one-minus version before it. No race is best at everything. Races cluster into seven playstyles: trade, research and exploring, colonization, industry, combat, outlaw and survival.
 
-| # | Working title | Playstyle | Positive | Negative |
-| --- | --- | --- | --- | --- |
-| 1 | Ledgerfolk | Trade | Best sell prices everywhere | Thin hull |
-| 2 | Caravan Kin | Trade | Largest cargo hold | One fewer weapon slot |
-| 3 | Tollwrights | Trade | No tolls or bribes at ports | Small cargo hold |
-| 4 | Lumen Scholars | Research | Research finishes fastest | Low starting credits |
-| 5 | Deep Cartographers | Exploring | Longest jump range | Fragile ship |
-| 6 | Archivists | Research | Salvage turns up rare tech | Slow ship |
-| 7 | Hearthwrights | Colonization | Bases are cheapest to build and run | Poor trade prices |
-| 8 | Seedborn | Colonization | Outposts grow fastest | Weak weapons |
-| 9 | Stonemasons | Colonization | Can build bases and outposts on hostile worlds others can't *(from the Silicoids)* | Outposts grow slowly |
-| 10 | Ironhands | Combat | Strongest hull | Slow turning |
-| 11 | Skyhawk Clans | Combat | Widest starting targeting cone | Small cargo hold |
-| 12 | Forgewrights | Industrialist | Best at building ships: ships cost less and finish faster at shipyards | Poor research |
-| 13 | Veilrunners | Outlaw | Master spies: espionage and sabotage missions *(from the Darloks)* | Wanted in order-keeping systems |
-| 14 | Reaver Kin | Outlaw | Pirates start friendly and are cheap to bribe | Order-keepers start hostile |
-| 15 | Drifters | Survival | Free slow self-repair | Few contacts and missions |
+| # | Working title | Playstyle | Plus 1 | Plus 2 | Minus 1 | Minus 2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Ledgerfolk | Trade | Best sell prices everywhere | More trade contracts offered | Thin hull | Weapons cost more |
+| 2 | Caravan Kin | Trade | Largest cargo hold | Cheap fuel | One fewer weapon slot | Slow top speed |
+| 3 | Tollwrights | Trade | No tolls or bribes at ports | Start with a trade license | Small cargo hold | Poor research |
+| 4 | Lumen Scholars | Research | Research finishes fastest | Skills are learned faster | Low starting credits | Weak weapons |
+| 5 | Deep Cartographers | Exploring | Longest jump range | Reveal more of the map | Fragile ship | Poor trade prices |
+| 6 | Archivists | Research | Salvage turns up rare tech | Pirated ships teach more skills | Slow ship | Low starting credits |
+| 7 | Hearthwrights | Colonization | Bases are cheapest to build and run | Bases repair themselves slowly | Poor trade prices | Short jump range |
+| 8 | Seedborn | Colonization | Outposts grow fastest | Outposts produce more | Weak weapons | Slow top speed |
+| 9 | Stonemasons | Colonization | Can build bases and outposts on hostile worlds others can't *(from the Silicoids)* | Base turrets hit much harder | Outposts grow slowly | Poor research |
+| 10 | Ironhands | Combat | Strongest hull | Extra missile damage | Slow turning | Poor trade prices |
+| 11 | Skyhawk Clans | Combat | Widest starting targeting cone | Fastest top speed | Small cargo hold | Thin hull |
+| 12 | Forgewrights | Industrialist | Ships cost less to build and buy | Ships finish faster at shipyards | Poor research | Few contacts and missions |
+| 13 | Veilrunners | Outlaw | Master spies: espionage and sabotage missions *(from the Darloks)* | Far fewer pirate intercepts | Wanted in order-keeping systems | Small cargo hold |
+| 14 | Reaver Kin | Outlaw | Pirates start friendly and are cheap to bribe | Boarding and plunder yield more | Order-keepers start hostile | Faction standing is harder to raise |
+| 15 | Drifters | Survival | Free slow self-repair | Best fuel efficiency | Few contacts and missions | Weak weapons |
 
-Changes in this version: the Mender Collective is replaced by the Forgewrights, so the industrialist gets a race; Stonemasons now take the hostile-world colonizing bonus and lose the turret bonus; Veilrunners take the spy bonus and lose the intercept bonus. Each race now has one clean positive and one clean negative.
+Changes in this version: every race gained a second minus, so each race now has the same number of pluses and minuses and the gains cost something. Some minuses are strong on purpose (a Reaver Kin starting hostile with law-keepers, a Veilrunner being wanted), so a few starts are harder than others. That is part of the choice, but it needs balancing in playtests.
+
+**Pacing: early, mid and late races** *(Micah's direction, 11 Dec 2026; the assignments below are my ideas)*
+
+Races are not all strong at the same time. Some are best for the early game, some for the middle, and some come into their own late. That gives each race a different arc across a whole game and makes the race choice a choice about *when* you want to be strong. Five races for each phase:
+
+| Peak | Race | Early game | Late game |
+| --- | --- | --- | --- |
+| Early | Caravan Kin | Cheap fuel and a big hold mean easy first profits | Gains level off; slow ship and fewer weapons hold them back |
+| Early | Tollwrights | No tolls and a free license make the first routes smooth | Little room to grow; poor research falls behind |
+| Early | Skyhawk Clans | Wide targeting cone and speed make early fights survivable | Small hold and thin hull fall behind bigger ships |
+| Early | Ironhands | Strong hull gets through early pirates | Slow turning and poor trade hold them back |
+| Early | Drifters | Free self-repair and fuel savings keep a weak shuttle alive | Few contacts limit later missions |
+| Mid | Ledgerfolk | Thin hull and costly weapons make early fights risky | Trade contracts and best prices peak once you have routes |
+| Mid | Deep Cartographers | Fragile and cash-poor at first | Range and map reveal shine once you have a few systems to link |
+| Mid | Hearthwrights | Cheap bases pay off after the first outpost | Short jump range limits wide expansion |
+| Mid | Veilrunners | Wanted status hurts at the start | Spy skills and fewer intercepts peak once you have contacts |
+| Mid | Reaver Kin | Law-keepers hostile from the start | Friendly pirates and plunder pay off in lawless space |
+| Late | Lumen Scholars | Low credits and weak weapons make the opening slow | Fast research and skill learning snowball |
+| Late | Archivists | Slow ship and little cash | Rare tech and pirated-ship skills compound over time |
+| Late | Seedborn | Weak weapons and slow ship | Outposts grow and produce more the longer you hold them |
+| Late | Stonemasons | Slow outpost growth at first | Hostile-world builds and heavy turrets dominate late |
+| Late | Forgewrights | Poor research and few contacts at first | Cheap, fast ships scale into a fleet later |
+
+*How the phases are defined (idea):* game progress is measured in ticks and milestones, such as the first outpost, the tenth system visited, or joining a faction. Early is before the first expansion, mid runs through the expansion phase, and late starts at the faction choice.
+
+*Decided (Micah, 11 Dec 2026): a late race's minuses fade over time.* They are strongest at the start and soften at each milestone (first outpost, tenth system visited, faction choice), until they are small or gone. Fading is easier to explain to the player than minuses that stay and are outweighed. **The fade happens in sharp steps at milestones (decided), not as a smooth ramp.** Each milestone visibly drops a minus, so the player can see and feel it. Open: whether early races' pluses fade in the same way, and how many milestone steps there are.
+
+*Making the arc real (idea):* early races have strong pluses from the start that stop growing, and their minuses bite harder later. Late races have strong minuses at the start that soften at milestones, and their pluses grow with time or skill. That way a late race isn't punished for ever, and an early race can't coast to the end. Mid races peak in the middle, so they are the safest all-rounders.
+
+*Risks:* a late race has to survive the early game, so its first few hours need a gentler start than the others. The weak shuttle opening and the escape tools help here, and the pacing needs playtesting.
 
 **Industrialist** *(idea)*: "building ships" first means buying hulls cheaper and faster at shipyards. It could also grow later into building escort fleets or selling ships to other factions. Any more than that is not decided.
 
-**Custom race (decided):** after the 15 presets the player can build their own race with a point-buy screen, as Master of Orion II does. Strengths cost points, and weaknesses give points back. The same one-positive-one-negative balance can be a starting rule, or the screen can allow several of each so long as the points balance *(open)*.
+**Custom race (decided):** after the 15 presets the player can build their own race with a point-buy screen, as Master of Orion II does. Strengths cost points, and weaknesses give points back. The same two-pluses-two-minuses balance can be a starting rule, or the screen can allow other mixes so long as the points balance *(open)*.
 
 Bonuses are built from a small set of dials (credits, cargo, hull, targeting level, jump range, base cost, prices, intercept chance, research speed), so 15 races stay data, not code. Each race also gets a home region among real stars, a few friendly and unfriendly neighbours, and a short intro text.
 
@@ -485,49 +517,139 @@ The skill tree is the player's personal knowledge and abilities. It is not the s
 
 Learning a skill makes it *available*. Then a skill point or credits finish the job *(idea; the exact cost is open)*. That way a player can't just grind points to get everything, and the sources you pick shape your path. It also means the way you play decides what you can become, which is the "choose your own adventure" idea again.
 
-**Six branches**, matching the playstyles we already have:
+**Balance fix (Micah, 11 Dec 2026): the tree leaned too hard on the ship.** Before, 8 of the 16 categories were about the ship itself (Piloting, Gunnery, Missiles, Defense and Armor, Targeting and Sensors, Engineering, Navigation, Shipbuilding), so a player who wanted to be good at anything else would still feel pulled into spending on ship skills. The fix has three parts.
+
+1. **Fewer ship categories.** Gunnery and Missiles are merged into one *Weapons* category, and Navigation moves out of the ship group into a new *Exploration* category. That brings ship-focused categories down from 8 of 16 to 6 of 18 (after Society is added): Piloting, Targeting and Sensors, Weapons, Defense and Armor, Engineering, and Industry and Shipbuilding. A new *Logistics* category (hauling, depots, supply chains) fills the freed slot on the non-ship side.
+2. **Every family has headline skills** that are as tempting as a ship upgrade (the table after the diagram).
+3. **Different kinds of reward.** Ship skills mostly make numbers better. Skills in other families *open new things to do*: new spaceport offers, new missions, new places to settle, new ways to earn. A player choosing between a faster ship and a first spy network or a first outpost should feel a real choice. *(idea, to tune in playtests)*
+
+**18 categories, 9 to 10 skills each (Micah, 11 Dec 2026; it was 16 until Society was added).** 170 skills in all. They sit in **nine families with two categories each**, so no family has fewer than two. Every category is built from **branches**.
 
 ```mermaid
 flowchart TD
-    R((Skill tree)) --> PI[Pilot]
-    R --> TR[Trader]
-    R --> SC[Scientist]
-    R --> BU[Builder]
-    R --> SH[Shadow]
-    R --> DI[Diplomat]
+    R((Skill tree)) --> F1[Flying]
+    R --> F2[War]
+    R --> F3[Industry]
+    R --> F4[Commerce]
+    R --> F5[Shadow]
+    R --> F6[People]
+    R --> F7[Discovery]
+    R --> F8[Settling]
+    R --> F9[Society]
 
-    PI --> PI1[Tight turns]
-    PI --> PI2[Targeting assist training]
-    PI --> PI3[Missile handling]
-    PI3 --> PI4[Fire and forget]
-
-    TR --> TR1[Haggling]
-    TR --> TR2[Bulk loading]
-    TR --> TR3[Route planning]
-    TR3 --> TR4[Safe convoy routes]
-
-    SC --> SC1[Sensor reading]
-    SC --> SC2[Salvage analysis]
-    SC --> SC3[Atmosphere science]
-    SC3 --> SC4[Blueprint decoding]
-
-    BU --> BU1[Base building]
-    BU --> BU2[Outpost management]
-    BU --> BU3[Environment engineering]
-    BU3 --> BU4[Hostile world outposts]
-
-    SH --> SH1[Quiet running]
-    SH --> SH2[Contraband handling]
-    SH --> SH3[Espionage]
-    SH3 --> SH4[Sabotage]
-
-    DI --> DI1[Negotiation]
-    DI --> DI2[Faction etiquette]
-    DI --> DI3[Crew leadership]
-    DI3 --> DI4[Escort fleets]
+    F1 --> C1[1 Piloting]
+    F1 --> C2[2 Targeting and Sensors]
+    F2 --> C3[3 Weapons]
+    F2 --> C4[4 Defense and Armor]
+    F3 --> C5[5 Engineering]
+    F3 --> C6[6 Industry and Shipbuilding]
+    F4 --> C7[7 Trading]
+    F4 --> C8[8 Logistics]
+    F5 --> C9[9 Smuggling and Stealth]
+    F5 --> C10[10 Espionage and Sabotage]
+    F6 --> C11[11 Diplomacy]
+    F6 --> C12[12 Leadership and Crew]
+    F7 --> C13[13 Exploration]
+    F7 --> C14[14 Science and Research]
+    F8 --> C15[15 Environment]
+    F8 --> C16[16 Bases and Outposts]
+    F9 --> C17[17 Politics]
+    F9 --> C18[18 Religion]
 ```
 
-**The expansion link.** The key tie to the planets and atmospheres design: the *Environment engineering* sub-branch under Builder, plus *Atmosphere science* under Scientist, are what unlock new kinds of planets. Each atmosphere trait has a skill that lets you settle it:
+Each category has two or three branches (tracks of related skills), and each skill can have levels of its own. The lists below are working names and ideas to react to.
+
+| # | Category | Shape | Skills |
+| --- | --- | --- | --- |
+| 1 | Piloting | 2 branches, 9 skills | **Handling:** Thrust control, Tight turns, Drift control, Braking, Afterburn. **Evasion:** Evasive maneuvers, Debris flying, Emergency boost, Precision docking |
+| 2 | Targeting and Sensors | 2 branches, 9 skills | **Assist:** Assist training I, Assist training II, Assist training III, Lead markers, Multi-target tracking. **Sensors:** Sensor reading, Long-range scan, Threat sorting, Cargo scan |
+| 3 | Weapons | 3 branches, 10 skills | **Guns:** Gun handling, Rapid fire, Armor piercing. **Lasers:** Laser focus, Laser cooling, Overcharge. **Missiles:** Missile handling, Fast reload, Lock-on training, Fire and forget |
+| 4 | Defense and Armor | 3 branches, 9 skills | **Armor:** Plating, Reactive plating, Hardened bays, Brace for impact. **Shields:** Shield tuning, Shield recharge. **Repair:** Damage control, Hull patching, Emergency repairs |
+| 5 | Engineering | 3 branches, 9 skills | **Repairs:** Field repairs, Jury-rigging, Salvage handling. **Power:** Power routing, Efficient engines, Overclocking, Cold starts. **Outfits:** Outfit installation, Modular upgrades |
+| 6 | Industry and Shipbuilding | 2 branches, 10 skills | **Shipbuilding:** Shipyard basics, Hull design, Fast assembly, Fleet building, Outfit manufacturing. **Production:** Production lines, Cheaper materials, Refining, Mining operations, Salvage conversion |
+| 7 | Trading | 3 branches, 10 skills | **Selling:** Haggling, Market reading, Price forecasting, Futures. **Cargo:** Bulk loading, Cargo insurance. **Business:** Contract negotiation, Trade licenses, Trade routes, Port connections |
+| 8 | Logistics | 3 branches, 10 skills | **Depots:** Depot building, Stockpiling, Supply routes, Depot networks. **Hauling:** Bulk freight, Rapid resupply, Convoy forming, Blockade running. **Management:** Route insurance, Demand forecasting |
+| 9 | Smuggling and Stealth | 3 branches, 10 skills | **Stealth:** Quiet running, Sensor jamming, Lie low, Evading patrols. **Smuggling:** Cargo concealment, Contraband handling, Hidden compartments, Black market access. **Cover:** Fake papers, Bribery |
+| 10 | Espionage and Sabotage | 2 branches, 9 skills | **Intelligence:** Informants, Eavesdropping, Deep cover, Counter-espionage. **Action:** Infiltration, Forged orders, Sabotage basics, Outpost sabotage, Shipment sabotage |
+| 11 | Diplomacy | 3 branches, 9 skills | **Talk:** Negotiation, Faction etiquette, Gift giving, Mediation. **Standing:** Reputation repair, Standing gains, Diplomatic immunity. **Power:** Treaty talks, Alliance building |
+| 12 | Leadership and Crew | 3 branches, 9 skills | **Crew:** Crew management, Crew training, Morale. **Fleet:** Hire escorts, Escort tactics, Fleet orders, Fleet command. **Boarding:** Boarding parties, Captured ship crews |
+| 13 | Exploration | 3 branches, 10 skills | **Routes:** Route planning, Star charting, Safe stops, Beacon use. **Survey:** Survey scans, Discovery bonuses, Anomaly hunting. **Jumping:** Long jumps, Jump efficiency, Panic jump mastery |
+| 14 | Science and Research | 2 branches, 9 skills | **Research:** Research focus, Lab methods, Experiment design, Peer networks, Breakthroughs. **Analysis:** Blueprint decoding, Salvage analysis, Data mining, Tech reverse-engineering |
+| 15 | Environment | 3 branches, 10 skills | **Atmosphere:** Atmosphere science, Atmosphere processing, Terraforming basics. **Settling:** Sealed habitats, Pressure hardening, Filtered life support, Resistant materials, Climate shielding. **Frontier:** Hazard suits, Hostile world outposts |
+| 16 | Bases and Outposts | 2 branches, 10 skills | **Bases:** Base building, Turret placement, Defense grids, Base upkeep, Self-repair systems. **Outposts:** Outpost management, Resource output, Supply chains, Outpost expansion, Evacuation plans |
+| 17 | Politics | 3 branches, 9 skills | **Governance:** Local councils, Laws and edicts, Taxation, Public order. **Influence:** Campaigning, Propaganda, Coalition building. **Crisis:** Emergency powers, Reform |
+| 18 | Religion | 3 branches, 9 skills | **Faith:** Founding a faith, Shrines and temples, Festivals, Pilgrimages. **Community:** Chaplains, Charity, Moral authority. **Harmony:** Doctrine, Interfaith talks |
+
+That is 170 skills in total (counted from the table). All eighteen categories are built from branches. The assist branch in category 2 is the targeting-computer ladder from the targeting section: its levels are skills inside the branch.
+
+**Headline skills per family** *(ideas; each should feel as good to take as a ship upgrade)*
+
+| Family | What it is about | Headline skills |
+| --- | --- | --- |
+| Flying | Handling and sensing | Emergency boost, Assist training III, Multi-target tracking |
+| War | Hitting and surviving | Fire and forget, Overcharge, Emergency repairs |
+| Industry | Making things | Fleet building, Outfit manufacturing, Overclocking |
+| Commerce | Making money by moving goods | Futures, Port connections, Depot networks, Convoy forming |
+| Shadow | Working outside the law | Black market access, Deep cover, Sabotage basics |
+| People | Allies, crews and standing | Alliance building, Fleet command, Diplomatic immunity |
+| Discovery | Finding and understanding | Anomaly hunting, Breakthroughs, Panic jump mastery |
+| Settling | Building a place of your own | Hostile world outposts, Supply chains, Self-repair systems |
+| Society | Keeping people growing and happy | Public order, Founding a faith, Festivals, Reform |
+
+**Society: politics and religion for population (decided, Micah, 11 Dec 2026)**
+
+Outposts have people, and people can be growing and content, or shrinking and unhappy. Politics and religion are two ways to keep them so, and they give the non-ship side of the tree even more to offer. Society is the ninth family, with two categories: Politics (17) and Religion (18).
+
+What it does to the game: each outpost gets two simple numbers, *population growth* and *happiness*. Happy outposts grow and produce more. Unhappy ones produce less, then slide into unrest, and unrest can feed a rebel faction like the Free Reach. It stays in the ship view: you manage it through a panel and short text reports, with no city-building and no walking around.
+
+| # | Category | Branches and skills *(working names)* |
+| --- | --- | --- |
+| 17 | Politics | **Governance:** Local councils, Laws and edicts, Taxation, Public order. **Influence:** Campaigning, Propaganda, Coalition building. **Crisis:** Emergency powers, Reform |
+| 18 | Religion | **Faith:** Founding a faith, Shrines and temples, Festivals, Pilgrimages. **Community:** Chaplains, Charity, Moral authority. **Harmony:** Doctrine, Interfaith talks |
+
+How it ties in:
+- **Politics** keeps order and raises output at the cost of freedom or happiness. A Concord outpost leans on law. A Free Reach outpost leans on consent.
+- **Religion** raises happiness and growth, and can spread between outposts and bring in visitors and pilgrims. Used badly it can split a community (schisms) or clash with other races.
+- **Races:** Seedborn and Hearthwrights would take to it naturally. Reaver Kin and Veilrunners would struggle.
+- **Factions:** the Concord rewards order, the Free Reach rewards unrest or freedom, and the Merchant League wants stable, happy markets.
+- **Choice:** the same outpost can be run by order, by faith, or by a bit of both, which makes the skills a real decision, not a stat boost.
+
+**Population is the ground force (Micah, 11 Dec 2026)**
+
+An outpost's population is also its army: the number of people is the number of ground troops it can field, and happiness (morale, or whatever we call it) decides how well they fight. This ties the Society skills straight to defending what you build, like the ground combat in Master of Orion.
+
+How it works *(ideas, to tune)*:
+- **Strength = people x effectiveness.** A big, unhappy population can lose to a small, happy one. Happiness sets how much of the population's strength counts, so politics and religion are not only about growth and output, they decide whether a base holds.
+- **Where it matters.** Pirates, rival factions or an unhappy population itself can try to take an outpost. A raid has two parts: first the fight in orbit and around the base (flown in the ship view, with the base's turrets), then the landing, which is **resolved as numbers and short text** on a panel, never as a first-person scene. The troops decide the landing.
+- **Defending and attacking.** Your own boarding parties (from Leadership and Crew) and captured-ship crews can land to take an enemy outpost or a pirate base. Troops in orbit can be carried by transports.
+- **Growth and losses.** Population grows when the outpost is happy and supplied. Losing a fight costs population, which means fewer troops, less output and slower growth afterwards.
+- **What raises effectiveness.** Happiness from politics (public order, reform) and religion (festivals, chaplains, moral authority), plus training, supplies and tech. What lowers it: unrest, hunger, neglect, and conflict with another race or faith on the same world.
+- **Races and factions.** A race with strong ground troops would be a natural pick (Ironhands or Stonemasons are the obvious fits). The Concord rewards disciplined, orderly troops; the Free Reach gets fierce, motivated ones when it is free.
+
+**How a landing plays out** *(formula plus choices, decided; the numbers and choices below are ideas)*
+
+```mermaid
+flowchart TD
+    L0([Orbit fight won or base shields down]) --> L1[Landing panel opens]
+    L1 --> L2[Show both sides: people, effectiveness, supplies]
+    L2 --> L3{Player choices}
+    L3 --> L4[Where to land: weak spot or main force]
+    L3 --> L5[Commit reserves or hold them back]
+    L3 --> L6[Offer terms or press the attack]
+    L4 --> L7[Formula: strength compared with modifiers]
+    L5 --> L7
+    L6 --> L7
+    L7 --> L8{Result}
+    L8 -->|Attacker wins| L9[Outpost taken, losses on both sides]
+    L8 -->|Defender wins| L10[Landing repelled, attackers lost]
+    L8 -->|Terms accepted| L11[No fight, outpost changes hands or pays tribute]
+```
+
+The result is shown as a few lines of text, with losses and what happened to the outpost.
+
+**Sample skills that touch the army** *(from the existing lists)*: Public order, Emergency powers, Festivals, Chaplains, Moral authority, Boarding parties, Crew training, Morale, Defense grids and Turret placement.
+
+**The expansion link.** The key tie to the planets and atmospheres design: category 15, *Environment*, is what unlocks new kinds of planets, with help from *Science and Research*. Each atmosphere trait has a skill that lets you settle it:
 
 | Atmosphere trait | Skill that unlocks it |
 | --- | --- |
@@ -539,17 +661,17 @@ flowchart TD
 
 Learning these through missions, trade or a pirated ship is how a player gets beyond the first nearby system. This is where the three learning sources matter most.
 
-**Races and the tree.** A race can make some branches cheaper or faster to learn (Forgewrights in Builder, Lumen Scholars in Scientist, Veilrunners in Shadow). Races keep their one positive and one negative; the tree is where they become specialists.
+**Races and the tree.** A race can make some branches cheaper or faster to learn (Forgewrights in Industry and Shipbuilding, Lumen Scholars in Science and Research, Veilrunners in Espionage and Sabotage). Races keep their two pluses and two minuses; the tree is where they become specialists.
 
 **Factions and the tree.** Joining a faction late in the game unlocks that faction's top skill, one per faction, at the end of a branch *(idea)*:
 
 | Faction | Top skill *(working names)* | Branch |
 | --- | --- | --- |
-| The Concord | Fleet command | Diplomat or Pilot |
-| The Free Reach | Hidden networks | Shadow |
-| The Corsair Syndicate | Raider tactics | Pilot or Shadow |
-| The Merchant League | Market mastery | Trader |
-| The Survey Order | Deep survey | Scientist |
+| The Concord | Fleet command | Leadership and Crew |
+| The Free Reach | Hidden networks | Espionage and Sabotage |
+| The Corsair Syndicate | Raider tactics | Weapons or Smuggling and Stealth |
+| The Merchant League | Market mastery | Trading |
+| The Survey Order | Deep survey | Science and Research |
 
 **Scope warning.** 15 races is a lot of content. Keeping races as data (a few stats plus short text) and making the story depend mostly on the faction choice keeps the work reasonable. Starting with about 6 races and growing to 15 later is a fair plan.
 
@@ -591,11 +713,12 @@ Why the supply-chain idea matters most: it joins four things we have been design
    - **Ammo and heat:** do the three weapon types have different limits (unlimited guns, charged lasers, finite missiles)?
    - **Free camera:** what moves it (mouse, keys), and does it snap back behind the ship?
 5. **Win condition:** a story ending, a score, or open-ended play?
-5a. **Races:** do they differ only by their positive and negative, or also by looks, ships and story? How does the custom race screen balance points, and can it break the one-positive-one-negative rule? Can a race change how other races treat you? Which bonuses are too strong or too weak?
+5a. **Races:** do they differ only by their pluses and minuses, or also by looks, ships and story? How does the custom race screen balance points, and can it break the two-pluses-two-minuses rule? Can a race change how other races treat you? Which bonuses are too strong or too weak? How is the game split into early, mid and late, and how many milestone steps does the fade have?
 5b. **Factions:** what does joining cost, can you leave, and how do the five rivals relate? Is staying independent a sixth path?
 5c. **Colonization:** a base can grow into an outpost that earns income (decided). Open: how many jumps of upkeep before it grows, what it produces and how much, what it needs (supplies, protection), what happens if pirates or a rival faction take it, and how many outposts you can hold.
 5d. **Weak start:** how weak, and for how long? What is the first escape tool when a pirate shows up, and is there a safe starting zone?
 5f. **Opening turn and atmospheres:** 35 starting options, filtered by race, background, home planet and ship, with random details (decided). Open: how big is the pool of resources and what does each option cost? Are locked cards shown, and do they count outside the nine? Do orbit actions before choosing cost ticks? Do ports differ in what they sell as well as how they look? Are the nine background templates right, and are some races missing a natural fit? How much origin text does each background need? How many atmosphere traits exist and how do they combine per planet? For real planets, do we use real data or invent traits for balance? What exactly counts as an orbit action, and does it cost ticks?
-5e. **Skill tree:** wanted (decided), learned through missions, trade or pirated ships (decided, sketched in section 5). Open: after you learn a skill, does it cost points, credits or both? How many skills per branch and how many tiers? Are the six branches right? How exactly does a pirated ship teach a skill (random, or tied to its type)? How much does a race make a branch cheaper?
+5g. **Ground troops:** population is the army and happiness sets its effectiveness (decided). **Landings are resolved by a formula plus choices (decided, Micah, 11 Dec 2026).** The formula compares each side's strength (people times effectiveness), and the player makes one or two choices on a panel that shift it, such as where to land, whether to commit reserves, or whether to offer terms. No dice, so preparation decides the result. Open: which exact choices appear, whether troops can move between outposts or be carried by ships, whether defenders can be reinforced during a raid, and what the player sees when an outpost falls.
+5e. **Skill tree:** wanted (decided), learned through missions, trade or pirated ships (decided, sketched in section 5). Open: after you learn a skill, does it cost points, credits or both? How many skills per branch and how many tiers? Are the 18 categories and nine families right after the balance fix, and is a 6-of-18 ship share about right? Do skills inside a branch have levels of their own? How exactly does a pirated ship teach a skill (random, or tied to its type)? How much does a race make a branch cheaper?
 6. **Single player first?** The architecture notes assume yes, with spectator mode later.
 7. **Platform:** still unresolved from the architecture notes. OpenSpace does not run on macOS, so builds need Windows or Linux.
