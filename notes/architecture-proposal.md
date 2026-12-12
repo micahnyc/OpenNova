@@ -35,7 +35,7 @@ OpenSpace is a C++23 / OpenGL 4.6 engine built around a scene graph, a Lua scrip
 Other facts that shape the plan:
 
 - **License:** MIT, with third-party libraries listed in `THIRD_PARTY_LICENSES.md`. Our game can use any license; copyleft libraries in CEF or vcpkg dependencies still need a check before we ship binaries.
-- **Platforms:** Windows and Linux only. macOS is unsupported because Metal lacks double precision.
+- **Platforms:** officially Windows and Linux. Metal lacks double precision, so OpenSpace has no official macOS build, but Dave Pentecost's unofficial [mac port](https://github.com/dpentecost/openspace-mac-port) runs it on Apple silicon through Vulkan on Metal, with emulated double precision. We use it for our macOS build (Micah, 12 Dec 2026).
 - **Precision:** camera and scene positions are `glm::dvec3` doubles, which is how OpenSpace spans planets to galaxies.
 - **External clients:** official [JavaScript](https://github.com/OpenSpace/openspace-api-js) and [Python](https://docs.openspaceproject.com/latest/building-content/api/index.html) client libraries wrap the WebSocket topics.
 - **Module location:** on current master the build only scans the repo's own `modules/` folder for modules, so an out-of-tree module is not supported out of the box **(guess, from `modules/CMakeLists.txt`; older releases had an external-modules path)**.
@@ -237,7 +237,7 @@ How per-item licenses would work:
 | Keeping `GameEngine` generic | Game-specific shortcuts creep in under deadline pressure and block an upstream PR | Review rule: no game nouns in the module; a tiny second demo (for example an asteroid toy) that uses it too |
 | Upstream acceptance | OpenSpace maintainers may not want a game module, or may want changes | Follow OpenSpace's `AGENTS.md` style and module rules from day one; talk to maintainers before the PR; the game doesn't depend on it being merged |
 | Engine weight | OpenSpace needs OpenGL 4.6, pulls in CEF, SGCT and many vcpkg packages, and builds take a long time **(guess on build time)** | Turn off unused modules with `-DOPENSPACE_MODULE_<NAME>=OFF`; ship a trimmed build and a small game profile |
-| No macOS | Many indie players are on Mac | Accept Windows and Linux for now |
+| macOS through an unofficial port | The mac port is one person's work, still changing, and pins its own OpenSpace commit | Pin engine/OpenSpace to the commit the port pins and move both together with `common/scripts/repin-mac-port.sh`; check the games on a Mac after each move |
 | Tracking upstream | OpenSpace master moves fast (C++23, CMake 4); our module breaks when internal APIs change | Track master during early development, then pin a commit and upgrade on purpose |
 | Module placement | Master scans only its own `modules/` folder (confirmed in `modules/CMakeLists.txt`) | `common/scripts/build.ps1` links `module/gameengine` into the submodule's `modules/` with a directory junction; a patch adding an external module path is the fallback |
 | CEF overlay cost and input routing | Every frame composites a browser texture; keys must go to the page in menus and to the ship in flight | Input-mode switch in `GameEngine`; keep the overlay light in flight |
@@ -261,12 +261,13 @@ How per-item licenses would work:
 
 ## Repository layout
 
-The game repo, [micahnyc/OpenNova](https://github.com/micahnyc/OpenNova), pulls OpenSpace in as a git submodule rather than as a fork. For now the submodule tracks OpenSpace master; we pin a specific commit later, once the game stabilises (Micah, 10 Dec 2026). A submodule keeps our code separate and makes upgrades a one-line change; we switch to a fork only if we end up needing engine patches that upstream won't take.
+The game repo, [micahnyc/OpenNova](https://github.com/micahnyc/OpenNova), pulls OpenSpace in as a git submodule rather than as a fork. The submodule is pinned to the OpenSpace commit that the mac port (`engine/openspace-mac-port`, also a submodule) pins, so all platforms build the same engine, and both move together on purpose (Micah, 12 Dec 2026; until then it tracked master). A submodule keeps our code separate and makes upgrades a one-line change; we switch to a fork only if we end up needing engine patches that upstream won't take.
 
 Each game has its own folder with its own backend, UI, data and assets; pieces both games use live in `common/` (Micah, 10 Dec 2026).
 
 ```
-engine/OpenSpace/          git submodule, tracking master for now
+engine/OpenSpace/          git submodule, pinned to the commit the mac port pins
+engine/openspace-mac-port/ git submodule: the unofficial macOS port's build scripts and patches
 module/gameengine/         generic C++ GameEngine module, OpenSpace style, upstreamable
                            (linked into engine/OpenSpace/modules at configure time)
 common/

@@ -14,7 +14,8 @@ See [notes/architecture-proposal.md](notes/architecture-proposal.md) for the des
 
 | Folder | Contents |
 | --- | --- |
-| `engine/OpenSpace/` | OpenSpace, as a git submodule (tracking master for now) |
+| `engine/OpenSpace/` | OpenSpace, as a git submodule, pinned to the commit the mac port pins |
+| `engine/openspace-mac-port/` | Dave Pentecost's unofficial [macOS port of OpenSpace](https://github.com/dpentecost/openspace-mac-port), as a git submodule: the scripts and patches that build OpenSpace for Apple silicon |
 | `module/gameengine/` | Generic C++ `GameEngine` OpenSpace module, free of game concepts |
 | `common/` | Shared by the games: backend library (`@common/backend`), blank base and Kepler solar system assets, OpenSpace config, build and run scripts |
 | `freelunarbase/` | Free Lunar Base: `shared/`, `backend/`, `ui/`, `data/`, `assets/`, `scripts/` |
@@ -34,6 +35,44 @@ cd OpenNova
 ```
 
 The script links `module/gameengine` into `engine/OpenSpace/modules/`, configures with the `windows-msvc` preset and builds `RelWithDebInfo` (use `-Config Debug` or `-Config Release` to change it). The first configure builds all vcpkg dependencies and takes a long time.
+
+## Getting started (macOS)
+
+Requirements: macOS 26.4 or later on an Apple silicon Mac, the Xcode command-line tools
+(`xcode-select --install`), [Homebrew](https://brew.sh) with the build tools named at the
+top of `engine/openspace-mac-port/scripts/build-all.sh`, Node 20, and about 60 GB of free
+disk.
+
+```sh
+git clone --recurse-submodules git@github.com:micahnyc/OpenNova.git
+cd OpenNova
+common/scripts/build-mac.sh
+common/scripts/run-mac.sh freestartrader
+```
+
+The build script uses the mac port's own build, which fetches OpenSpace at its pinned
+commit, applies the port's patches and builds the graphics libraries OpenSpace needs on a
+Mac. It adds our `module/gameengine` to that build. Everything it makes goes in
+`engine/openspace-mac-port/work/`. The first build takes a long time.
+
+The mac port is unofficial and still changing. At the pinned commit (`v0.7.0.337`) the web
+overlay isn't drawn on screen, so the games' panels don't show yet; the fix is coming in a
+later version of the port.
+
+## Moving the engine to a new version
+
+`engine/OpenSpace` is pinned to the same OpenSpace commit the mac port pins, so every
+platform builds the same engine. To move both, on any computer (Git Bash on Windows):
+
+```sh
+common/scripts/repin-mac-port.sh            # the port's latest version
+common/scripts/repin-mac-port.sh v0.8.0.400 # or a particular tag or commit
+```
+
+It moves the mac port, moves OpenSpace to the commit the port now pins, and stages both.
+Rebuild (on a Mac with `common/scripts/build-mac.sh --refetch`), check that the games run,
+then commit. If a new OpenSpace breaks `module/gameengine`, fix the module in the same
+commit, or stay on the old version.
 
 ## Running
 

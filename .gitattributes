@@ -1,0 +1,2 @@
+# Shell scripts keep Unix line endings everywhere, or bash fails on them (Git Bash too).
+*.sh text eol=lf

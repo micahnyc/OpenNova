@@ -68,5 +68,8 @@ no restart.
 - Never commit to or rewrite another person's branch without asking them.
 - Before committing code, run `npm run typecheck` and `npm test`.
 
-Building OpenSpace itself is only needed for engine work. It is Windows-only here and
-slow the first time; see "Getting started" in `README.md`.
+Building OpenSpace itself is only needed for engine work, and is slow the first time. On
+Windows use `common/scripts/build.ps1`; on Apple silicon Macs `common/scripts/build-mac.sh`,
+which uses the unofficial mac port in `engine/openspace-mac-port`. `engine/OpenSpace` stays
+on the OpenSpace commit the mac port pins: move both with
+`common/scripts/repin-mac-port.sh`, never one alone. See `README.md`.
