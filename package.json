@@ -16,6 +16,7 @@
     "build": "npm run build --workspaces --if-present",
     "convert-models": "node common/scripts/convert-models.mjs",
     "credits": "node --import tsx common/scripts/credits.ts",
+    "pack-models": "node --import tsx common/scripts/pack-models.ts",
     "dev:lunarbase": "npm run build -w freelunarbase/ui && npm run dev -w freelunarbase/backend",
     "dev:startrader": "npm run build -w freestartrader/ui && npm run dev -w freestartrader/backend",
     "test": "npm test --workspaces --if-present",

@@ -60,9 +60,17 @@ if (-not (Test-Path $exclude) -or -not (Select-String -Path $exclude -Pattern '^
     Add-Content -Path $exclude -Value '/modules/gameengine'
 }
 
+# The key for packed models (see module/gameengine/io/modelreaderpacked.h) is kept with
+# the shared assets, never in git. Builds without it show placeholders instead.
+$AssetDir = $env:OPENNOVA_ASSET_DIR
+if (-not $AssetDir) { $AssetDir = [Environment]::GetEnvironmentVariable('OPENNOVA_ASSET_DIR', 'User') }
+$PackKey = if ($AssetDir) { Join-Path $AssetDir 'keys/pack.key' } else { '' }
+if ($PackKey -and -not (Test-Path $PackKey)) { $PackKey = '' }
+if ($PackKey) { Write-Host "Packed models enabled with the key in $PackKey" }
+
 Push-Location $Engine
 try {
-    Invoke-Checked cmake @('--preset', $Preset)
+    Invoke-Checked cmake @('--preset', $Preset, "-DGAMEENGINE_PACK_KEY_FILE=$PackKey")
     if (-not $ConfigureOnly) {
         $buildPreset = if ($Config -eq 'Debug') { "$Preset-debug" } else { "$Preset-$($Config.ToLower())" }
 

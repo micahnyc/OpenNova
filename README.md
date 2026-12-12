@@ -66,7 +66,14 @@ setx OPENNOVA_ASSET_DIR "C:\path\to\opennova"
 ```
 
 Each model has its own folder there, with the download as it came, an `info/` folder
-with its licence and source URL, and a `converted/` folder made by the converter:
+with its licence and source URL, and a `converted/` folder made by the converter.
+**A model without its licence info is never used:** the converter won't convert it, and
+the games won't load it. Put these in `info/` when you add a model:
+
+- `licence.txt` (or `credits.txt`): the licence as the site gives it. Sketchfab's credit
+  line, CGTrader's Royalty Free text, or a Creative Commons link are understood.
+- `url.txt`: the page the model came from.
+- For CGTrader, `credits.txt` can hold the designer's page, which names the author.
 
 ```
 opennova/
@@ -87,10 +94,16 @@ npm run convert-models -- shipmodels/coolbaseship      # one model
 
 Free Star Trader's models have Z up and the nose along +X; Free Lunar Base's have Y up,
 glTF's usual direction. Save a model's settings in its `info/convert.json`, such as
-`{ "zUp": true, "turn": 180 }` for a ship whose nose points along -X, and every later
-conversion uses them; `--z-up`, `--turn` and `--max-texture` on the command line
-override them. Textures are scaled down to 2048 pixels unless `--max-texture` says
-otherwise. See
+`{ "zUp": true, "turn": 180, "jpeg": true }` for a ship whose nose points along -X, and
+every later conversion uses them; `--z-up`, `--turn`, `--jpeg` and `--max-texture` on the
+command line override them. Textures are scaled down to 2048 pixels unless
+`--max-texture` says otherwise; `--jpeg` stores them as JPEG, often five times smaller.
+The converter finds textures anywhere in the model folder, by the name the model gives
+them or by material name (`pist_albedo.jpg` for the material "pist").
+
+Animation stays in the `.glb`, as long as it is keyframe animation (parts that move, turn
+or scale), which is all OpenSpace can play; a model with a skeleton gets a warning. Mark
+an animated model `"animated": true` in the game's data to play it, looping. See
 [common/scripts/models/convert_to_glb.py](common/scripts/models/convert_to_glb.py).
 
 In the game's data, a `model` is a path relative to `OPENNOVA_ASSET_DIR`, such as
@@ -117,6 +130,20 @@ licence doesn't let us share it in an open-source game (non-commercial, no-deriv
 and store licences such as CGTrader's Royalty Free). Creative Commons Attribution and
 CC0 are fine. If a credit needs correcting by hand, for instance after the artist gives
 permission, edit it in `credits.json` and add `"edited": true` so the script keeps it.
+`npm run credits` also lists every model folder in the shared folder whose licence info
+is missing or not understood. The game reads `credits.json` when it starts, and won't
+use a model from the shared folder that has no credit there.
+
+### Packed models
+
+Some licences, such as CGTrader's Royalty Free, allow a model only built into the game,
+where players can't take it out. Those credits say `"packed": true`. The game may use
+such a model, with a `placeholder` of our own, but releases ship it encrypted:
+`npm run pack-models` writes `<game>/assets/packed/<model>pack` (never committed), which
+only an OpenSpace built with the same key can open. The key is in the shared folder,
+`keys/pack.key`; `common/scripts/build.ps1` builds it in when it's there. It was made once
+with `npm run pack-models -- --new-key`. Never commit it or share it outside the team.
+Builds without the key show the placeholders.
 
 ## License
 

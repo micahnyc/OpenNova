@@ -8,7 +8,7 @@
 // motion back. Without it (for example on a stock nightly), the backend flies the ship
 // as a placeholder, setting its position many times a second.
 
-import { type EngineConnection, findModel, firstReturn } from '@common/backend';
+import { type EngineConnection, firstReturn, type ModelLibrary } from '@common/backend';
 import type { GameData, Modelled, ShipMotion, ShipType, Station, Zone } from '@freestartrader/shared';
 import { ChaseFraming, MinAltitude } from '@freestartrader/shared';
 
@@ -59,7 +59,7 @@ export class SceneMirror {
   constructor(
     private readonly engine: EngineConnection,
     private readonly data: GameData,
-    private readonly modelRoots: string[],
+    private readonly models: ModelLibrary,
   ) {
     this.shipStats = data.ship;
   }
@@ -342,16 +342,25 @@ export class SceneMirror {
   private model(thing: Modelled): object {
     for (const m of [thing, thing.placeholder]) {
       if (!m?.model) continue;
-      const found = findModel(this.modelRoots, m.model);
+      const found = this.models.find(m.model);
       if (found) {
+        // Only the model itself is animated, not its placeholder.
+        const animation = m === thing && thing.animated
+          ? {
+              EnableAnimation: true,
+              AnimationMode: 'LoopInfinitely',
+              // OpenSpace's format: 'YYYY MM DD hh:mm:ss'.
+              AnimationStartTime: this.data.startTime.slice(0, 19).replace(/-/g, ' ').replace('T', ' '),
+            }
+          : {};
         return {
           Type: 'RenderableModel',
           GeometryFile: found,
           ModelScale: m.modelScale ?? 1,
           LightSources: SunLight,
+          ...animation,
         };
       }
-      console.warn(`Model ${m.model} not found in ${this.modelRoots.join(' or ')}`);
     }
     return { Type: 'RenderableCartesianAxes' };
   }

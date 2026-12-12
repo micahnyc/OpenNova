@@ -18,6 +18,8 @@ export interface Modelled {
   model?: string;
   /** Size multiplier for the model. */
   modelScale?: number;
+  /** Plays the model's keyframe animation, looping, from the game's start time. */
+  animated?: boolean;
   /**
    * Drawn instead when the model isn't found, as on computers without the shared asset
    * folder: one of the game's own models in assets/models.
@@ -72,6 +74,8 @@ export interface Credit {
   license: string;
   licenseUrl: string | null;
   redistributable: boolean;
+  /** Licensed for use inside the game only; releases ship it encrypted. */
+  packed?: boolean;
   attribution: string;
 }
 

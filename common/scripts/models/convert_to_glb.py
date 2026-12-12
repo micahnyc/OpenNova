@@ -15,6 +15,10 @@
 # Any other single image is taken as the colour. Textures larger than --max-texture
 # pixels are scaled down to keep the file small; 0 keeps them as they are.
 #
+# --jpeg stores the textures as JPEG, much smaller than PNG, for big models. Keyframe
+# animation (parts that move, turn or scale) is kept; OpenSpace plays it with
+# EnableAnimation. Skeletal animation isn't something OpenSpace can play.
+#
 # Models come out with Y up, as glTF expects. --z-up writes Z up instead, which is what
 # Free Star Trader's ships and stations use. --turn <degrees> turns the model about
 # Blender's up axis (Z) first, anticlockwise seen from above: 180 makes a nose that
@@ -46,7 +50,36 @@ TextureRoles = [
     ("_base_color", "color"),
     ("_albedo", "color"),
     ("_diffuse", "color"),
+    ("_albedo", "color"),
+    ("_color", "color"),
 ]
+
+
+def norm(name):
+    """A name compared loosely: "01 - Default" and "01_-_Default" both give "01_default"."""
+    return "_".join(filter(None, "".join(c if c.isalnum() else " " for c in name.lower()).split()))
+
+
+def textures_by_material(folder, materials):
+    """
+    Image files named after a material and a role, such as pist_albedo.jpg for the
+    material "pist", anywhere in the model folder: {material name: {role: path}}.
+    """
+    keys = {norm(m.name): m.name for m in materials}
+    found = {}
+    for root, dirs, names in os.walk(folder):
+        dirs[:] = [d for d in dirs if d.lower() != "converted"]
+        for name in sorted(names):
+            stem, ext = os.path.splitext(name)
+            if ext.lower() not in ImageExtensions:
+                continue
+            n = norm(stem)
+            for ending, role in TextureRoles:
+                suffix = norm(ending)
+                if n.endswith("_" + suffix) and n[: -len(suffix) - 1] in keys:
+                    found.setdefault(keys[n[: -len(suffix) - 1]], {}).setdefault(role, os.path.join(root, name))
+                    break
+    return found
 
 
 def fail(message):
@@ -61,6 +94,7 @@ def parse_args():
     parser.add_argument("--z-up", action="store_true")
     parser.add_argument("--max-texture", type=int, default=2048)
     parser.add_argument("--turn", type=float, default=0.0)
+    parser.add_argument("--jpeg", action="store_true")
     return parser.parse_args(argv)
 
 
@@ -86,7 +120,14 @@ def find_source(folder):
 def import_model(path):
     ext = os.path.splitext(path)[1].lower()
     if ext == ".fbx":
-        bpy.ops.import_scene.fbx(filepath=path)
+        try:
+            bpy.ops.import_scene.fbx(filepath=path)
+        except RuntimeError as e:
+            # Text (ASCII) FBX files need Blender's newer importer (4.5 and later).
+            if "ASCII" not in str(e) or not hasattr(bpy.ops.wm, "fbx_import"):
+                raise
+            print("  Text FBX: using Blender's newer FBX importer")
+            bpy.ops.wm.fbx_import(filepath=path)
     elif ext in (".gltf", ".glb"):
         bpy.ops.import_scene.gltf(filepath=path)
     elif ext == ".obj":
@@ -99,6 +140,31 @@ def import_model(path):
         bpy.ops.wm.ply_import(filepath=path)
     elif ext == ".blend":
         bpy.ops.wm.open_mainfile(filepath=path)
+
+
+def relink_missing_images(folder):
+    """
+    Points textures the model file names, but that aren't where it says (a path on the
+    artist's computer, say), at the file of that name anywhere in the model folder.
+    """
+    files = {}
+    for root, dirs, names in os.walk(folder):
+        dirs[:] = [d for d in dirs if d.lower() != "converted"]
+        for name in names:
+            files.setdefault(name.lower(), os.path.join(root, name))
+    found = missing = 0
+    for image in bpy.data.images:
+        if image.source != "FILE" or image.packed_file or image.has_data:
+            continue
+        match = files.get(os.path.basename(bpy.path.abspath(image.filepath)).lower())
+        if match:
+            image.filepath = match
+            image.reload()
+            found += 1
+        else:
+            missing += 1
+    if found or missing:
+        print(f"  Found {found} textures in the model folder" + (f"; {missing} missing" if missing else ""))
 
 
 def side_textures(model_path):
@@ -188,13 +254,22 @@ def drop_unused_alpha(material):
 
 
 def turn(degrees):
-    """Turns every top-level object about the scene origin's Z axis."""
+    """
+    Turns the whole model about Z by putting it under a turned parent, which leaves any
+    animation of its parts (keyed in their own parents' frames) working.
+    """
     if not degrees:
         return
-    rotation = mathutils.Matrix.Rotation(math.radians(degrees), 4, "Z")
-    for obj in bpy.data.objects:
-        if obj.parent is None:
-            obj.matrix_world = rotation @ obj.matrix_world
+    tops = [o for o in bpy.data.objects if o.parent is None]
+    pivot = bpy.data.objects.new("Turn", None)
+    bpy.context.scene.collection.objects.link(pivot)
+    pivot.rotation_euler[2] = math.radians(degrees)
+    bpy.context.view_layer.update()
+    for obj in tops:
+        world = obj.matrix_world.copy()
+        obj.parent = pivot
+        obj.matrix_parent_inverse = mathutils.Matrix.Identity(4)
+        obj.matrix_world = pivot.matrix_world @ world
     print(f"  Turned {degrees:g} degrees about Z")
 
 
@@ -219,15 +294,17 @@ def main():
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     import_model(source)
+    relink_missing_images(folder)
 
     roles = side_textures(source)
     materials = [m for m in bpy.data.materials if m.node_tree and m.users]
+    named = textures_by_material(folder, materials)
     for material in materials:
-        # Textures next to the file only make sense for a model with one material.
-        if len(materials) == 1:
-            added = add_side_textures(material, roles)
-            if added:
-                print(f"  Added {', '.join(added)} textures from files next to the model")
+        # Unnamed textures next to the file only make sense for a model with one material.
+        found = named.get(material.name) or (roles if len(materials) == 1 else {})
+        added = add_side_textures(material, found)
+        if added:
+            print(f"  {material.name}: added {', '.join(added)} textures from files")
         drop_unused_alpha(material)
     shrink_textures(args.max_texture)
     turn(args.turn)
@@ -235,11 +312,18 @@ def main():
     out_dir = os.path.join(folder, "converted")
     os.makedirs(out_dir, exist_ok=True)
     out = os.path.join(out_dir, os.path.basename(folder.rstrip("\\/")) + ".glb")
+    animated = [a.name for a in bpy.data.actions]
+    if animated:
+        print(f"  Keeping animation: {', '.join(animated)} (OpenSpace plays keyframe animation only)")
+    if any(o.type == "ARMATURE" for o in bpy.data.objects):
+        print("  Warning: the model has a skeleton; OpenSpace can't play skeletal animation")
     bpy.ops.export_scene.gltf(
         filepath=out,
         export_format="GLB",
         export_apply=True,
         export_yup=not args.z_up,
+        export_animations=True,
+        export_image_format="JPEG" if args.jpeg else "AUTO",
     )
 
     # The whole model's extent along each axis, as written (before --z-up's swap).

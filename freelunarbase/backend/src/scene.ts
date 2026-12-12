@@ -5,7 +5,7 @@
 
 
 import type { ModuleType, PlacedModule } from '@freelunarbase/shared';
-import { type EngineConnection, findModel, firstReturn } from '@common/backend';
+import { type EngineConnection, firstReturn, type ModelLibrary } from '@common/backend';
 
 // Distinct from every other node (the shared solar system uses "Kepler_"), because
 // resync removes everything with this prefix.
@@ -31,7 +31,7 @@ export class SceneMirror {
 
   constructor(
     private readonly engine: EngineConnection,
-    private readonly options: { modelRoots: string[]; modelScale: number },
+    private readonly options: { models: ModelLibrary; modelScale: number },
   ) {}
 
   /**
@@ -68,10 +68,7 @@ export class SceneMirror {
         UseHeightmap: true,
       },
     };
-    const file = type?.model && findModel(this.options.modelRoots, type.model);
-    if (type?.model && !file) {
-      console.warn(`Model ${type.model} not found in ${this.options.modelRoots.join(' or ')}`);
-    }
+    const file = type?.model && this.options.models.find(type.model);
     const renderable = file
       ? {
           Type: 'RenderableModel',

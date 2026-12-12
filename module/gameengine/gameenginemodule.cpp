@@ -26,6 +26,7 @@
 
 #include <modules/gameengine/body/bodyrotation.h>
 #include <modules/gameengine/body/bodytranslation.h>
+#include <modules/gameengine/io/modelreaderpacked.h>
 #include <modules/gameengine/rendering/renderablescreenmarker.h>
 #include <modules/gameengine/rendering/renderablespacedust.h>
 #include <openspace/camera/camera.h>
@@ -36,6 +37,7 @@
 #include <openspace/engine/windowdelegate.h>
 #include <openspace/interaction/interactionhandler.h>
 #include <openspace/interaction/keyboardinputstate.h>
+#include <openspace/io/model/modelreader.h>
 #include <openspace/logging/logmanager.h>
 #include <openspace/misc/templatefactory.h>
 #include <openspace/navigation/navigationhandler.h>
@@ -308,6 +310,9 @@ void GameEngineModule::internalInitialize(const Dictionary&) {
     TemplateFactory<Renderable>* fRenderable = FactoryManager::ref().factory<Renderable>();
     fRenderable->registerClass<RenderableScreenMarker>("RenderableScreenMarker");
     fRenderable->registerClass<RenderableSpaceDust>("RenderableSpaceDust");
+
+    // Packed models (.glbpack): RenderableModel's GeometryFile can name one.
+    io::ModelReader::ref().addReader(std::make_unique<io::ModelReaderPacked>());
 
     global::callback::preSync->emplace_back([this]() { applyPlayerControls(); });
     global::callback::postSyncPreDraw->emplace_back([this]() { updateChaseCamera(); });

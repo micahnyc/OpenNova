@@ -52,8 +52,10 @@
           "sell": 100
         }
       },
-      "model": "station.glb",
-      "modelScale": 40
+      "model": "stationmodels/halostyle/converted/halostyle.glb",
+      "modelScale": 20,
+      "animated": true,
+      "placeholder": { "model": "station.glb", "modelScale": 40 }
     },
     {
       "id": "highland",
@@ -70,8 +72,9 @@
           "sell": 230
         }
       },
-      "model": "station.glb",
-      "modelScale": 40
+      "model": "stationmodels/longguy/converted/longguy.glb",
+      "modelScale": 400,
+      "placeholder": { "model": "station.glb", "modelScale": 40 }
     }
   ],
   "stationsNote": "Station positions are on the flight plane (the ecliptic plane through the body), metres from its centre. Both sit on the sunward side (-y) for the start date, so the planet behind them is lit, and about 4 planet radii out, where the whole planet is in view and its imagery looks sharp. Station models are scaled up 40x (about 4.8 km across) so there is something big to fly around; ships are life size.",

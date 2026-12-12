@@ -60,6 +60,10 @@ no restart.
   or manage. Factions can gain and lose power in the background, but the player doesn't
   run it.
 - Content is data (`data/*.json`), not code, wherever possible.
+- Models and other art we didn't make live in the shared folder (`OPENNOVA_ASSET_DIR`),
+  never in git, and each needs its licence info (`info/licence.txt` or `credits.txt`,
+  and `info/url.txt`) before it is converted or used. After using one, run
+  `npm run credits`. See "Models and other art" in `README.md`.
 - `module/gameengine/` is generic C++: nothing in it may know about a particular game.
 - Never commit to or rewrite another person's branch without asking them.
 - Before committing code, run `npm run typecheck` and `npm test`.

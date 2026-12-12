@@ -2,15 +2,15 @@
 // (see common/scripts/models/convert_to_glb.py for what the conversion does).
 //
 // Usage: npm run convert-models -- [model folder ...] [--z-up] [--turn 180]
-//                                   [--max-texture 2048] [--force]
+//                                   [--max-texture 2048] [--jpeg] [--force]
 //
 // A model's settings can be kept in <model folder>/info/convert.json, such as
-// { "zUp": true, "turn": 180 }, so converting everything at once gets them right; options
+// { "zUp": true, "turn": 180, "jpeg": true }, so converting everything at once gets them right; options
 // on the command line override it.
 //
 // A model folder can be given as a path, or relative to OPENNOVA_ASSET_DIR (for example
-// shipmodels/coolbaseship). With none, every folder under OPENNOVA_ASSET_DIR that has an
-// "info" folder is converted, unless its converted .glb is newer than everything else in
+// shipmodels/coolbaseship). It must have info/licence.txt and info/url.txt, or it isn't
+// converted. With none, every model folder under OPENNOVA_ASSET_DIR is converted, unless its converted .glb is newer than everything else in
 // it; --force converts them anyway. Blender is found in its usual install place, on the
 // PATH, or from the BLENDER environment variable.
 
@@ -30,6 +30,7 @@ const { values, positionals } = parseArgs({
   options: {
     'z-up': { type: 'boolean' },
     turn: { type: 'string' },
+    jpeg: { type: 'boolean' },
     'max-texture': { type: 'string' },
     force: { type: 'boolean', default: false },
   },
@@ -59,16 +60,29 @@ function resolveFolder(given) {
   throw new Error(`No folder ${given}${assetDir ? ` here or in ${assetDir}` : ''}`);
 }
 
-/** Folders under root with an "info" folder: one downloaded model each. */
+const ModelFile = /\.(fbx|gltf|glb|obj|dae|blend|stl|ply)$/i;
+
+/** Model folders under root: those with an info/ folder or a model file in them. */
 function modelFolders(root) {
   const found = [];
   for (const entry of readdirSync(root, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
+    if (!entry.isDirectory() || entry.name === 'keys') continue;
     const dir = path.join(root, entry.name);
-    if (existsSync(path.join(dir, 'info'))) found.push(dir);
+    const inside = readdirSync(dir, { withFileTypes: true });
+    if (inside.some((e) => (e.isDirectory() && e.name === 'info') || (e.isFile() && ModelFile.test(e.name)))) {
+      found.push(dir);
+    }
     else found.push(...modelFolders(dir));
   }
   return found;
+}
+
+/** What's missing from a model folder's licence info, or null. */
+function missingInfo(folder) {
+  const has = (...names) => names.some((n) => existsSync(path.join(folder, 'info', n)));
+  if (!has('licence.txt', 'license.txt', 'credits.txt')) return 'no info/licence.txt';
+  if (!has('url.txt')) return 'no info/url.txt';
+  return null;
 }
 
 function newestFile(dir, skip) {
@@ -107,6 +121,14 @@ else {
 const blender = findBlender();
 let failed = 0;
 for (const folder of folders) {
+  // No model is used without its licence: see README.md, "Models and other art".
+  const missing = missingInfo(folder);
+  if (missing) {
+    console.error(`Not converting ${folder}: ${missing}. Save the licence and the page it `
+      + 'came from there first.');
+    failed++;
+    continue;
+  }
   const settingsFile = path.join(folder, 'info', 'convert.json');
   const saved = existsSync(settingsFile) ? JSON.parse(readFileSync(settingsFile, 'utf8')) : {};
   const extra = [
@@ -114,6 +136,7 @@ for (const folder of folders) {
     '--turn', String(values.turn ?? saved.turn ?? 0),
   ];
   if (values['z-up'] ?? saved.zUp) extra.push('--z-up');
+  if (values.jpeg ?? saved.jpeg) extra.push('--jpeg');
   const result = spawnSync(blender, [
     '--background', '--factory-startup', '--python-exit-code', '1',
     '--python', script, '--', folder, ...extra,
@@ -125,7 +148,8 @@ for (const folder of folders) {
   }
   // Show our script's lines, not Blender's start-up chatter.
   const lines = `${result.stdout}${result.stderr}`.split(/\r?\n/);
-  const ours = lines.filter((l) => /^(Converting|Wrote|ERROR|Error|Traceback| {2})/.test(l));
+  const ours = lines.filter((l) => /^(Converting|Wrote|ERROR|Error|Traceback| {2})/.test(l)
+    && !/ASCII FBX files are not supported/.test(l));
   console.log(ours.join('\n'));
   if (result.status !== 0) failed++;
 }

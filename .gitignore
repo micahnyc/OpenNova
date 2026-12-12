@@ -40,3 +40,5 @@ Thumbs.db
 */assets/**/*.tga
 */assets/**/*.webp
 */assets/**/*.ktx2
+# Packed models are made for releases by npm run pack-models, never committed.
+*.glbpack

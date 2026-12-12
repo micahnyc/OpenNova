@@ -7,7 +7,7 @@
 import { randomUUID } from 'node:crypto';
 import type { GameState, Intent, ModuleType, ServerMessage } from '@freelunarbase/shared';
 import { SpeedSteps } from '@freelunarbase/shared';
-import type { EngineConnection, GameClock, SaveStore } from '@common/backend';
+import type { EngineConnection, GameClock, ModelLibrary, SaveStore } from '@common/backend';
 import type { GameData } from './game/rules.js';
 import { MaxStepDays, newGame, placeModule, removeModule, step } from './game/rules.js';
 import { SceneMirror } from './scene.js';
@@ -44,11 +44,11 @@ export class GameSession {
     private readonly engine: EngineConnection,
     private readonly clock: GameClock,
     private readonly saves: SaveStore<GameState>,
-    modelRoots: string[],
+    models: ModelLibrary,
   ) {
     this.state = newGame(data, clock.time);
     this.catalog = new Map(data.modules.map((m) => [m.id, m]));
-    this.scene = new SceneMirror(engine, { modelRoots, modelScale: data.modelScale ?? 1 });
+    this.scene = new SceneMirror(engine, { models, modelScale: data.modelScale ?? 1 });
 
     engine.on('connected', () => {
       // A game in progress keeps its time and moves OpenSpace's clock to it; a fresh

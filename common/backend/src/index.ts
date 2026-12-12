@@ -1,7 +1,8 @@
 // Backend pieces shared by the games.
 
-export { AssetDirVariable, findModel, modelRoots } from './assets.js';
-export { creditProblems, modelsIn, modelsUsed, readCredits } from './credits.js';
+export { AssetDirVariable, findModel, ModelLibrary, modelRoots } from './assets.js';
+export { auditAssetFolder, creditFromInfo, modelFolderOf } from './licence.js';
+export { creditProblems, modelsIn, modelsUsed, modelUses, readCredits } from './credits.js';
 export type { Credit, CreditsFile } from './credits.js';
 export { GameClock } from './clock.js';
 export { EngineConnection } from './engine.js';
