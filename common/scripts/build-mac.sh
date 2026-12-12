@@ -19,6 +19,9 @@ PORT="$ROOT/engine/openspace-mac-port"
 MODULE="$ROOT/module/gameengine"
 export BUILD_TYPE="${BUILD_TYPE:-RelWithDebInfo}"
 export WORK="$PORT/work"
+# The panels in the OpenSpace window (OpenSpace's CefWebGui module): our games draw their UI
+# that way. The port leaves it off unless asked (its build-gui.sh does the same).
+export EXTRA_ON="${EXTRA_ON:-CEFWEBGUI}"
 SRC="$WORK/src/OpenSpace"
 BDIR="$WORK/build/openspace-$BUILD_TYPE"
 STAMP="$WORK/opennova-port-commit"

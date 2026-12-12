@@ -55,9 +55,9 @@ commit, applies the port's patches and builds the graphics libraries OpenSpace n
 Mac. It adds our `module/gameengine` to that build. Everything it makes goes in
 `engine/openspace-mac-port/work/`. The first build takes a long time.
 
-The mac port is unofficial and still changing. At the pinned commit (`v0.7.0.337`) the web
-overlay isn't drawn on screen, so the games' panels don't show yet; the fix is coming in a
-later version of the port.
+The mac port is unofficial and still changing. The build turns on OpenSpace's in-window
+web panels (the CefWebGui module), which the port leaves off unless asked and which our
+games need for their UI; the port draws them since `v0.7.1.384`.
 
 ## Moving the engine to a new version
 
