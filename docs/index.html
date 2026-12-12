@@ -3,41 +3,282 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Free Star Trader</title>
-  <meta name="description" content="Free Star Trader: an open-source space trading and combat game set among the real stars, built on the OpenSpace astrovisualization engine.">
+  <title>Free Star Trader: project status</title>
+  <meta name="description" content="Status of Free Star Trader and Free Lunar Base: what is decided, what is open, what is built and what is next.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="hero">
+  <header class="top">
     <div class="wrap">
-      <p class="status">Open source · Milestone 1 in progress</p>
+      <p class="eyebrow">Project status · updated 12 Dec 2026</p>
       <h1>Free Star Trader</h1>
-      <p class="lede">A space trading and combat game set among the real stars. Fly your ship around real planets, trade between stations, take on missions, and jump from one real star system to the next.</p>
-      <p class="actions">
-        <a class="button primary" href="https://github.com/micahnyc/OpenNova">Get the code</a>
-        <a class="button" href="#roadmap">See the roadmap</a>
-      </p>
+      <p class="lede">Where Micah and Jamie check in: what is decided, what is still open, what is built and what comes next. Free Lunar Base, the engine test game, is at the bottom.</p>
+      <nav class="jump">
+        <a href="#glance">At a glance</a>
+        <a href="#decided">Decided</a>
+        <a href="#open">Open questions</a>
+        <a href="#built">Built</a>
+        <a href="#next">To build</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#lunar">Free Lunar Base</a>
+        <a href="#sources">Sources</a>
+      </nav>
     </div>
   </header>
 
   <main>
-    <section class="wrap">
-      <h2>The game</h2>
-      <div class="cards">
+    <section class="wrap" id="glance">
+      <h2>At a glance</h2>
+      <div class="glance">
         <article>
-          <h3>A real galaxy</h3>
-          <p>Star systems are real stars from astronomical catalogues, and their planets are real planets: the Solar System's worlds and moons, and exoplanets discovered by telescopes. Planets without imagery get surfaces generated from their measured size, mass and temperature.</p>
+          <h3>Current milestone</h3>
+          <p class="big">Milestone 1</p>
+          <p>One ship, one system, one trade. Six of its eight steps work; the jump transition and a fresh-clone build check are left.</p>
         </article>
         <article>
-          <h3>Fly, trade, fight</h3>
-          <p>You fly freely in the space around a planet or station: dock to trade and outfit your ship, take missions, and deal with pirates and traders flown by data-driven AI.</p>
+          <h3>Next up</h3>
+          <p>The jump transition: spool up, fly across, arrive. Just finished: a camera you can drag, tilt and zoom, an overhead view, and markers that point to stations.</p>
         </article>
+        <article>
+          <h3>Biggest open question</h3>
+          <p>The game is now an RPG, not a 4X game (12 Dec). Parts of the design notes assume colonies, conquest and populations, and need a new shape. <a href="#rpg">See below.</a></p>
+        </article>
+      </div>
+      <p class="legend">
+        <span class="tag decided">Decided</span>
+        <span class="tag open">Open</span>
+        <span class="tag dropped">Dropped</span>
+        <span class="tag done">Built</span>
+        <span class="tag progress">In progress</span>
+        <span class="tag todo">To build</span>
+      </p>
+    </section>
+
+    <section class="wrap" id="decided">
+      <h2>Decided</h2>
+      <p class="note">Each decision says who made it and when. Most come from the <a href="https://github.com/micahnyc/OpenNova/blob/main/notes/architecture-proposal.md">architecture notes</a> and Jamie's <a href="https://github.com/micahnyc/OpenNova/blob/notes/game-flowchart/notes/game-design-flow.md">game design notes</a>.</p>
+
+      <div class="groups">
+        <div class="group">
+          <h3>What kind of game it is</h3>
+          <ul class="items">
+            <li><strong>An RPG, not a 4X game.</strong> The player is one character with a ship, growing through skills, gear, reputation, faction standing and story. No colonies, settlements, populations, empires, conquest, tribute or governing. <span class="meta">Micah, 12 Dec</span></li>
+            <li><strong>A base is a personal home</strong>, like a house in Skyrim: somewhere to keep things and come back to, not something to grow or manage. <span class="meta">Micah, 12 Dec</span></li>
+            <li><strong>Factions gain and lose power in the background</strong>; the player affects them but doesn't run them. <span class="meta">Micah, 12 Dec</span></li>
+            <li><strong>Everything is played from the ship view.</strong> Trading, missions and outfitting are panels over the view; story arrives as text and comms. No walking around. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>All names, factions, ships and story are original.</strong> Other games inspire roles and mechanics only. <span class="meta">Micah, 10 Dec</span></li>
+            <li><strong>Working titles: Free Star Trader and Free Lunar Base.</strong> Final names get a trademark search before release. <span class="meta">Micah, 10 Dec</span></li>
+          </ul>
+        </div>
+
+        <div class="group">
+          <h3>World and travel</h3>
+          <ul class="items">
+            <li><strong>Real stars and real planets.</strong> Solar System worlds plus real exoplanets; no invented planets. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>Exoplanet surfaces are generated offline</strong> from their measured size, mass and temperature, and ship as ordinary image files. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>You fly around one planet or station at a time</strong> and jump to the next, so every world can be shown at true size. <span class="meta">Architecture notes</span></li>
+            <li><strong>The galaxy ticks once per jump.</strong> Long jumps cost more ticks; mission deadlines count jumps. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>Go-to (G) plots a route of several jumps</strong>, stopping in every system on the way, where pirates can intercept. <span class="meta">Micah, 11 Dec</span></li>
+          </ul>
+        </div>
+
+        <div class="group">
+          <h3>Flying and fighting</h3>
+          <ul class="items">
+            <li><strong>Arena-style flight in 3D.</strong> Ships steer on one flat plane; the camera can move around. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>Keyboard only, for either hand.</strong> WASD or arrows to fly; J K L or Z X C for guns, lasers and missiles. Both sets work at once. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>Loose aim assist</strong> from one targeting-computer outfit bought in levels. It bends shots and locks missiles, and never steers the ship. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>Real-world ship sizes.</strong> Shuttles and fighters 15–40 m, freighters 100 m and up. The starting courier is a shuttle, about 27 m. Ships grow as you upgrade. <span class="meta">Micah, 12 Dec</span></li>
+          </ul>
+        </div>
+
+        <div class="group">
+          <h3>Who you are</h3>
+          <ul class="items">
+            <li><strong>Pick a race at the start, join a faction mid to late game.</strong> Any race can join any faction. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>15 races, each with two pluses and two minuses</strong>, no two alike. Races peak early, mid or late; a late race's minuses drop away in steps at milestones. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>A custom race</strong> by point-buy, up to four pluses and four minuses. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>Five factions</strong>: government, rebels, pirates, traders and researchers, each with a story arc, a signature weapon and a skill. Staying independent is a sixth path. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>You can betray a faction</strong> at set points, with a lasting cost and a partial way back. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>Every start is different</strong>: race, background and a random roll, balanced by total value rather than sameness. Everyone starts in a weak ship. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>A skill tree</strong>, learned through missions, trade and captured ships. Details open. <span class="meta">Micah, 11 Dec</span></li>
+          </ul>
+        </div>
+
+        <div class="group">
+          <h3>Stories</h3>
+          <ul class="items">
+            <li><strong>Missions and events are data</strong>: one file per story, made of messages with choices, goals and endings. Flags let later stories remember earlier ones. <span class="meta">Micah, 10 Dec</span></li>
+            <li><strong>Writers use the story editor and a browser preview</strong>, so nobody needs OpenSpace (or Windows) to write and play-test. <span class="meta">Micah, 10 Dec</span></li>
+          </ul>
+        </div>
+
+        <div class="group">
+          <h3>Tech and licensing</h3>
+          <ul class="items">
+            <li><strong>Hybrid design.</strong> Game rules in TypeScript (a Node backend), the interface as a web page over the 3D view, and a generic C++ <code>GameEngine</code> module for anything that happens every frame. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong><code>GameEngine</code> stays generic</strong>, with no ships, credits or missions in it, so it can be offered back to OpenSpace. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>OpenSpace is a git submodule</strong> tracking master for now, pinned once the game settles. <span class="meta">Micah, 10 Dec</span></li>
+            <li><strong>Planets move on Kepler orbits</strong>, not OpenSpace's SPICE data, so every system works the same way. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>Windows first. Code is MIT.</strong> Art and story carry their own per-item licenses (MIT, Creative Commons, NASA). <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>Raw 3D files (OBJ, FBX and so on) stay out of git</strong>, in a shared folder instead. <span class="meta">Micah, 11 Dec</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="group dropped-group" id="rpg">
+        <h3>Dropped by the RPG decision <span class="meta">12 Dec</span></h3>
+        <p>These ideas from the 11 Dec design notes don't fit a one-character RPG. They need replacing rather than settling; the open questions below ask what with.</p>
+        <ul class="items">
+          <li>Bases growing into outposts that earn credits or research, and the colonization playstyle built on it.</li>
+          <li>Conquering systems and collecting tribute; invasion methods and scouting for landings.</li>
+          <li>Outpost populations as ground troops, and Society skills (politics, religion) to keep them happy.</li>
+          <li>The "strategic layer" where the player runs an empire, research and fleets on the galaxy map.</li>
+        </ul>
       </div>
     </section>
 
+    <section class="wrap" id="open">
+      <h2>Open questions</h2>
+      <p class="note">Gathered from both sets of notes. Numbers in brackets are the question numbers in the design notes.</p>
+
+      <div class="groups">
+        <div class="group">
+          <h3>Fitting the design notes to the RPG direction</h3>
+          <ul class="items">
+            <li><strong>Colonization races.</strong> Hearthwrights, Seedborn and Stonemasons are built around bases and outposts. Do they get new pluses, or are they replaced?</li>
+            <li><strong>The home.</strong> Where can you have one, how many, and what does it do: storage, repairs, a hangar for spare ships? Can it be attacked, and does it need upkeep? (2, 5h)</li>
+            <li><strong>Opening turn.</strong> Which of the 35 starting options survive once bases, outposts and expansion are gone? (5f)</li>
+            <li><strong>The galaxy in the background.</strong> How much does it change without you, and how does the player see it: news, prices, who is hostile where? (3)</li>
+          </ul>
+        </div>
+
+        <div class="group">
+          <h3>Pacing and progress</h3>
+          <ul class="items">
+            <li><strong>Ticks per jump.</strong> How many ticks for a long jump, and does docking cost one? (1)</li>
+            <li><strong>The weak start.</strong> How weak, for how long, what is the first way to escape a pirate, and is there a safe starting zone? (5d)</li>
+            <li><strong>Win condition.</strong> A story ending, a score, or open-ended play? (5)</li>
+            <li><strong>Race peaks.</strong> How the game splits into early, mid and late, and how many milestone steps a fade has. (5a)</li>
+            <li><strong>Skill tree.</strong> What learning a skill costs, how many branches and tiers, and how a captured ship teaches one. (5e)</li>
+          </ul>
+        </div>
+
+        <div class="group">
+          <h3>Flying and fighting</h3>
+          <ul class="items">
+            <li><strong>Weapons.</strong> Do guns, lasers and missiles have different limits, such as ammo or heat? (4)</li>
+            <li><strong>Aim assist numbers.</strong> How many levels, the cone and range at each, price, and whether you can still pick a target by hand. (4)</li>
+            <li><strong>Other keys.</strong> Target, map, hail or dock, pause, camera; remapping and gamepads. (4)</li>
+            <li><strong>Go-to routes.</strong> How the chance of an intercept is worked out, whether you can pay your way past, and whether you can cancel a route. (4)</li>
+            <li><strong>Panels or hails.</strong> Is a panel over the ship view right for trading, or should even that happen by hailing in flight? Today it is a panel while docked. (2a)</li>
+          </ul>
+        </div>
+
+        <div class="group">
+          <h3>Races and factions</h3>
+          <ul class="items">
+            <li><strong>Races beyond numbers.</strong> Do they also differ in looks, ships or story, and can your race change how others treat you? (5a)</li>
+            <li><strong>Joining a faction.</strong> How you get invited, what it costs, whether you can leave or switch, and what the late game is after a faction's ending. (5b, 5j)</li>
+            <li><strong>Betrayal.</strong> When the windows are, how long the waiting period is, and how often you can betray and come back. (5k)</li>
+          </ul>
+        </div>
+
+        <div class="group">
+          <h3>Tech and production</h3>
+          <ul class="items">
+            <li><strong>Exoplanet surfaces.</strong> A script of our own, or an existing planet generator?</li>
+            <li><strong>Licenses.</strong> Are non-commercial or no-derivatives Creative Commons assets ever OK in what we ship?</li>
+            <li><strong>Platforms.</strong> OpenSpace doesn't run on macOS. Linux after Windows? (7)</li>
+            <li><strong>Multiplayer.</strong> Single player first, with a spectator mode later, is the working assumption. (6)</li>
+            <li><strong>Free Lunar Base.</strong> It is a base-management game. Does it stay only as an engine test, or become an RPG too?</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="built">
+      <h2>Built</h2>
+
+      <div class="groups">
+        <div class="group">
+          <h3>Playable today</h3>
+          <ul class="items status">
+            <li class="done">Fly the courier around Earth with the keyboard, with dust streaking past as you speed up.</li>
+            <li class="done">Dock at Meridian Station; buy and sell water; credits and cargo update.</li>
+            <li class="done">Jump between Earth orbit and lunar orbit (Highland Depot). The jump is instant for now.</li>
+            <li class="done">Six races on the start screen: Ledgerfolk, Caravan Kin, Tollwrights, Lumen Scholars, Skyhawk Clans, Reaver Kin.</li>
+            <li class="done">Five factions with a standing for each: The Concord, The Free Reach, the Corsair Syndicate, the Merchant League, the Survey Order.</li>
+            <li class="done">Two stories: the mission "Thirsty Highlands" and the event "Stray Signal". Missions appear on a station's mission board.</li>
+            <li class="done">Save and load.</li>
+            <li class="done">A retro ship's-computer interface, with a flight console showing speed and a dial and distance to the nearest station.</li>
+          </ul>
+        </div>
+
+        <div class="group">
+          <h3>Tools</h3>
+          <ul class="items status">
+            <li class="done">Story editor: write missions and events without touching files, see problems as you type, play-test in place, and try them in the running game.</li>
+            <li class="done">Browser preview: the real game interface with a simple 3D view, so stories can be written and played on a Mac.</li>
+            <li class="done">One-command build of OpenSpace with our module on Windows, and one-command run of either game.</li>
+          </ul>
+        </div>
+
+        <div class="group">
+          <h3>Engine and plumbing</h3>
+          <ul class="items status">
+            <li class="done"><code>GameEngine</code> module: ship steering on a plane, ship orientation, chase camera, keyboard flight, space dust and on-screen markers.</li>
+            <li class="done">Our own Node backend replaces OpenSpace's stock one: game rules, trading, docking, jumps, stories and saves.</li>
+            <li class="done">A blank OpenSpace profile with a Sun, Earth and Moon on Kepler orbits; none of OpenSpace's own interface shows in play.</li>
+            <li class="done">Content manifests with author and license, and a <code>LICENSES/</code> folder.</li>
+            <li class="done">Camera you can drag round, tilt and zoom, which eases back behind the ship when you fly; an overhead view with north at the top (V).</li>
+            <li class="done">Amber markers that frame stations in your zone and point to them when they are off screen.</li>
+            <li class="done">Courier retuned to life size (about 27 m) with slower, driftier handling.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="next">
+      <h2>To build</h2>
+      <ol class="roadmap">
+        <li class="current">
+          <h3>Finish milestone 1 <span class="tag progress">Now</span></h3>
+          <ul class="items status">
+            <li class="todo">Jump transition: spool up, fly the camera across, arrive.</li>
+            <li class="todo">Check that a fresh clone builds with one script, and pin the OpenSpace version.</li>
+          </ul>
+        </li>
+        <li>
+          <h3>Milestone 2: fighting and a real economy <span class="tag todo">Next</span></h3>
+          <ul class="items status">
+            <li class="todo">Guns, lasers and missiles; hits and collisions.</li>
+            <li class="todo">AI pilots: pirates, traders and patrols, defined in data.</li>
+            <li class="todo">The targeting-computer outfit and its levels.</li>
+            <li class="todo">More commodities, with prices that differ by station.</li>
+            <li class="todo">Shipyard and outfitter; more hulls, from shuttles to freighters.</li>
+            <li class="todo">More missions, and faction standing that changes how you are treated.</li>
+            <li class="todo">The other nine races, which need weapons, hulls, research or fuel to exist first.</li>
+          </ul>
+        </li>
+        <li>
+          <h3>Later <span class="tag todo">Then</span></h3>
+          <ul class="items status">
+            <li class="todo">Galaxy map, go-to routes and jumps between real stars.</li>
+            <li class="todo">Exoplanet zones with generated surfaces.</li>
+            <li class="todo">Skill tree, backgrounds and the varied starts.</li>
+            <li class="todo">A home base.</li>
+            <li class="todo">Faction story arcs, signature weapons and betrayal.</li>
+            <li class="todo">A credits screen built from the content licenses, and a license check on every build.</li>
+            <li class="todo">Spectator mode, then multiplayer.</li>
+          </ul>
+        </li>
+      </ol>
+    </section>
+
     <section class="wrap" id="screenshots">
-      <h2>Early screenshots</h2>
-      <p class="note">Work in progress: the ship and station are placeholder models.</p>
+      <h2>Screenshots</h2>
+      <p class="note">From 11 Dec. The ship and station are placeholder models.</p>
       <div class="gallery">
         <figure class="shot wide">
           <img src="images/startrader-flight.jpg" alt="The player's courier ship flying towards Earth with dust streaking past. A console at the bottom shows speed, a dial pointing back to Meridian Station, and the distance to it." loading="lazy" width="1706" height="960">
@@ -45,68 +286,40 @@
         </figure>
         <figure class="shot">
           <img src="images/startrader-docked.jpg" alt="Meridian Station, a wheel-shaped station with Earth behind it. A message from Dockmaster Ives offers a mission, with two answers to choose from." loading="lazy" width="1706" height="960">
-          <figcaption>Docked at Meridian Station, where the dockmaster has a job for you.</figcaption>
+          <figcaption>Docked at Meridian Station: the dockmaster offers "Thirsty Highlands".</figcaption>
         </figure>
         <figure class="shot">
           <img src="images/startrader-races.jpg" alt="The start screen, with six races to choose from, each with a strength and a weakness." loading="lazy" width="1706" height="960">
-          <figcaption>Choosing who you are: six races, each with a strength and a weakness.</figcaption>
+          <figcaption>The start screen: six races, each with a strength and a weakness.</figcaption>
         </figure>
       </div>
     </section>
 
-    <section class="wrap">
-      <h2>Built on OpenSpace</h2>
-      <p>The game runs on <a href="https://www.openspaceproject.com">OpenSpace</a>, the open-source software museums and planetariums use to show the known universe at true scale. OpenSpace draws the stars, planets and moons; the game adds ships, rules and its own interface on top.</p>
-      <ul class="points">
-        <li><strong>A generic game module for OpenSpace.</strong> Ship motion, game cameras, input, AI behaviours and collisions live in a C++ module that knows nothing about this particular game, so other games can use it, and it can be offered back to OpenSpace.</li>
-        <li><strong>Game rules in TypeScript.</strong> A Node backend runs the economy, missions and saves, and the game's interface is a web app drawn over the 3D view.</li>
-        <li><strong>Real scale without real-scale travel.</strong> You fly around one planet or station at a time and jump between them, so every world can be shown at its true size and position.</li>
+    <section class="wrap" id="lunar">
+      <h2>Free Lunar Base</h2>
+      <p>The engine's first test game: place solar arrays, habitats and oxygen plants near the Apollo 11 site on the real Moon, keep air and power up, and save the base. It runs on OpenSpace's own clock, so lunar day and night pass as you speed time up.</p>
+      <ul class="items status">
+        <li class="done">Backend, interface, placing modules on the Moon, an air and power tick, and saves, all working end to end.</li>
+        <li class="todo">Little actual game yet. Whether it grows into one is an open question.</li>
       </ul>
     </section>
 
-    <section class="wrap" id="demo">
-      <h2>Tech demo: Free Lunar Base</h2>
-      <div class="split">
-        <div>
-          <p>The first game on the engine is a small base builder on the real Moon. Build solar arrays, habitats and oxygen plants near the Apollo 11 landing site, and keep your crew breathing and your credits up.</p>
-          <p>It runs on OpenSpace's own clock: speed time up and the Sun sweeps across the base, so the two-week lunar day and night are part of the game. The Moon's surface is real spacecraft imagery, streamed in as you zoom.</p>
-          <p>So far it's a scaffold of a prototype: little game yet, but it wires up the stack the space game builds on, end to end: a custom backend and interface inside OpenSpace, entities in the scene, saves, and a Kepler-orbit Solar System.</p>
-        </div>
-        <figure class="shot placeholder" aria-label="Screenshot coming soon">
-          <span>Screenshot coming soon</span>
-        </figure>
-      </div>
-    </section>
-
-    <section class="wrap" id="roadmap">
-      <h2>Roadmap</h2>
-      <ol class="roadmap">
-        <li class="current">
-          <h3>Milestone 0: Free Lunar Base <span class="tag">Scaffold</span></h3>
-          <p>A scaffold of a base builder on the Moon: the backend, interface, scene and saves are wired up end to end, with the game itself still to come.</p>
-        </li>
-        <li class="current">
-          <h3>Milestone 1: one ship, one system, one trade <span class="tag">In progress</span></h3>
-          <p>Fly a ship around Earth, dock at a station, buy water, jump to lunar orbit and sell it at a profit. Trading, docking, jumps and saves work, along with six playable races, the first story missions and a story editor for writing more. Flight runs in the game module for OpenSpace, with dust streaking past as you speed up. Next: the jump transition.</p>
-        </li>
-        <li>
-          <h3>Then</h3>
-          <p>Combat and AI ships, outfitting, more missions, the galaxy map and interstellar jumps, and later multiplayer.</p>
-        </li>
-      </ol>
-    </section>
-
-    <section class="wrap">
-      <h2>Get involved</h2>
-      <p>The code, design notes and build instructions are on <a href="https://github.com/micahnyc/OpenNova">GitHub</a>. The game currently builds on Windows; it needs Visual Studio, CMake, Node.js and vcpkg, and the README walks through the rest.</p>
+    <section class="wrap" id="sources">
+      <h2>Sources and links</h2>
+      <ul class="items">
+        <li><a href="https://github.com/micahnyc/OpenNova">The code on GitHub</a></li>
+        <li><a href="https://github.com/micahnyc/OpenNova/blob/main/notes/architecture-proposal.md">Architecture notes</a>: how the game is put together, and the reasons.</li>
+        <li><a href="https://github.com/micahnyc/OpenNova/blob/notes/game-flowchart/notes/game-design-flow.md">Game design notes</a> (Jamie, on the <code>notes/game-flowchart</code> branch): races, factions, skills, flowcharts and the full list of open questions.</li>
+        <li><a href="https://github.com/micahnyc/OpenNova/blob/main/freestartrader/README.md">Writing missions and events</a>: setting up the story editor.</li>
+      </ul>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
-      <p>Free Star Trader and Free Lunar Base are working titles. Code is MIT licensed.</p>
-      <p>Earth imagery in the screenshots: NASA Blue Marble Next Generation.</p>
-      <p>Built on <a href="https://www.openspaceproject.com">OpenSpace</a>. This project is not affiliated with or endorsed by the OpenSpace project, NASA or any other agency.</p>
+      <p>To update this page, edit <code>docs/index.html</code> on <code>main</code>; GitHub Pages publishes it.</p>
+      <p>Free Star Trader and Free Lunar Base are working titles. Code is MIT licensed. Earth imagery in the screenshots: NASA Blue Marble Next Generation.</p>
+      <p>Built on <a href="https://www.openspaceproject.com">OpenSpace</a>. Not affiliated with or endorsed by the OpenSpace project, NASA or any other agency.</p>
     </div>
   </footer>
 </body>
