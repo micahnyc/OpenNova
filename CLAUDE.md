@@ -19,14 +19,18 @@ does **not** need OpenSpace, its submodule, Visual Studio, CMake or vcpkg, so sk
    story editor. Don't discard uncommitted work to get there.
 3. Run `npm install` in the repository root. Repeat it after pulling changes.
 4. Run `npm run dev:startrader` in the background. It keeps running and prints two links:
-   - Story editor: http://localhost:4680/freestartrader/editor.html
-   - The game in a browser: http://localhost:4680/freestartrader/preview.html
+   - Story editor: http://localhost:7720/freestartrader/editor.html
+   - The game in a browser: http://localhost:7720/freestartrader/preview.html
 5. Open both. Suggest the "Thirsty Highlands" example first, then "New mission".
 
-If it stops with `EADDRINUSE`, port 4680 is taken, often by another copy of the game. Use
+If it stops with `EADDRINUSE`, port 7720 is taken, often by another copy of the game. Use
 that copy, or build once with `npm run build` and run
-`npm run start -w freestartrader/backend -- --http-port 4690 --local`, changing the port
+`npm run start -w freestartrader/backend -- --http-port 7721 --local`, changing the port
 in the links to match.
+
+Ports 4680–4682 and 4690 belong to OpenSpace (its web GUI, servers and GUI dev server).
+Only OpenSpace's own launch of the game uses 4680, and it passes that port itself. Don't
+give standalone dev servers any of those numbers.
 
 The editor only works on the computer it runs on. Restart the command after changing
 code or the files directly in `freestartrader/data/`. Saving a story in the editor needs
@@ -49,6 +53,12 @@ no restart.
 
 - All names, characters, factions, ships and story are original. Other games can inspire
   roles and mechanics, but don't use their names, text, art or lore.
+- These are RPGs, not 4X games. The player is one character with a ship, growing through
+  skills, gear, reputation, faction standing and story. No colonies, settlements,
+  populations, empires, conquest, tribute or governing. A player's base is a personal home,
+  like a house in Skyrim: somewhere to keep things and come back to, not something to grow
+  or manage. Factions can gain and lose power in the background, but the player doesn't
+  run it.
 - Content is data (`data/*.json`), not code, wherever possible.
 - `module/gameengine/` is generic C++: nothing in it may know about a particular game.
 - Never commit to or rewrite another person's branch without asking them.

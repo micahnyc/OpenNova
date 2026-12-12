@@ -5,6 +5,6 @@ export default defineConfig({
   base: './',
   server: {
     // `npm run dev:ui` for hot reload; game messages go to a running backend.
-    proxy: { '/game': { target: 'ws://localhost:4680', ws: true } },
+    proxy: { '/game': { target: 'ws://localhost:7720', ws: true } },
   },
 });

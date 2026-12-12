@@ -117,11 +117,15 @@ export class GameSession {
     };
 
     if (!this.state.started && !['newGame', 'load', 'listSaves'].includes(intent.type)) {
-      if (intent.type !== 'controls') reply({ type: 'error', message: 'Start a game first' });
+      if (intent.type === 'cameraView') this.scene.setOverhead(intent.overhead);
+      else if (intent.type !== 'controls') reply({ type: 'error', message: 'Start a game first' });
       return;
     }
 
     switch (intent.type) {
+      case 'cameraView':
+        this.scene.setOverhead(intent.overhead);
+        return;
       case 'controls':
         // With GameEngine the keyboard flies the ship inside OpenSpace.
         this.controls = { ...NoControls, ...intent.controls };

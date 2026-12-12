@@ -14,8 +14,8 @@ export default defineConfig({
   server: {
     // `npm run dev -w freestartrader/ui` for hot reload, with a backend running.
     proxy: {
-      '/game': { target: 'ws://localhost:4680', ws: true },
-      '/api': { target: 'http://localhost:4680' },
+      '/game': { target: 'ws://localhost:7720', ws: true },
+      '/api': { target: 'http://localhost:7720' },
     },
   },
 });

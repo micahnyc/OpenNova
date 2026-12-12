@@ -10,7 +10,8 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
-  type Controls, type GameData, type GameState, NoControls, shipFor, type ShipMotion, stepFlight,
+  ChaseCamera, type Controls, type GameData, type GameState, NoControls, shipFor, type ShipMotion,
+  stepFlight,
 } from '@freestartrader/shared';
 
 const modelUrls = import.meta.glob<string>('../../assets/models/*.glb', {
@@ -18,8 +19,12 @@ const modelUrls = import.meta.glob<string>('../../assets/models/*.glb', {
 });
 const modelUrl = (file: string): string | undefined => modelUrls[`../../assets/models/${file}`];
 
-// GameEngine's chase camera settings, metres.
-const Chase = { distance: 120, height: 40, lookAhead: 60 };
+/** Station model radius before scaling, metres, as the backend has it. */
+const MarkerStationRadius = 60;
+/** The station marker hides within this many station radii of the camera. */
+const MarkerHideRadii = 2.5;
+/** How far in from the screen edge the marker's arrow sits, pixels. */
+const MarkerMargin = 48;
 const DustCount = 1500;
 const DustBox = 6000;
 const StarDistance = 5e8;
@@ -89,6 +94,10 @@ export class Preview {
   private readonly dust: Points;
   private readonly dustSeeds: Float32Array;
   private readonly stars: Points;
+  /** The chase camera, as GameEngine flies it inside OpenSpace. */
+  private readonly chase = new ChaseCamera();
+  /** Points to the zone's station, as GameEngine's screen marker does in OpenSpace. */
+  private readonly marker = document.createElement('div');
 
   private data: GameData | null = null;
   private state: GameState | null = null;
@@ -107,6 +116,8 @@ export class Preview {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.renderer.domElement.className = 'preview';
     parent.prepend(this.renderer.domElement);
+    this.marker.hidden = true;
+    parent.append(this.marker);
 
     // The game's flight plane is x-y, so z is up. The Sun is towards -y (see the note on
     // station positions in game.json).
@@ -134,6 +145,29 @@ export class Preview {
     };
     addEventListener('resize', resize);
     resize();
+
+    // Mouse on the 3D view, as in OpenSpace: drag with either button to swing the
+    // camera round, wheel to zoom. The panels sit on top, so they keep their own clicks.
+    // The canvas is behind the page, so empty space may report the page itself.
+    const canvas = this.renderer.domElement;
+    const onView = (e: Event) =>
+      e.target === canvas || e.target === document.body || e.target === document.documentElement;
+    addEventListener('contextmenu', (e) => { if (onView(e)) e.preventDefault(); });
+    addEventListener('pointerdown', (e) => {
+      if (!onView(e) || (e.button !== 0 && e.button !== 2)) return;
+      this.chase.startDrag();
+    });
+    addEventListener('pointermove', (e) => this.chase.drag(e.movementX, e.movementY));
+    addEventListener('pointerup', () => this.chase.endDrag());
+    addEventListener('pointercancel', () => this.chase.endDrag());
+    addEventListener('blur', () => this.chase.endDrag());
+    addEventListener('wheel', (e) => {
+      if (!onView(e)) return;
+      e.preventDefault();
+      // About one step per notch of a wheel; trackpads give smaller, more frequent ones.
+      this.chase.wheel(-e.deltaY / 100);
+    }, { passive: false });
+
     this.renderer.setAnimationLoop(() => this.frame());
   }
 
@@ -152,19 +186,26 @@ export class Preview {
     this.controls = controls;
   }
 
+  setOverhead(overhead: boolean): void {
+    this.chase.overhead = overhead;
+  }
+
   update(data: GameData, state: GameState, paused: boolean): void {
     if (this.data !== data) {
       this.data = data;
       this.zone = '';
       this.ship.clear();
-      this.addModel(this.ship, data.ship.model, 1);
+      this.addModel(this.ship, data.ship.model, data.ship.modelScale ?? 1);
     }
     const jumped = this.zone !== state.zone;
     const teleported = jumped || this.state?.docked !== state.docked;
     this.state = state;
     this.paused = paused;
     this.target = { ...state.ship };
-    if (teleported || !this.shown) this.shown = { ...state.ship };
+    if (teleported || !this.shown) {
+      this.shown = { ...state.ship };
+      this.chase.snap();
+    }
     if (jumped) this.buildZone(state.zone);
   }
 
@@ -231,12 +272,58 @@ export class Preview {
           heading: this.shown.heading + turn * k,
         };
       }
-      this.place(this.shown, state.docked !== null, now / 1000);
+      this.place(this.shown, state.docked !== null, now / 1000, dt);
     }
     this.renderer.render(this.scene, this.camera);
   }
 
-  private place(m: ShipMotion, docked: boolean, seconds: number): void {
+  /**
+   * A diamond round the zone's station when it's on screen, or an arrow at the edge of
+   * the screen pointing to it; hidden while docked or close. Same rules as GameEngine's
+   * RenderableScreenMarker and the backend's settings for it.
+   */
+  private placeMarker(m: ShipMotion, docked: boolean): void {
+    const station = this.data?.stations.find((s) => s.zone === this.zone);
+    const at = station && new Vector3(station.position[0] - m.x, station.position[1] - m.y, 0);
+    const hideWithin = MarkerStationRadius * (station?.modelScale ?? 1) * MarkerHideRadii;
+    if (docked || !at || at.distanceTo(this.camera.position) < hideWithin) {
+      this.marker.hidden = true;
+      return;
+    }
+    this.camera.updateMatrixWorld();
+    const behind = at.clone().applyMatrix4(this.camera.matrixWorldInverse).z > 0;
+    const ndc = at.clone().project(this.camera);
+    const half = { x: innerWidth / 2, y: innerHeight / 2 };
+    // From the centre of the screen, y up; behind the camera the projection turns round.
+    let x = ndc.x * half.x;
+    let y = ndc.y * half.y;
+    if (behind) {
+      x = -x;
+      y = -y;
+    }
+    const onScreen = !behind && Math.abs(x) <= half.x && Math.abs(y) <= half.y;
+    let angle = 0;
+    if (!onScreen) {
+      const length = Math.hypot(x, y);
+      const dx = length > 1e-6 ? x / length : 0;
+      const dy = length > 1e-6 ? y / length : -1;
+      const reach = Math.min(
+        dx ? (half.x - MarkerMargin) / Math.abs(dx) : Infinity,
+        dy ? (half.y - MarkerMargin) / Math.abs(dy) : Infinity,
+      );
+      x = dx * reach;
+      y = dy * reach;
+      // The arrow points up the screen before turning; screen y runs down.
+      angle = Math.atan2(dx, dy);
+    }
+    this.marker.hidden = false;
+    this.marker.className = `marker ${onScreen ? 'diamond' : 'arrow'}`;
+    this.marker.style.left = `${half.x + x}px`;
+    this.marker.style.top = `${half.y - y}px`;
+    this.marker.style.rotate = onScreen ? '' : `${angle}rad`;
+  }
+
+  private place(m: ShipMotion, docked: boolean, seconds: number, dt: number): void {
     this.zoneGroup.position.set(-m.x, -m.y, 0);
     this.ship.rotation.z = m.heading;
     // Docked ships sit inside the station's hub; look at the station instead.
@@ -247,12 +334,13 @@ export class Preview {
       this.camera.lookAt(0, 0, 0);
     }
     else {
-      const c = Math.cos(m.heading);
-      const s = Math.sin(m.heading);
-      this.camera.position.set(-c * Chase.distance, -s * Chase.distance, Chase.height);
-      this.camera.lookAt(c * Chase.lookAhead, s * Chase.lookAhead, 0);
+      const steering = this.controls.left || this.controls.right;
+      const { eye, target } = this.chase.step(dt, m.heading, Math.hypot(m.vx, m.vy), steering);
+      this.camera.position.set(...eye);
+      this.camera.lookAt(...target);
     }
 
+    this.placeMarker(m, docked);
     this.stars.position.copy(this.camera.position);
     // Specks stay put in the zone and wrap round into a box about the ship.
     this.dust.visible = !docked;

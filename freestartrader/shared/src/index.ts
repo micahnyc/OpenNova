@@ -5,6 +5,7 @@ import type { ClockStatus } from '@common/backend/types';
 import type { Story, StoryProgress } from './story.js';
 
 export type { ClockStatus };
+export * from './camera.js';
 export * from './flight.js';
 export * from './races.js';
 export * from './story.js';
@@ -24,6 +25,8 @@ export interface ShipType {
   maxSpeed: number;
   /** Model file under assets/models, metres, Z up, nose along +X. */
   model?: string;
+  /** Size multiplier for the model. */
+  modelScale?: number;
 }
 
 export interface Commodity {
@@ -172,6 +175,8 @@ export interface Controls {
 
 export type Intent =
   | { type: 'controls'; controls: Controls }
+  /** Chase camera behind the ship, or overhead with north at the top. */
+  | { type: 'cameraView'; overhead: boolean }
   | { type: 'dock' }
   | { type: 'undock' }
   | { type: 'buy'; commodity: string; tonnes: number }

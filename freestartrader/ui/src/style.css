@@ -300,3 +300,23 @@ kbd {
 
 /* The browser preview's 3D view, behind everything. */
 canvas.preview { position: fixed; inset: 0; z-index: -1; }
+/* The preview's station marker, as GameEngine's RenderableScreenMarker draws it. */
+.marker {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+  translate: -50% -50%;
+}
+.marker.diamond {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--amber);
+  rotate: 45deg;
+}
+.marker.arrow {
+  width: 0;
+  height: 0;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-bottom: 26px solid var(--amber);
+}

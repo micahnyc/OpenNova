@@ -28,15 +28,24 @@
 #include <openspace/util/openspacemodule.h>
 
 #include <openspace/properties/misc/stringproperty.h>
+#include <openspace/properties/misc/triggerproperty.h>
 #include <openspace/properties/scalar/boolproperty.h>
 #include <openspace/properties/scalar/doubleproperty.h>
+#include <openspace/util/mouse.h>
+#include <openspace/glm.h>
 
 namespace openspace {
+
+class SceneGraphNode;
 
 /**
  * Generic real-time game features for OpenSpace: bodies that fly under their own thrust
  * (BodyTranslation, BodyRotation), keyboard flight for the player's body, and a chase
  * camera. This module must not contain any game-specific concepts.
+ *
+ * The chase camera follows a node that moves on its parent's x-y plane. It swings round
+ * behind the node as it turns, can be orbited, tilted and zoomed by setting properties,
+ * and blends to an overhead view with the parent's +y at the top of the screen.
  */
 class GameEngineModule : public OpenSpaceModule {
 public:
@@ -54,6 +63,11 @@ private:
     void applyPlayerControls();
     /// After the scene update: places the camera behind the chased node
     void updateChaseCamera();
+    /// Mouse on the 3D view: dragging orbits and tilts the chase camera, the wheel zooms
+    bool chaseMouseButton(MouseButton button, MouseAction action);
+    void chaseMousePosition(double x, double y);
+    bool chaseMouseWheel(double delta);
+    bool chaseMouseActive() const;
 
     StringProperty _playerBody;
     BoolProperty _controlsEnabled;
@@ -61,6 +75,46 @@ private:
     DoubleProperty _chaseDistance;
     DoubleProperty _chaseHeight;
     DoubleProperty _chaseLookAhead;
+    DoubleProperty _chaseOrbit;
+    DoubleProperty _chaseTilt;
+    DoubleProperty _chaseZoom;
+    BoolProperty _chaseOverhead;
+    DoubleProperty _overheadDistance;
+    DoubleProperty _overheadElevation;
+    DoubleProperty _chaseSmoothing;
+    TriggerProperty _chaseSnap;
+    BoolProperty _chaseMouse;
+    DoubleProperty _chaseReturnDelay;
+    DoubleProperty _chaseReturnSpeed;
+    DoubleProperty _chaseReturnSmoothing;
+
+    /// Mouse drag on the 3D view
+    struct Drag {
+        bool active = false;
+        MouseButton button = MouseButton::Left;
+        double lastX = 0.0;
+        double lastY = 0.0;
+        /// Seconds since the camera was last dragged
+        double idle = 0.0;
+    } _drag;
+
+    /// The chase camera's eased values, which follow the properties and the node
+    struct ChaseState {
+        const SceneGraphNode* node = nullptr;
+        const SceneGraphNode* parent = nullptr;
+        /// The node's position relative to its parent last frame, for its speed
+        glm::dvec3 lastPosition = glm::dvec3(0.0);
+        double heading = 0.0; // radians
+        double orbit = 0.0;   // radians
+        double tilt = 0.0;    // radians
+        double zoom = 1.0;
+        double overhead = 0.0; // 0 behind the node, 1 overhead
+        bool snap = true;
+        /// Swinging back behind the node after a drag, more gently
+        bool returning = false;
+    } _chase;
+    /// The player is turning the player body this frame
+    bool _playerSteering = false;
 };
 
 } // namespace openspace

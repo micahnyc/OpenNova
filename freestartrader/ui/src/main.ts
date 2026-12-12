@@ -2,6 +2,7 @@
 
 import {
   boardStories,
+  ChaseFraming,
   cargoUsed,
   choiceBlocked,
   type Controls,
@@ -47,7 +48,10 @@ document.body.append(hud, helm, comms, startScreen, toasts);
 let preview: Preview | null = null;
 if (document.documentElement.dataset['preview'] !== undefined) {
   import('./preview.js')
-    .then((m) => { preview = new m.Preview(document.body); })
+    .then((m) => {
+      preview = new m.Preview(document.body);
+      preview.setOverhead(overhead);
+    })
     .catch((e: Error) => showToast(`No 3D preview: ${e.message}`, true));
 }
 
@@ -72,7 +76,11 @@ function connect(): void {
   const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
   const ws = new WebSocket(`${scheme}://${location.host}${GameSocketPath}`);
   socket = ws;
-  ws.addEventListener('open', () => send({ type: 'listSaves' }));
+  ws.addEventListener('open', () => {
+    send({ type: 'listSaves' });
+    // The game keeps the view across reloads of this page; say which one this page shows.
+    send({ type: 'cameraView', overhead });
+  });
   ws.addEventListener('message', (e) => handle(JSON.parse(e.data) as ServerMessage));
   ws.addEventListener('close', () => {
     socket = null;
@@ -136,9 +144,20 @@ const codeMap: Record<string, keyof Controls> = {
   KeyS: 'brake', ArrowDown: 'brake',
 };
 const controls: Controls = { thrust: false, left: false, right: false, brake: false };
+/** V switches the camera between behind the ship and overhead. */
+const ViewKeyCode = 86;
+let overhead = ChaseFraming.startOverhead;
 
 function setKey(e: KeyboardEvent, down: boolean): void {
   if (e.target instanceof HTMLInputElement) return;
+  if (e.keyCode === ViewKeyCode || e.code === 'KeyV') {
+    if (down && !e.repeat) {
+      overhead = !overhead;
+      send({ type: 'cameraView', overhead });
+      preview?.setOverhead(overhead);
+    }
+    return;
+  }
   // 1 to 9 answer the message on screen.
   const choice = e.keyCode - 49;
   if (down && !e.repeat && choice >= 0 && choice < 9) {
@@ -252,7 +271,7 @@ function renderHelm(s: GameState, sit: Situation): void {
       ] : [el('div', { className: 'label' }, 'No station near')])),
     el('div', { className: 'keys' },
       el('kbd', {}, 'W'), ' thrust  ', el('kbd', {}, 'A'), ' ', el('kbd', {}, 'D'), ' turn  ',
-      el('kbd', {}, 'S'), ' brake'));
+      el('kbd', {}, 'S'), ' brake  ', el('kbd', {}, 'V'), ' view  drag/wheel camera'));
 }
 
 function shipPanel(s: GameState): HTMLElement {

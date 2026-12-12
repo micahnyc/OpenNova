@@ -8,10 +8,11 @@
     "id": "courier",
     "name": "Courier",
     "cargoCapacity": 20,
-    "thrust": 6000,
-    "turnRate": 180,
-    "maxSpeed": 20000,
-    "model": "courier.glb"
+    "thrust": 750,
+    "turnRate": 60,
+    "maxSpeed": 4000,
+    "model": "courier.glb",
+    "modelScale": 1.5
   },
   "commodities": [
     {
@@ -73,7 +74,7 @@
     }
   ],
   "stationsNote": "Station positions are on the flight plane (the ecliptic plane through the body), metres from its centre. Both sit on the sunward side (-y) for the start date, so the planet behind them is lit, and about 4 planet radii out, where the whole planet is in view and its imagery looks sharp. Station models are scaled up 40x (about 4.8 km across) so there is something big to fly around; ships are life size.",
-  "shipNote": "Arcade tuning, not real spacecraft: about 3 s to top speed, so motion reads against a planet 400 km below.",
+  "shipNote": "Arcade tuning, not real spacecraft: about 5 s to top speed, and low thrust next to top speed gives a long drift when the nose turns. At this scale the courier is about 27 m long, a small shuttle.",
   "spaceDust": {
     "count": 3500,
     "boxSize": 6000,

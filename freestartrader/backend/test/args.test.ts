@@ -17,7 +17,7 @@ test('OpenSpace\'s command line and a game\'s own options are both understood', 
 
 test('defaults hold without any options', () => {
   const a = parseBackendArgs([]);
-  assert.equal(a.httpPort, 4680);
+  assert.equal(a.httpPort, 7720);
   assert.equal(a.local, false);
   assert.equal(a.extra['data'], undefined);
 });

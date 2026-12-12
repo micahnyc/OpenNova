@@ -10,8 +10,8 @@
 
 import path from 'node:path';
 import { type EngineConnection, firstReturn } from '@common/backend';
-import type { GameData, ShipMotion, ShipType, Zone } from '@freestartrader/shared';
-import { MinAltitude } from '@freestartrader/shared';
+import type { GameData, ShipMotion, ShipType, Station, Zone } from '@freestartrader/shared';
+import { ChaseFraming, MinAltitude } from '@freestartrader/shared';
 
 // Every node this game adds starts with this, so a resync can remove them all.
 const NodePrefix = 'StarTrader_';
@@ -36,12 +36,12 @@ const SunLight = [{
   Type: 'SceneGraphLightSource', Identifier: 'Sun', Node: 'Sun', Intensity: 1.0,
 }];
 
-/** GameEngine's chase camera behind the ship, metres. */
-const Chase = { distance: 120, height: 40, lookAhead: 60 };
 /** How far to the right of a station its planet appears while docked, radians. */
 const DockedViewAngle = 0.4;
 /** Radius of the station models before scaling, metres. */
 const StationRadius = 60;
+/** Station markers hide within this many station radii of the camera. */
+const MarkerHideRadii = 2.5;
 /** Camera distance from the ship and height above its plane, metres. */
 const CameraDistance = 160;
 const CameraHeight = 50;
@@ -49,6 +49,11 @@ const CameraHeight = 50;
 export class SceneMirror {
   private ready = false;
   private engineFlight = false;
+  /** The player wants the overhead view; never used while docked. */
+  private overhead = ChaseFraming.startOverhead;
+  private viewingStation = false;
+  /** The zone the ship is in. */
+  private zoneId = '';
   /** The ship as the player's race flies it; used whenever the ship is added. */
   shipStats: ShipType;
 
@@ -109,11 +114,49 @@ export class SceneMirror {
         Renderable: this.model(s.model, s.modelScale),
         GUI: { Name: s.name, Path: '/Free Star Trader/Stations' },
       }]);
+      if (this.engineFlight) await this.addMarker(s);
     }
     await this.addShip(zone, ship);
     await this.addDust(zone);
+    this.zoneId = zone;
     this.ready = true;
+    this.showMarkers();
     return true;
+  }
+
+  /**
+   * GameEngine only: a marker that points the way to a station when it's off screen
+   * and frames it when it's far away. A node of its own beside the station, so that
+   * removing our nodes never trips over a child that went with its parent.
+   */
+  private async addMarker(s: Station): Promise<void> {
+    await this.engine.call('openspace.addSceneGraphNode', [{
+      Identifier: `${NodePrefix}Marker_${s.id}`,
+      Parent: this.zone(s.zone).anchorNode,
+      Transform: {
+        Translation: { Type: 'StaticTranslation', Position: [s.position[0], s.position[1], 0] },
+      },
+      Renderable: {
+        Type: 'RenderableScreenMarker',
+        Enabled: false,
+        // The interface's amber (--amber in style.css).
+        Color: [1, 0.671, 0.18],
+        // Close in, the station fills the view by itself.
+        MinDistance: StationRadius * (s.modelScale ?? 1) * MarkerHideRadii,
+      },
+      GUI: { Name: `${s.name} marker`, Path: '/Free Star Trader/Stations', Hidden: true },
+    }]);
+  }
+
+  /** Markers show for the stations in the ship's zone, and not while docked. */
+  private showMarkers(): void {
+    if (!this.flightInEngine) return;
+    for (const s of this.data.stations) {
+      this.set(
+        `Scene.${NodePrefix}Marker_${s.id}.Renderable.Enabled`,
+        s.zone === this.zoneId && !this.viewingStation,
+      );
+    }
   }
 
   /** Moves the ship to another zone, for a jump. */
@@ -121,6 +164,8 @@ export class SceneMirror {
     if (!this.ready) return;
     await this.engine.call('openspace.removeSceneGraphNode', [ShipNode]);
     await this.addShip(zone, ship);
+    this.zoneId = zone;
+    this.showMarkers();
     if (this.engineFlight && this.data.spaceDust) {
       await this.engine.call('openspace.removeSceneGraphNode', [DustNode]);
       await this.addDust(zone);
@@ -201,7 +246,9 @@ export class SceneMirror {
     if (this.engineFlight) {
       this.set('NavigationHandler.OrbitalNavigator.Anchor', ShipNode);
       this.set('Modules.GameEngine.PlayerBody', ShipNode);
-      this.chase(ShipNode, Chase.distance, Chase.height, Chase.lookAhead);
+      this.viewingStation = false;
+      this.chase(ShipNode, ChaseFraming.distance, ChaseFraming.height, ChaseFraming.lookAhead);
+      this.showMarkers();
       return;
     }
     // The navigation state's position is in the ship node's frame, which is turned by
@@ -224,14 +271,38 @@ export class SceneMirror {
     if (!this.flightInEngine) return;
     const station = this.data.stations.find((s) => s.id === id);
     const radius = StationRadius * (station?.modelScale ?? 1);
+    this.viewingStation = true;
+    this.showMarkers();
     this.chase(`${NodePrefix}Station_${id}`, radius * 3.1, radius * 1.1, 0);
   }
 
+  /** The player's choice of view: behind the ship, or overhead with north at the top. */
+  setOverhead(overhead: boolean): void {
+    this.overhead = overhead;
+    if (this.flightInEngine) {
+      this.set('Modules.GameEngine.ChaseOverhead', overhead && !this.viewingStation);
+    }
+  }
+
+  /**
+   * Points GameEngine's chase camera at a node, from where it would settle, without
+   * swinging there: the ship or station has just appeared or moved.
+   */
   private chase(node: string, distance: number, height: number, lookAhead: number): void {
-    this.set('Modules.GameEngine.ChaseDistance', distance);
-    this.set('Modules.GameEngine.ChaseHeight', height);
-    this.set('Modules.GameEngine.ChaseLookAhead', lookAhead);
-    this.set('Modules.GameEngine.ChaseNode', node);
+    const m = 'Modules.GameEngine.';
+    this.set(`${m}ChaseDistance`, distance);
+    this.set(`${m}ChaseHeight`, height);
+    this.set(`${m}ChaseLookAhead`, lookAhead);
+    this.set(`${m}OverheadDistance`, ChaseFraming.overheadDistance);
+    this.set(`${m}OverheadElevation`, ChaseFraming.overheadElevation);
+    this.set(`${m}ChaseSmoothing`, ChaseFraming.smoothing);
+    this.set(`${m}ChaseReturnDelay`, ChaseFraming.returnDelay);
+    this.set(`${m}ChaseReturnSpeed`, ChaseFraming.returnSpeed);
+    this.set(`${m}ChaseReturnSmoothing`, ChaseFraming.returnSmoothing);
+    this.set(`${m}ChaseOverhead`, this.overhead && !this.viewingStation);
+    this.set(`${m}ChaseNode`, node);
+    // After the settings above, which go to OpenSpace in order on one connection.
+    this.engine.runScript(`openspace.setPropertyValueSingle("${m}ChaseSnap", nil)`);
   }
 
   private async addShip(zone: string, ship: ShipMotion): Promise<void> {
@@ -259,7 +330,7 @@ export class SceneMirror {
       Identifier: ShipNode,
       Parent: z.anchorNode,
       Transform: transform,
-      Renderable: this.model(this.data.ship.model),
+      Renderable: this.model(this.data.ship.model, this.data.ship.modelScale),
       GUI: { Name: this.data.ship.name, Path: '/Free Star Trader' },
     }]);
   }

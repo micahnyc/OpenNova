@@ -27,8 +27,8 @@ npm run dev:startrader
 
 Then open two pages and leave the command running:
 
-- **Story editor:** http://localhost:4680/freestartrader/editor.html
-- **The game in your browser:** http://localhost:4680/freestartrader/preview.html
+- **Story editor:** http://localhost:7720/freestartrader/editor.html
+- **The game in your browser:** http://localhost:7720/freestartrader/preview.html
 
 A **mission** is usually offered on a station's mission board. An **event** happens by
 itself when the player docks, jumps or starts a game. Both are made of steps:

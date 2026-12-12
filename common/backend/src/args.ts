@@ -33,7 +33,7 @@ export function parseBackendArgs(argv = process.argv.slice(2)): BackendArgs {
       ...own,
       'directories': { type: 'string' },
       'redirect': { type: 'string' },
-      'http-port': { type: 'string', default: '4680' },
+      'http-port': { type: 'string', default: '7720' },
       'ws-address': { type: 'string', default: 'localhost' },
       'ws-port': { type: 'string', default: '4682' },
       'auto-close': { type: 'boolean', default: false },
