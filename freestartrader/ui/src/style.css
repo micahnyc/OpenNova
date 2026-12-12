@@ -1,7 +1,7 @@
 /*
- * The look of an old ship's computer: thin cyan lines, cut corners, amber gauges.
- * Cyan is structure, amber is a live reading or something asking for an answer,
- * green is good to go.
+ * Machined panels: solid gunmetal plates with cut corners and gold trim, a striped tab on
+ * the top edge and a bar on the bottom edge. Gold is structure, orange is a live reading or
+ * something asking for an answer, green is good to go.
  */
 @font-face {
   font-family: 'Tektur';
@@ -19,13 +19,15 @@
 }
 
 :root {
-  --line: rgba(39, 196, 216, 0.6);
-  --line-dim: rgba(39, 196, 216, 0.28);
-  --fill: rgba(39, 196, 216, 0.13);
-  --text: #e6f2ee;
-  --muted: #86b3ba;
-  --accent: #3fe0f2;
-  --amber: #ffab2e;
+  --line: rgba(214, 166, 74, 0.7);
+  --line-dim: rgba(214, 166, 74, 0.3);
+  --fill: linear-gradient(#383b40, #232528);
+  --fill-hover: linear-gradient(#4a4433, #2e2a22);
+  --gold: linear-gradient(#f7d27a, #b98a3a);
+  --text: #ece6da;
+  --muted: #a59c8c;
+  --accent: #f2c14e;
+  --amber: #ff9a2e;
   --ok: #6fe36a;
   --bad: #ff6a55;
   --display: 'Tektur', 'Share Tech Mono', sans-serif;
@@ -56,8 +58,36 @@ html, body {
   box-sizing: border-box;
   border: 16px solid transparent;
   border-image: url('./panel.svg') 16 fill;
+  position: relative;
 }
 .panel { padding: 0 2px; }
+
+/* Trim on the frame: a striped tab on the top edge and a bar on the bottom edge. Not on
+   #comms: it scrolls, which would clip anything drawn on its edge. */
+.panel::before, .race::before {
+  content: '';
+  position: absolute;
+  top: -16px;
+  left: 24px;
+  width: 98px;
+  height: 5px;
+  background:
+    linear-gradient(90deg, var(--accent) 0 38px, transparent 38px 46px),
+    repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 12px) 46px 0 / 52px 100% no-repeat;
+  transform: skewX(-35deg);
+  pointer-events: none;
+}
+.panel::after, .race::after {
+  content: '';
+  position: absolute;
+  bottom: -16px;
+  left: 28%;
+  right: 28%;
+  height: 4px;
+  background: var(--accent);
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
 
 /* A slanted tab with a dashed line running on from it. */
 .panel h2 {
@@ -72,7 +102,8 @@ html, body {
 }
 .panel h2 span {
   padding: 3px 20px 3px 10px;
-  background: rgba(39, 196, 216, 0.24);
+  color: #1b1509;
+  background: var(--gold);
   clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
 }
 .panel h2::after {
@@ -121,7 +152,7 @@ button {
 }
 button:hover:not(:disabled), button:focus-visible {
   color: #fff;
-  background-color: rgba(39, 196, 216, 0.3);
+  background: var(--fill-hover);
   border-color: var(--accent);
   outline: none;
 }
@@ -153,7 +184,7 @@ kbd {
 .gauge { display: flex; gap: 3px; height: 9px; }
 .gauge i {
   flex: 1;
-  background: rgba(255, 171, 46, 0.16);
+  background: rgba(255, 154, 46, 0.16);
   transform: skewX(-20deg);
 }
 .gauge i.on { background: var(--amber); }
@@ -172,11 +203,7 @@ kbd {
 .mission + .mission { border-top: 1px dashed var(--line-dim); }
 .mission strong { font: 600 15px var(--display); }
 
-/* Top right: where and when. */
-#hud { position: fixed; top: 16px; right: 16px; width: 270px; }
-#hud .big { font: 600 22px var(--display); text-transform: uppercase; }
-
-/* Bottom centre while flying: speed, direction and what is ahead. */
+/* Bottom centre: where and when, and while flying speed, direction and what is ahead. */
 #helm {
   position: fixed;
   left: 50%;
@@ -201,9 +228,20 @@ kbd {
 }
 #helm .reading small { font-size: 13px; font-weight: 400; color: var(--muted); }
 #helm .target { text-align: right; }
+#helm .where {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--line-dim);
+  color: var(--muted);
+}
+#helm .where .value { color: var(--text); font-variant-numeric: tabular-nums; }
+#helm.docked .where { padding-bottom: 0; border-bottom: none; }
 #helm .keys { grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: 13px; }
 #helm svg { display: block; width: 116px; height: 116px; }
-.dial-ring { fill: rgba(39, 196, 216, 0.08); stroke: var(--line); }
+.dial-ring { fill: rgba(0, 0, 0, 0.3); stroke: var(--line); }
 .dial-ticks { fill: none; stroke: var(--accent); stroke-width: 6; stroke-dasharray: 1.5 10.065; }
 .dial-ship { fill: none; stroke: var(--text); stroke-width: 2; }
 .dial-mark { fill: var(--amber); }
@@ -235,6 +273,32 @@ kbd {
   color: var(--muted);
 }
 
+/* Bottom right: the gear, with the Game panel above it when open. */
+#settings {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  width: 320px;
+  pointer-events: none;
+}
+#settings > * { pointer-events: auto; }
+#settings .panel { width: 100%; }
+#settings .gear {
+  width: 44px;
+  height: 44px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-left-width: 1px;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+#settings .gear svg { display: block; width: 100%; height: 100%; }
+#settings .gear path { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; }
+#settings .gear circle { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+#settings .gear.open path, #settings .gear.open circle { stroke: #fff; }
+
 #toasts {
   position: fixed;
   top: 16px;
@@ -250,7 +314,7 @@ kbd {
 }
 .toast {
   padding: 8px 14px;
-  background: rgba(3, 20, 27, 0.92);
+  background: var(--fill);
   border: 1px solid var(--line-dim);
   border-left: 4px solid var(--accent);
 }
@@ -267,8 +331,8 @@ kbd {
   gap: 16px;
   padding: 24px 16px;
   background:
-    repeating-linear-gradient(0deg, rgba(63, 224, 242, 0.035) 0 1px, transparent 1px 4px),
-    rgba(2, 9, 13, 0.86);
+    repeating-linear-gradient(0deg, rgba(242, 193, 78, 0.035) 0 1px, transparent 1px 4px),
+    rgba(10, 9, 8, 0.88);
   z-index: 2;
 }
 #start h1, #start p { margin: 0; text-align: center; }

@@ -26,10 +26,7 @@ import type { Preview } from './preview.js';
 import './style.css';
 
 const app = document.querySelector<HTMLElement>('#app')!;
-const hud = document.createElement('section');
-hud.id = 'hud';
-hud.className = 'panel';
-/** Flight instruments, shown while undocked. */
+/** Where and when along the bottom, and the flight instruments while undocked. */
 const helm = document.createElement('section');
 helm.id = 'helm';
 helm.className = 'panel';
@@ -42,7 +39,10 @@ comms.id = 'comms';
 /** The race picker, and the Credits screen. */
 const startScreen = document.createElement('section');
 startScreen.id = 'start';
-document.body.append(hud, helm, comms, startScreen, toasts);
+/** Bottom right: a gear button that opens the Game panel (saves, new game, credits). */
+const settings = document.createElement('div');
+settings.id = 'settings';
+document.body.append(helm, comms, startScreen, settings, toasts);
 
 // preview.html asks for a 3D view of its own; inside OpenSpace the page stays clear.
 let preview: Preview | null = null;
@@ -69,6 +69,7 @@ let saveSlots: string[] = [];
 let saveName = 'pilot';
 /** Set when the side panels need redrawing; the HUD redraws on every update. */
 let panelsDirty = true;
+let settingsOpen = false;
 
 function send(intent: Intent): void {
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(intent));
@@ -107,6 +108,7 @@ function handle(message: ServerMessage): void {
       const before = state;
       state = message.state;
       situation = message.situation;
+      if (engineConnected !== message.engineConnected) panelsDirty = true;
       engineConnected = message.engineConnected;
       // Redraw the panels only when something they show changed: all but the motion.
       const shown = (s: GameState) => JSON.stringify({ ...s, time: null, ship: null });
@@ -235,21 +237,19 @@ function bearingToNearest(s: GameState, sit: Situation): number | null {
   return ((toStation - s.ship.heading) * 180) / Math.PI;
 }
 
-function renderHud(s: GameState): void {
-  hud.replaceChildren(
-    heading(zoneName(s.zone)),
-    el('div', { className: 'big' }, s.docked ? 'Docked' : 'In flight'),
-    ...(s.docked ? [row('At', stationName(s.docked))] : []),
-    row('Date', new Date(s.time).toISOString().slice(0, 16).replace('T', ' ')),
-    row('View', preview ? 'Browser preview'
-      : el('span', {}, el('span', { className: `dot${engineConnected ? ' on' : ''}` }),
-        engineConnected ? 'OpenSpace' : 'No engine')));
-}
-
 function renderHelm(s: GameState, sit: Situation): void {
   // Both sit at the bottom of the screen, and a message needs answering first.
-  helm.hidden = s.docked !== null || !comms.hidden;
+  helm.hidden = !comms.hidden;
   if (helm.hidden) return;
+  helm.classList.toggle('docked', s.docked !== null);
+  const where = el('div', { className: 'where' },
+    el('span', { className: 'label' }, zoneName(s.zone)),
+    ...(s.docked ? [el('span', {}, `Docked at ${stationName(s.docked)}`)] : []),
+    el('span', { className: 'value' }, new Date(s.time).toISOString().slice(0, 16).replace('T', ' ')));
+  if (s.docked) {
+    helm.replaceChildren(where);
+    return;
+  }
   const near = sit.nearest;
   const dial = el('div');
   // Up is straight ahead; a positive bearing is to the left.
@@ -259,6 +259,7 @@ function renderHelm(s: GameState, sit: Situation): void {
     ${near ? `<path class="dial-mark${sit.dockable ? ' dockable' : ''}" d="M0-50L8-32L0-36L-8-32Z"
       transform="rotate(${-(bearingToNearest(s, sit) ?? 0)})"/>` : ''}</svg>`;
   helm.replaceChildren(
+    where,
     el('div', {},
       el('div', { className: 'label' }, 'Speed'),
       el('div', { className: 'reading' }, Math.round(sit.speed).toLocaleString('en'), el('small', {}, ' m/s')),
@@ -445,6 +446,18 @@ function flightPanel(s: GameState): HTMLElement {
       }))));
 }
 
+/** A gear outline: eight teeth around a ring. */
+function gearPath(): string {
+  const points: string[] = [];
+  for (let i = 0; i < 8; i++) {
+    for (const [r, a] of [[7.5, -0.42], [10.5, -0.22], [10.5, 0.22], [7.5, 0.42]] as const) {
+      const t = (i * Math.PI) / 4 + a;
+      points.push(`${(r * Math.cos(t)).toFixed(2)} ${(r * Math.sin(t)).toFixed(2)}`);
+    }
+  }
+  return `M${points.join('L')}Z`;
+}
+
 function gamePanel(): HTMLElement {
   const name = el('input', {
     value: saveName, maxLength: 40,
@@ -452,6 +465,9 @@ function gamePanel(): HTMLElement {
   });
   return el('section', { className: 'panel' },
     heading('Game'),
+    row('View', preview ? 'Browser preview'
+      : el('span', {}, el('span', { className: `dot${engineConnected ? ' on' : ''}` }),
+        engineConnected ? 'OpenSpace' : 'No engine')),
     el('div', { className: 'saves' }, name,
       el('button', { textContent: 'Save', onclick: () => send({ type: 'save', slot: saveName.trim() }) })),
     el('div', { className: 'slot-list' },
@@ -465,16 +481,14 @@ function gamePanel(): HTMLElement {
 
 function render(): void {
   if (!state || !situation || !data) {
-    hud.hidden = false;
-    hud.replaceChildren('Connecting to the game backend…');
-    app.replaceChildren();
+    app.hidden = false;
+    app.replaceChildren(el('section', { className: 'panel' }, 'Connecting to the game backend…'));
     helm.hidden = comms.hidden = startScreen.hidden = true;
     return;
   }
   const inGame = state.started && !picking;
-  hud.hidden = !inGame;
   app.hidden = !inGame;
-  renderHud(state);
+  settings.hidden = !inGame;
   if (panelsDirty) {
     renderStart(state);
     renderComms(state);
@@ -493,8 +507,16 @@ function render(): void {
     shipPanel(state),
     ...missionsPanel(state),
     state.docked ? stationPanel(state) : flightPanel(state),
-    gamePanel(),
   );
+  settings.replaceChildren(
+    ...(settingsOpen ? [gamePanel()] : []),
+    el('button', {
+      className: `gear${settingsOpen ? ' open' : ''}`,
+      title: settingsOpen ? 'Close the game menu' : 'Game menu: save, load, new game, credits',
+      ariaLabel: 'Game menu',
+      innerHTML: `<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${gearPath()}"/><circle r="3.4"/></svg>`,
+      onclick: () => { settingsOpen = !settingsOpen; panelsDirty = true; render(); },
+    }));
 }
 
 render();

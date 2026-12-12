@@ -1,4 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60">
-  <path d="M1 1H45L59 15V59H15L1 45Z" fill="#03141b" fill-opacity=".94" stroke="#ffab2e" stroke-opacity=".75" stroke-width="1.5"/>
-  <path d="M1 15V1H15M59 45V59H45" fill="none" stroke="#ffd08a" stroke-width="2"/>
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#43392f"/>
+      <stop offset=".12" stop-color="#2f2924"/>
+      <stop offset=".6" stop-color="#1f1c19"/>
+      <stop offset="1" stop-color="#151311"/>
+    </linearGradient>
+  </defs>
+  <path d="M1 1H45L59 15V59H15L1 45Z" fill="url(#metal)" stroke="#ff9a2e" stroke-width="1.5"/>
+  <path d="M4 4H43.8L56 16.2V56H16.2L4 43.8Z" fill="none" stroke="#fff3dc" stroke-opacity=".12"/>
+  <path d="M1 15V1H15M59 45V59H45" fill="none" stroke="#ffc46b" stroke-width="2.5"/>
+  <circle cx="45" cy="1.5" r="1.8" fill="#ffc46b"/>
 </svg>
