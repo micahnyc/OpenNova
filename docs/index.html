@@ -37,7 +37,7 @@
         </article>
         <article>
           <h3>Next up</h3>
-          <p>The jump transition: spool up, fly across, arrive. Just finished: a camera you can drag, tilt and zoom, an overhead view, and markers that point to stations.</p>
+          <p>The jump transition: spool up, fly across, arrive. Just finished: real ship and station models from a shared art folder, a credits screen, and a licence check on every model.</p>
         </article>
         <article>
           <h3>Biggest open question</h3>
@@ -121,7 +121,9 @@
             <li><strong>OpenSpace is a git submodule</strong> tracking master for now, pinned once the game settles. <span class="meta">Micah, 10 Dec</span></li>
             <li><strong>Planets move on Kepler orbits</strong>, not OpenSpace's SPICE data, so every system works the same way. <span class="meta">Micah, 11 Dec</span></li>
             <li><strong>Windows first. Code is MIT.</strong> Art and story carry their own per-item licenses (MIT, Creative Commons, NASA). <span class="meta">Micah, 11 Dec</span></li>
-            <li><strong>Raw 3D files (OBJ, FBX and so on) stay out of git</strong>, in a shared folder instead. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>Models and other art stay out of git</strong>, in a shared folder, so the repository stays small and we never publish files we don't have the rights to. The games use one model format, <code>.glb</code>. <span class="meta">Micah, 12 Dec</span></li>
+            <li><strong>No model is used without its licence.</strong> Each needs its licence and source saved beside it, and every model we use is credited in the game. Creative Commons Attribution and CC0 are fine; non-commercial and no-derivatives licences are not. <span class="meta">Micah, 12 Dec</span></li>
+            <li><strong>Store models (CGTrader Royalty Free) are allowed, packed.</strong> Releases ship them encrypted inside the game, never as files players can take out; anyone building from source sees our own stand-in models. <span class="meta">Micah, 12 Dec</span></li>
           </ul>
         </div>
       </div>
@@ -212,6 +214,9 @@
             <li class="done">Two stories: the mission "Thirsty Highlands" and the event "Stray Signal". Missions appear on a station's mission board.</li>
             <li class="done">Save and load.</li>
             <li class="done">A retro ship's-computer interface, with a flight console showing speed and a dial and distance to the nearest station.</li>
+            <li class="done">Real models: the player flies a fighter, Meridian Station turns as it hangs over Earth, and Highland Depot is a long station over the Moon. All three are Creative Commons models by other artists.</li>
+            <li class="done">A credits screen listing every model by another artist, with its licence.</li>
+            <li class="done">Slower handling (12 Dec), so docking is easier.</li>
           </ul>
         </div>
 
@@ -221,6 +226,8 @@
             <li class="done">Story editor: write missions and events without touching files, see problems as you type, play-test in place, and try them in the running game.</li>
             <li class="done">Browser preview: the real game interface with a simple 3D view, so stories can be written and played on a Mac.</li>
             <li class="done">One-command build of OpenSpace with our module on Windows, and one-command run of either game.</li>
+            <li class="done">Model converter: turns a downloaded model (FBX, OBJ, glTF, Blender) into the game's format with Blender, finding its textures, keeping its animation and shrinking big textures.</li>
+            <li class="done">Credits and licence check: credits are written from each model's saved licence, the game won't load a model without one, and the tests fail if one is missing.</li>
           </ul>
         </div>
 
@@ -234,6 +241,8 @@
             <li class="done">Camera you can drag round, tilt and zoom, which eases back behind the ship when you fly; an overhead view with north at the top (V).</li>
             <li class="done">Amber markers that frame stations in your zone and point to them when they are off screen.</li>
             <li class="done">Courier retuned to life size (about 27 m) with slower, driftier handling.</li>
+            <li class="done">A shared art folder outside git, found through one setting (<code>OPENNOVA_ASSET_DIR</code>), with our own stand-in models for anyone without it.</li>
+            <li class="done">Packed models: <code>GameEngine</code> can load encrypted models, so store-licensed art can ship inside a release.</li>
           </ul>
         </div>
       </div>
@@ -269,7 +278,6 @@
             <li class="todo">Skill tree, backgrounds and the varied starts.</li>
             <li class="todo">A home base.</li>
             <li class="todo">Faction story arcs, signature weapons and betrayal.</li>
-            <li class="todo">A credits screen built from the content licenses, and a license check on every build.</li>
             <li class="todo">Spectator mode, then multiplayer.</li>
           </ul>
         </li>
@@ -278,15 +286,15 @@
 
     <section class="wrap" id="screenshots">
       <h2>Screenshots</h2>
-      <p class="note">From 11 Dec. The ship and station are placeholder models.</p>
+      <p class="note">Flight and docked views from 12 Dec, with the new ship and station models; the start screen from 11 Dec.</p>
       <div class="gallery">
         <figure class="shot wide">
-          <img src="images/startrader-flight.jpg" alt="The player's courier ship flying towards Earth with dust streaking past. A console at the bottom shows speed, a dial pointing back to Meridian Station, and the distance to it." loading="lazy" width="1706" height="960">
-          <figcaption>Leaving Meridian Station at full speed, with six tonnes of water and one jump to deliver it.</figcaption>
+          <img src="images/startrader-flight.jpg" alt="The player's fighter seen from behind, heading towards Earth, with South America in view. A console at the bottom shows speed, a dial pointing to Meridian Station, and the distance to it, 5 km." loading="lazy" width="1706" height="960">
+          <figcaption>Just undocked from Meridian Station, heading for Earth.</figcaption>
         </figure>
         <figure class="shot">
-          <img src="images/startrader-docked.jpg" alt="Meridian Station, a wheel-shaped station with Earth behind it. A message from Dockmaster Ives offers a mission, with two answers to choose from." loading="lazy" width="1706" height="960">
-          <figcaption>Docked at Meridian Station: the dockmaster offers "Thirsty Highlands".</figcaption>
+          <img src="images/startrader-docked.jpg" alt="Meridian Station, a tall tower with a ring of docks, hanging in space with Earth behind it. Panels on the left show the water market and the mission board offering Thirsty Highlands." loading="lazy" width="1706" height="960">
+          <figcaption>Docked at Meridian Station: water for sale, and "Thirsty Highlands" on the mission board.</figcaption>
         </figure>
         <figure class="shot">
           <img src="images/startrader-races.jpg" alt="The start screen, with six races to choose from, each with a strength and a weakness." loading="lazy" width="1706" height="960">
@@ -319,6 +327,7 @@
     <div class="wrap">
       <p>To update this page, edit <code>docs/index.html</code> on <code>main</code>; GitHub Pages publishes it.</p>
       <p>Free Star Trader and Free Lunar Base are working titles. Code is MIT licensed. Earth imagery in the screenshots: NASA Blue Marble Next Generation.</p>
+      <p>Models in the screenshots: <a href="https://sketchfab.com/3d-models/spaceship-fighter-version-2-meshy-6-ff69bc6de8584bb4b2d6fac0b5a1d2ed">"SpaceShip Fighter - Version 2"</a> by Ethan Cox and <a href="https://sketchfab.com/3d-models/isf-space-station-5c045c3bc53447e190b6e3b96d829403">"I.S.F Space Station"</a> by Mustafa Küçükavşar, both <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, converted for the game.</p>
       <p>Built on <a href="https://www.openspaceproject.com">OpenSpace</a>. Not affiliated with or endorsed by the OpenSpace project, NASA or any other agency.</p>
     </div>
   </footer>

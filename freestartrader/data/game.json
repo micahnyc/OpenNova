@@ -8,9 +8,9 @@
     "id": "courier",
     "name": "Courier",
     "cargoCapacity": 20,
-    "thrust": 750,
+    "thrust": 250,
     "turnRate": 60,
-    "maxSpeed": 4000,
+    "maxSpeed": 1500,
     "model": "shipmodels/coolbaseship/converted/coolbaseship.glb",
     "modelScale": 10,
     "placeholder": { "model": "courier.glb", "modelScale": 1.5 }

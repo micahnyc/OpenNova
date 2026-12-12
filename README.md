@@ -61,9 +61,23 @@ shared folder, both to keep the repository small and so that we never publish fi
 don't have the rights to. Set `OPENNOVA_ASSET_DIR` to that folder, then restart your
 terminal or editor:
 
+On Windows:
+
 ```powershell
 setx OPENNOVA_ASSET_DIR "C:\path\to\opennova"
 ```
+
+On macOS, add a line to `~/.zshrc` (the Terminal's start-up file), then open a new
+terminal window, or quit and reopen VS Code. Dropbox keeps its folder under
+`~/Library/CloudStorage/`; in Finder, right-click the `opennova` folder and hold Option
+to "Copy as Pathname".
+
+```sh
+echo 'export OPENNOVA_ASSET_DIR="$HOME/Library/CloudStorage/<your Dropbox folder>/opennova"' >> ~/.zshrc
+```
+
+Check it with `echo $OPENNOVA_ASSET_DIR` in a new terminal. Without it the games still
+run, with our own stand-in models.
 
 Each model has its own folder there, with the download as it came, an `info/` folder
 with its licence and source URL, and a `converted/` folder made by the converter.
