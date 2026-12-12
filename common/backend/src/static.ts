@@ -19,6 +19,7 @@ const MimeTypes: Record<string, string> = {
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8',
+  '.glb': 'model/gltf-binary',
 };
 
 export interface Endpoint {
@@ -58,27 +59,32 @@ export function createStaticHandler(endpoints: Endpoint[], redirect: string) {
     }
 
     const relative = pathname.slice(endpoint.name.length + 1);
-    let file = path.resolve(endpoint.dir, relative);
+    const file = path.resolve(endpoint.dir, relative);
     if (file !== endpoint.dir && !file.startsWith(endpoint.dir + path.sep)) {
       res.writeHead(403).end('Forbidden');
       return;
     }
 
-    try {
-      let info = await stat(file);
-      if (info.isDirectory()) {
-        file = path.join(file, 'index.html');
-        info = await stat(file);
-      }
-      res.writeHead(200, {
-        'Content-Type': MimeTypes[path.extname(file).toLowerCase()] ?? 'application/octet-stream',
-        'Content-Length': info.size,
-        'Cache-Control': 'no-cache',
-      });
-      createReadStream(file).pipe(res);
-    }
-    catch {
-      res.writeHead(404).end('Not found');
-    }
+    await serveFile(file, res);
   };
+}
+
+/** Sends a file, or a directory's index.html, or 404 if there is neither. */
+export async function serveFile(file: string, res: ServerResponse): Promise<void> {
+  try {
+    let info = await stat(file);
+    if (info.isDirectory()) {
+      file = path.join(file, 'index.html');
+      info = await stat(file);
+    }
+    res.writeHead(200, {
+      'Content-Type': MimeTypes[path.extname(file).toLowerCase()] ?? 'application/octet-stream',
+      'Content-Length': info.size,
+      'Cache-Control': 'no-cache',
+    });
+    createReadStream(file).pipe(res);
+  }
+  catch {
+    res.writeHead(404).end('Not found');
+  }
 }

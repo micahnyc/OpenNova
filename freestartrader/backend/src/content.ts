@@ -19,12 +19,15 @@ async function readJson(...parts: string[]): Promise<unknown> {
 }
 
 export async function loadGameData(dataDir: string): Promise<GameData> {
-  const [game, races, factions] = await Promise.all([
+  const [game, races, factions, credits] = await Promise.all([
     readJson(dataDir, 'game.json'),
     readJson(dataDir, 'races.json'),
     readJson(dataDir, 'factions.json'),
+    readJson(dataDir, 'credits.json').catch(() => ({ models: [] })),
   ]);
-  return { ...(game as object), races, factions } as GameData;
+  return {
+    ...(game as object), races, factions, credits: (credits as { models: unknown[] }).models,
+  } as GameData;
 }
 
 export class StoryStore {

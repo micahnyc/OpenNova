@@ -44,11 +44,11 @@ export class GameSession {
     private readonly engine: EngineConnection,
     private readonly clock: GameClock,
     private readonly saves: SaveStore<GameState>,
-    modelsDir: string,
+    modelRoots: string[],
   ) {
     this.state = newGame(data, clock.time);
     this.catalog = new Map(data.modules.map((m) => [m.id, m]));
-    this.scene = new SceneMirror(engine, { modelsDir, modelScale: data.modelScale ?? 1 });
+    this.scene = new SceneMirror(engine, { modelRoots, modelScale: data.modelScale ?? 1 });
 
     engine.on('connected', () => {
       // A game in progress keeps its time and moves OpenSpace's clock to it; a fresh

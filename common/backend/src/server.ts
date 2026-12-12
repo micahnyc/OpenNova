@@ -7,7 +7,8 @@ import path from 'node:path';
 import { WebSocketServer } from 'ws';
 import type { BackendArgs } from './args.js';
 import type { EngineConnection } from './engine.js';
-import { createStaticHandler, parseDirectories } from './static.js';
+import { findModel } from './assets.js';
+import { createStaticHandler, parseDirectories, serveFile } from './static.js';
 
 export interface ClientHandlers<Intent> {
   onIntent(intent: Intent): void;
@@ -31,6 +32,11 @@ export interface GameServerOptions<Intent, Message> {
   malformed?: Message;
   /** Answers the game's own HTTP requests; returns false to leave one to the file server. */
   onRequest?(req: IncomingMessage, res: ServerResponse): boolean;
+  /**
+   * Folders to find models in (see modelRoots). Models are served at
+   * /<game>/models/<name>, for UIs that draw them, such as the browser preview.
+   */
+  modelRoots?: string[];
   /** Called before the process exits. */
   onShutdown?(): void;
 }
@@ -46,6 +52,16 @@ export function startGameServer<Intent, Message>(o: GameServerOptions<Intent, Me
 
   const http = createServer((req, res) => {
     if (o.onRequest?.(req, res)) return;
+    const modelPrefix = `/${o.game}/models/`;
+    const pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname);
+    if (o.modelRoots && pathname.startsWith(modelPrefix)) {
+      // Only finished models: the shared folder also holds downloads and licences.
+      const name = pathname.slice(modelPrefix.length);
+      const file = name.toLowerCase().endsWith('.glb') ? findModel(o.modelRoots, name) : undefined;
+      if (file) serveFile(file, res).catch(() => res.writeHead(500).end());
+      else res.writeHead(404).end('Not found');
+      return;
+    }
     handleStatic(req, res).catch(() => res.writeHead(500).end());
   });
 
@@ -71,6 +87,7 @@ export function startGameServer<Intent, Message>(o: GameServerOptions<Intent, Me
   http.listen(o.args.httpPort, host, () => {
     console.log(`${o.title} backend on http://${host ?? 'localhost'}:${o.args.httpPort}/${o.game}/`);
     for (const e of endpoints) console.log(`  /${e.name}/ -> ${e.dir}`);
+    if (o.modelRoots) console.log(`  /${o.game}/models/ -> ${o.modelRoots.join(', then ')}`);
   });
 
   o.engine.on('connected', () => {

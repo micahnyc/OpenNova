@@ -10,14 +10,12 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
-  ChaseCamera, type Controls, type GameData, type GameState, NoControls, shipFor, type ShipMotion,
-  stepFlight,
+  ChaseCamera, type Controls, type GameData, type GameState, type Modelled, NoControls, shipFor,
+  type ShipMotion, stepFlight,
 } from '@freestartrader/shared';
 
-const modelUrls = import.meta.glob<string>('../../assets/models/*.glb', {
-  query: '?url', import: 'default', eager: true,
-});
-const modelUrl = (file: string): string | undefined => modelUrls[`../../assets/models/${file}`];
+/** The backend serves models from the shared asset folder or the game's own. */
+const modelUrl = (file: string): string => `models/${file.split('/').map(encodeURIComponent).join('/')}`;
 
 /** Station model radius before scaling, metres, as the backend has it. */
 const MarkerStationRadius = 60;
@@ -195,7 +193,7 @@ export class Preview {
       this.data = data;
       this.zone = '';
       this.ship.clear();
-      this.addModel(this.ship, data.ship.model, data.ship.modelScale ?? 1);
+      this.addModel(this.ship, data.ship);
     }
     const jumped = this.zone !== state.zone;
     const teleported = jumped || this.state?.docked !== state.docked;
@@ -209,14 +207,23 @@ export class Preview {
     if (jumped) this.buildZone(state.zone);
   }
 
-  private addModel(group: Group, file: string | undefined, scale: number): void {
-    const url = file && modelUrl(file);
-    if (!url) return;
-    this.loader.load(url, (gltf) => {
-      gltf.scene.scale.setScalar(scale);
-      group.add(gltf.scene);
-    }, undefined, (e) => console.warn(`Could not load ${file}`, e));
+  /** The thing's model, else its placeholder when the model can't be loaded. */
+  private addModel(group: Group, thing: Modelled): void {
+    const load = (m: Modelled['placeholder'], next?: () => void): void => {
+      if (!m?.model) return;
+      this.loader.load(modelUrl(m.model), (gltf) => {
+        gltf.scene.scale.setScalar(m.modelScale ?? 1);
+        group.add(gltf.scene);
+      }, undefined, (e) => {
+        console.warn(`Could not load ${m.model}`, e);
+        next?.();
+      });
+    };
+    const own = thing.model ? { model: thing.model, modelScale: thing.modelScale } : undefined;
+    if (own) load(own, () => load(thing.placeholder));
+    else load(thing.placeholder);
   }
+
 
   private buildZone(id: string): void {
     this.zone = id;
@@ -243,7 +250,7 @@ export class Preview {
     for (const s of this.data!.stations.filter((x) => x.zone === id)) {
       const group = new Group();
       group.position.set(s.position[0], s.position[1], 0);
-      this.addModel(group, s.model, s.modelScale ?? 1);
+      this.addModel(group, s);
       this.zoneGroup.add(group);
     }
   }

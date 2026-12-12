@@ -8,9 +8,8 @@
 // motion back. Without it (for example on a stock nightly), the backend flies the ship
 // as a placeholder, setting its position many times a second.
 
-import path from 'node:path';
-import { type EngineConnection, firstReturn } from '@common/backend';
-import type { GameData, ShipMotion, ShipType, Station, Zone } from '@freestartrader/shared';
+import { type EngineConnection, findModel, firstReturn } from '@common/backend';
+import type { GameData, Modelled, ShipMotion, ShipType, Station, Zone } from '@freestartrader/shared';
 import { ChaseFraming, MinAltitude } from '@freestartrader/shared';
 
 // Every node this game adds starts with this, so a resync can remove them all.
@@ -60,7 +59,7 @@ export class SceneMirror {
   constructor(
     private readonly engine: EngineConnection,
     private readonly data: GameData,
-    private readonly modelsDir: string,
+    private readonly modelRoots: string[],
   ) {
     this.shipStats = data.ship;
   }
@@ -111,7 +110,7 @@ export class SceneMirror {
             Rotation: [0, 0, Math.atan2(-s.position[1], -s.position[0]) + DockedViewAngle],
           },
         },
-        Renderable: this.model(s.model, s.modelScale),
+        Renderable: this.model(s),
         GUI: { Name: s.name, Path: '/Free Star Trader/Stations' },
       }]);
       if (this.engineFlight) await this.addMarker(s);
@@ -330,7 +329,7 @@ export class SceneMirror {
       Identifier: ShipNode,
       Parent: z.anchorNode,
       Transform: transform,
-      Renderable: this.model(this.data.ship.model, this.data.ship.modelScale),
+      Renderable: this.model(this.data.ship),
       GUI: { Name: this.data.ship.name, Path: '/Free Star Trader' },
     }]);
   }
@@ -339,15 +338,22 @@ export class SceneMirror {
     this.engine.call('openspace.setPropertyValueSingle', [uri, value]).catch(() => {});
   }
 
-  private model(file: string | undefined, scale = 1): object {
-    return file
-      ? {
+  /** The thing's model, else its placeholder, else axes. */
+  private model(thing: Modelled): object {
+    for (const m of [thing, thing.placeholder]) {
+      if (!m?.model) continue;
+      const found = findModel(this.modelRoots, m.model);
+      if (found) {
+        return {
           Type: 'RenderableModel',
-          GeometryFile: path.join(this.modelsDir, file),
-          ModelScale: scale,
+          GeometryFile: found,
+          ModelScale: m.modelScale ?? 1,
           LightSources: SunLight,
-        }
-      : { Type: 'RenderableCartesianAxes' };
+        };
+      }
+      console.warn(`Model ${m.model} not found in ${this.modelRoots.join(' or ')}`);
+    }
+    return { Type: 'RenderableCartesianAxes' };
   }
 
   private zone(id: string): Zone {

@@ -8,6 +8,7 @@ import {
   defaultSaveDir,
   EngineConnection,
   GameClock,
+  modelRoots,
   parseBackendArgs,
   SaveStore,
   startGameServer,
@@ -46,7 +47,8 @@ async function main(): Promise<void> {
   const engine = new EngineConnection(`ws://${args.wsAddress}:${args.wsPort}`);
   // Flight happens in real time: one simulated second per real second.
   const clock = new GameClock(engine, new Date(data.startTime), 1);
-  const scene = new SceneMirror(engine, data, path.join(gameRoot, 'assets', 'models'));
+  const models = modelRoots(gameRoot);
+  const scene = new SceneMirror(engine, data, models);
   const session = new GameSession(
     data, engine, clock, new SaveStore<GameState>(saveDir, SaveVersion, upgradeSave), scene,
   );
@@ -66,6 +68,7 @@ async function main(): Promise<void> {
     args,
     engine,
     socketPath: GameSocketPath,
+    modelRoots: models,
     malformed: { type: 'error', message: 'Malformed message' },
     onClient: (send) => {
       const removeClient = session.addClient(send);

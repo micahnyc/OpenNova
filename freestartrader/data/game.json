@@ -11,8 +11,9 @@
     "thrust": 750,
     "turnRate": 60,
     "maxSpeed": 4000,
-    "model": "courier.glb",
-    "modelScale": 1.5
+    "model": "shipmodels/coolbaseship/converted/coolbaseship.glb",
+    "modelScale": 10,
+    "placeholder": { "model": "courier.glb", "modelScale": 1.5 }
   },
   "commodities": [
     {

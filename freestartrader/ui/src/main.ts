@@ -39,7 +39,7 @@ toasts.id = 'toasts';
 /** Messages from stories, over the ship view. */
 const comms = document.createElement('section');
 comms.id = 'comms';
-/** The race picker. */
+/** The race picker, and the Credits screen. */
 const startScreen = document.createElement('section');
 startScreen.id = 'start';
 document.body.append(hud, helm, comms, startScreen, toasts);
@@ -63,6 +63,8 @@ let stories: Story[] = [];
 let engineConnected = false;
 /** The player asked for a new game and is picking a race again. */
 let picking = false;
+/** The Credits screen is open, over the start screen or the game. */
+let showingCredits = false;
 let saveSlots: string[] = [];
 let saveName = 'pilot';
 /** Set when the side panels need redrawing; the HUD redraws on every update. */
@@ -334,10 +336,36 @@ function renderComms(s: GameState): void {
     }));
 }
 
+function openCredits(open: boolean): void {
+  showingCredits = open;
+  panelsDirty = true;
+  render();
+}
+
+function renderCredits(): void {
+  const credits = data!.credits ?? [];
+  startScreen.append(
+    el('h1', {}, 'Credits'),
+    el('p', {}, 'Free Star Trader is open source, made by the OpenNova contributors. '
+      + 'Its code is MIT licensed.'),
+    ...(credits.length ? [el('p', {}, 'Models by other artists:')] : []),
+    el('ul', { className: 'credits' }, ...credits.map((c) => el('li', {},
+      c.attribution,
+      ...(c.source ? [' ', el('a', { href: c.source, target: '_blank', rel: 'noopener', textContent: 'Source' })] : []),
+      ...(c.licenseUrl ? [' · ', el('a', { href: c.licenseUrl, target: '_blank', rel: 'noopener', textContent: 'Licence' })] : []),
+    ))),
+    el('div', { className: 'stack' },
+      el('button', { textContent: 'Back', onclick: () => openCredits(false) })));
+}
+
 function renderStart(s: GameState): void {
-  startScreen.hidden = s.started && !picking;
+  startScreen.hidden = s.started && !picking && !showingCredits;
   startScreen.replaceChildren();
   if (startScreen.hidden) return;
+  if (showingCredits) {
+    renderCredits();
+    return;
+  }
   startScreen.append(
     el('h1', {}, 'Free Star Trader'),
     el('p', {}, 'Choose who you are. Everyone starts with the same ship at Meridian Station.'),
@@ -362,7 +390,8 @@ function renderStart(s: GameState): void {
       ...(s.started ? [el('button', {
         textContent: 'Back to the game',
         onclick: () => { picking = false; panelsDirty = true; render(); },
-      })] : [])));
+      })] : []),
+      el('button', { textContent: 'Credits', onclick: () => openCredits(true) })));
 }
 
 function stationPanel(s: GameState): HTMLElement {
@@ -430,7 +459,8 @@ function gamePanel(): HTMLElement {
       el('button', {
         textContent: 'New game',
         onclick: () => { picking = true; panelsDirty = true; render(); },
-      })));
+      }),
+      el('button', { textContent: 'Credits', onclick: () => openCredits(true) })));
 }
 
 function render(): void {

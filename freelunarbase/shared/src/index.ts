@@ -14,7 +14,7 @@ export interface ModuleType {
   air: number;
   /** Credits earned (positive) or paid (negative) per simulated day while online. */
   income: number;
-  /** Model file under assets/models, in metres with Y up. Without one, a label is shown. */
+  /** Model .glb, relative to OPENNOVA_ASSET_DIR or assets/models; metres, Y up. Without one, a label is shown. */
   model?: string;
 }
 

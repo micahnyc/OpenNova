@@ -1,0 +1,14 @@
+{
+  "models": [
+    {
+      "model": "shipmodels/coolbaseship/converted/coolbaseship.glb",
+      "title": "SpaceShip Fighter - Version 2 [MESHY 6]",
+      "author": "Ethan Cox",
+      "source": "https://sketchfab.com/3d-models/spaceship-fighter-version-2-meshy-6-ff69bc6de8584bb4b2d6fac0b5a1d2ed",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+      "redistributable": true,
+      "attribution": "\"SpaceShip Fighter - Version 2 [MESHY 6]\" by Ethan Cox, CC BY 4.0. Converted to glTF, with smaller textures."
+    }
+  ]
+}

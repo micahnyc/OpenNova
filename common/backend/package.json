@@ -10,7 +10,7 @@
   },
   "scripts": {
     "typecheck": "tsc -p .",
-    "test": "node --import tsx --test test/engine.test.ts"
+    "test": "node --import tsx --test test/engine.test.ts test/assets.test.ts"
   },
   "dependencies": {
     "ws": "^8.23.2"

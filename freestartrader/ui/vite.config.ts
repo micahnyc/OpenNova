@@ -16,6 +16,10 @@ export default defineConfig({
     proxy: {
       '/game': { target: 'ws://localhost:7720', ws: true },
       '/api': { target: 'http://localhost:7720' },
+      '/models': {
+        target: 'http://localhost:7720',
+        rewrite: (p) => `/freestartrader${p}`,
+      },
     },
   },
 });

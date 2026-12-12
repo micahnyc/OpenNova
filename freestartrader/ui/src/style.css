@@ -278,6 +278,13 @@ kbd {
   text-transform: uppercase;
   color: var(--accent);
 }
+.credits {
+  width: min(720px, 100%);
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+.credits a { color: var(--accent); }
 .races {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));

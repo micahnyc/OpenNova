@@ -9,6 +9,7 @@ import {
   defaultSaveDir,
   EngineConnection,
   GameClock,
+  modelRoots,
   parseBackendArgs,
   SaveStore,
   startGameServer,
@@ -51,7 +52,7 @@ async function main(): Promise<void> {
     engine,
     clock,
     new SaveStore<GameState>(saveDir, SaveVersion, upgradeSave),
-    path.join(gameRoot, 'assets', 'models'),
+    modelRoots(gameRoot),
   );
 
   startGameServer<Intent, ServerMessage>({

@@ -20,8 +20,23 @@ Thumbs.db
 # OpenSpace crash dumps
 *.dmp
 
-# Raw 3D model files are large and kept outside the repository. The finished .glb stays.
+# Models and art live in the shared folder named by OPENNOVA_ASSET_DIR, not in git (see
+# README.md). The placeholder models already committed stay, so the games work without it.
 *.obj
 *.mtl
 *.fbx
 *.stl
+*.dae
+*.ply
+*.3ds
+*.blend
+*.blend1
+*.glb
+*.gltf
+*.bin
+*/assets/**/*.png
+*/assets/**/*.jpg
+*/assets/**/*.jpeg
+*/assets/**/*.tga
+*/assets/**/*.webp
+*/assets/**/*.ktx2

@@ -3,10 +3,9 @@
 // upright with GlobeRotation (whose +y is the surface normal, glTF's up). Module types
 // with a model show it, scaled by the game's exaggeration factor; others show a label.
 
-import path from 'node:path';
 
 import type { ModuleType, PlacedModule } from '@freelunarbase/shared';
-import { type EngineConnection, firstReturn } from '@common/backend';
+import { type EngineConnection, findModel, firstReturn } from '@common/backend';
 
 // Distinct from every other node (the shared solar system uses "Kepler_"), because
 // resync removes everything with this prefix.
@@ -32,7 +31,7 @@ export class SceneMirror {
 
   constructor(
     private readonly engine: EngineConnection,
-    private readonly options: { modelsDir: string; modelScale: number },
+    private readonly options: { modelRoots: string[]; modelScale: number },
   ) {}
 
   /**
@@ -69,10 +68,14 @@ export class SceneMirror {
         UseHeightmap: true,
       },
     };
-    const renderable = type?.model
+    const file = type?.model && findModel(this.options.modelRoots, type.model);
+    if (type?.model && !file) {
+      console.warn(`Model ${type.model} not found in ${this.options.modelRoots.join(' or ')}`);
+    }
+    const renderable = file
       ? {
           Type: 'RenderableModel',
-          GeometryFile: path.join(this.options.modelsDir, type.model),
+          GeometryFile: file,
           ModelScale: this.options.modelScale,
           LightSources: [{
             Type: 'SceneGraphLightSource',

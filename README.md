@@ -54,6 +54,70 @@ npm run dev:startrader   # Free Star Trader: prints the story editor and browser
 npm test
 ```
 
+## Models and other art
+
+Art we didn't make ourselves (downloaded models, textures, images) stays out of git, in a
+shared folder, both to keep the repository small and so that we never publish files we
+don't have the rights to. Set `OPENNOVA_ASSET_DIR` to that folder, then restart your
+terminal or editor:
+
+```powershell
+setx OPENNOVA_ASSET_DIR "C:\path\to\opennova"
+```
+
+Each model has its own folder there, with the download as it came, an `info/` folder
+with its licence and source URL, and a `converted/` folder made by the converter:
+
+```
+opennova/
+  shipmodels/
+    coolbaseship/
+      <the download: FBX, OBJ, glTF, ... and its textures>
+      info/         licence.txt, url.txt
+      converted/    coolbaseship.glb
+```
+
+The games only use `.glb`. To convert models, with [Blender](https://www.blender.org/)
+4.2 or newer installed:
+
+```powershell
+npm run convert-models                                 # every new or changed model
+npm run convert-models -- shipmodels/coolbaseship      # one model
+```
+
+Free Star Trader's models have Z up and the nose along +X; Free Lunar Base's have Y up,
+glTF's usual direction. Save a model's settings in its `info/convert.json`, such as
+`{ "zUp": true, "turn": 180 }` for a ship whose nose points along -X, and every later
+conversion uses them; `--z-up`, `--turn` and `--max-texture` on the command line
+override them. Textures are scaled down to 2048 pixels unless `--max-texture` says
+otherwise. See
+[common/scripts/models/convert_to_glb.py](common/scripts/models/convert_to_glb.py).
+
+In the game's data, a `model` is a path relative to `OPENNOVA_ASSET_DIR`, such as
+`shipmodels/coolbaseship/converted/coolbaseship.glb`, or the name of a placeholder in the
+game's own `assets/models/` folder. Those are ours, made by the scripts in the game's
+`scripts/models/`. Give a model from the shared folder a `placeholder` of our own, so the
+game still looks right without the shared folder:
+
+```json
+"model": "shipmodels/coolbaseship/converted/coolbaseship.glb",
+"modelScale": 10,
+"placeholder": { "model": "courier.glb", "modelScale": 1.5 }
+```
+
+A model that isn't found at all is drawn as a set of axes and logged by the backend.
+
+### Credits
+
+Every model from the shared folder needs a credit. After using a new one, run
+`npm run credits`: it reads the model folder's `info/licence.txt` and `url.txt` and
+writes the game's `data/credits.json`, which the game's Credits screen shows. Commit
+that file with the data change. `npm test` fails if a model has no credit, or if its
+licence doesn't let us share it in an open-source game (non-commercial, no-derivatives
+and store licences such as CGTrader's Royalty Free). Creative Commons Attribution and
+CC0 are fine. If a credit needs correcting by hand, for instance after the artist gives
+permission, edit it in `credits.json` and add `"edited": true` so the script keeps it.
+
 ## License
 
 Code is MIT (see [LICENSE](LICENSE)). Content files carry their own licenses, recorded per file or per folder.

@@ -12,7 +12,20 @@ export * from './story.js';
 
 // ---- Game data (data/*.json) ----
 
-export interface ShipType {
+/** A model to draw. Without one, a set of axes is drawn. */
+export interface Modelled {
+  /** Model .glb, relative to OPENNOVA_ASSET_DIR or assets/models; metres, Z up, nose along +X. */
+  model?: string;
+  /** Size multiplier for the model. */
+  modelScale?: number;
+  /**
+   * Drawn instead when the model isn't found, as on computers without the shared asset
+   * folder: one of the game's own models in assets/models.
+   */
+  placeholder?: { model: string; modelScale?: number };
+}
+
+export interface ShipType extends Modelled {
   id: string;
   name: string;
   /** Cargo space, in tonnes. */
@@ -23,10 +36,6 @@ export interface ShipType {
   turnRate: number;
   /** Top speed, m/s. */
   maxSpeed: number;
-  /** Model file under assets/models, metres, Z up, nose along +X. */
-  model?: string;
-  /** Size multiplier for the model. */
-  modelScale?: number;
 }
 
 export interface Commodity {
@@ -43,7 +52,8 @@ export interface MarketPrice {
   sell: number;
 }
 
-export interface Station {
+/** Stations are built big to fly around. */
+export interface Station extends Modelled {
   id: string;
   name: string;
   description: string;
@@ -51,9 +61,18 @@ export interface Station {
   /** Position on the zone's flight plane, metres from the planet's centre. */
   position: [number, number];
   market: Record<string, MarketPrice>;
-  model?: string;
-  /** Size multiplier for the model; stations are built big to fly around. */
-  modelScale?: number;
+}
+
+/** Art the game uses that we didn't make; see npm run credits. */
+export interface Credit {
+  model: string;
+  title: string | null;
+  author: string | null;
+  source: string | null;
+  license: string;
+  licenseUrl: string | null;
+  redistributable: boolean;
+  attribution: string;
 }
 
 /** A local flight area around one body: a flat plane through its centre. */
@@ -109,6 +128,8 @@ export interface GameData {
   commodities: Commodity[];
   stations: Station[];
   zones: Zone[];
+  /** Who made the art the game uses, from data/credits.json, for the Credits screen. */
+  credits?: Credit[];
   /** How close to a station's centre a ship must be to dock, metres. */
   dockingRange: number;
   /** How slow a ship must be moving to dock, m/s. */
