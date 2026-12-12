@@ -74,6 +74,14 @@ Rebuild (on a Mac with `common/scripts/build-mac.sh --refetch`), check that the 
 then commit. If a new OpenSpace breaks `module/gameengine`, fix the module in the same
 commit, or stay on the old version.
 
+On Windows, the first build after a move rebuilds most vcpkg libraries. If linking then
+fails with `cannot open file` for a `.lib` that has a slightly different name in
+`engine/OpenSpace/build/windows-msvc/vcpkg_installed/`, the build folder still remembers
+the old OpenSpace's library names: delete `engine/OpenSpace/build/windows-msvc/CMakeCache.txt`
+and build again. If the compiler runs out of memory (`C1060`, `C3859`), build with fewer
+jobs: `cmake --build --preset windows-msvc-relwithdebinfo --target OpenSpace --parallel 4`
+in `engine/OpenSpace`.
+
 ## Running
 
 ```powershell
