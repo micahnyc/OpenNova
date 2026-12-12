@@ -68,6 +68,23 @@ no restart.
 - Never commit to or rewrite another person's branch without asking them.
 - Before committing code, run `npm run typecheck` and `npm test`.
 
+## Keeping token use down
+
+- Never search, list or measure inside `engine/OpenSpace`, `engine/openspace-mac-port`,
+  `node_modules/`, `build/` or `dist/` unless the task is engine work. They are huge, and
+  even `du` on them is slow. Our own code is about 170 files: search with
+  `git ls-files` or Grep scoped to `freestartrader/`, `freelunarbase/`, `common/` or
+  `module/`.
+- Don't read binary or generated files: `*.glb`, `*.blend`, images, `*.dmp` crash dumps,
+  `package-lock.json`.
+- `notes/architecture-proposal.md` is long (about 11k tokens). Grep its `##` headings and
+  read only the section needed. `docs/index.html` (the status page) is about 6k tokens, so
+  edit it in place rather than rereading it whole.
+- For story work, read `freestartrader/README.md` and `freestartrader/shared/src/story.ts`
+  first. They are usually enough, without exploring the backend.
+- Run long commands like `npm test` and builds with quiet output, or filter to the
+  failures, rather than pasting full logs.
+
 Building OpenSpace itself is only needed for engine work, and is slow the first time. On
 Windows use `common/scripts/build.ps1`; on Apple silicon Macs `common/scripts/build-mac.sh`,
 which uses the unofficial mac port in `engine/openspace-mac-port`. `engine/OpenSpace` stays
