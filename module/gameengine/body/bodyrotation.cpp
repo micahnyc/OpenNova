@@ -26,6 +26,7 @@
 
 #include <modules/gameengine/body/bodytranslation.h>
 #include <openspace/documentation/documentation.h>
+#include <openspace/query/query.h>
 #include <openspace/util/updatestructures.h>
 #include <glm/gtc/matrix_transform.hpp>
 #include <cmath>
@@ -34,6 +35,13 @@ namespace {
     // Faces the node toward the heading of the BodyTranslation on the same node, turning
     // about the parent's z axis. See the GameEngine module.
     struct [[codegen::Dictionary(BodyRotation)]] Parameters {
+        // Identifier of the scene graph node whose BodyTranslation sets the heading.
+        // Without it, the BodyTranslation on this node.
+        std::optional<std::string> body [[codegen::identifier()]];
+
+        // Turns by minus the heading, undoing the turn of a parent that faces the same
+        // body's heading.
+        std::optional<bool> inverse;
     };
 } // namespace
 #include "bodyrotation_codegen.cpp"
@@ -47,7 +55,9 @@ Documentation BodyRotation::Documentation() {
 BodyRotation::BodyRotation(const Dictionary& dictionary)
     : Rotation(dictionary)
 {
-    codegen::bake<Parameters>(dictionary);
+    const Parameters p = codegen::bake<Parameters>(dictionary);
+    _body = p.body.value_or("");
+    _inverse = p.inverse.value_or(false);
 }
 
 void BodyRotation::setOwnerNode(SceneGraphNode* node) {
@@ -55,11 +65,13 @@ void BodyRotation::setOwnerNode(SceneGraphNode* node) {
 }
 
 glm::dmat3 BodyRotation::matrix(const UpdateData&) const {
-    const BodyTranslation* body = BodyTranslation::of(_owner);
+    // Looked up every frame: the body's node can be removed and added again.
+    const SceneGraphNode* node = _body.empty() ? _owner : sceneGraphNode(_body);
+    const BodyTranslation* body = BodyTranslation::of(node);
     if (!body) {
         return glm::dmat3(1.0);
     }
-    const double h = body->heading();
+    const double h = _inverse ? -body->heading() : body->heading();
     const double c = std::cos(h);
     const double s = std::sin(h);
     // Column-major: rotation by h about z

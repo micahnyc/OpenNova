@@ -27,6 +27,8 @@
 
 #include <openspace/scene/rotation.h>
 
+#include <string>
+
 namespace openspace {
 
 class SceneGraphNode;
@@ -34,6 +36,10 @@ class SceneGraphNode;
 /**
  * Turns a node about its parent's z axis to face the heading of the BodyTranslation on
  * the same node, so a model with its nose along +x points where the body is heading.
+ *
+ * With `Body`, it follows the BodyTranslation on that node instead. With `Inverse`, it
+ * turns the other way: on a child of a node turned by a BodyRotation, that undoes the
+ * parent's turn, so the child moves with the body but keeps its grandparent's axes.
  */
 class BodyRotation : public Rotation {
 public:
@@ -46,6 +52,9 @@ public:
 
 private:
     SceneGraphNode* _owner = nullptr;
+    /** Identifier of the node with the BodyTranslation; empty for the owner. */
+    std::string _body;
+    bool _inverse = false;
 };
 
 } // namespace openspace
