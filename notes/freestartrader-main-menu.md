@@ -91,3 +91,8 @@ When a game is already active, opening the in-game Game panel must continue to o
 - Changing race definitions, starting credits, starting location, or game rules.
 - Save format changes or adding metadata the backend does not currently provide.
 - A broad UI redesign or new art production beyond using existing assets and styling.
+
+
+## New Game prologue
+
+New Game opens the opening narrative before race selection. Continue opens the existing race picker; Back returns to the main menu. The narrative copy lives in `freestartrader/ui/src/prologue.ts` so it can be revised independently of the UI.
