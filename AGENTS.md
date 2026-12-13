@@ -8,6 +8,8 @@ Before proposing or changing code, read the relevant project documentation and i
 - `CLAUDE.md`: detailed repository workflow and important project-specific rules. Keep your work consistent with it; it contains operational guidance that applies regardless of which AI tool is being used.
 - `notes/architecture-proposal.md`: architectural rationale and design decisions. It is a proposal/history, not proof that every proposed feature is implemented.
 - `notes/openspace-patches.md`: rules for patches to upstream OpenSpace.
+- `notes/roadmap.md`: shared high-level milestones and current priorities; consult when planning work.
+- `notes/dev-log.md`: concise record of meaningful progress and findings; consult when continuing related work.
 - `freestartrader/README.md`: Free Star Trader structure and story-authoring workflow.
 - `freelunarbase/CLAUDE.md` and `freelunarbase/NOTES.md`: Free Lunar Base-specific rules and plans.
 
