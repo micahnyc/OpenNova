@@ -56,7 +56,9 @@ For a patch in `engine/patches/`, follow OpenSpace's own contributor rules as we
 GitHub is the shared record. Chat and local notes don't replace committed docs.
 
 - **Use a feature branch** (for example `docs/...`, `startrader/...`) for every change,
-  not `main`, unless the user asks otherwise. Merge to `main` when the work is ready.
+  not `main`, unless the user asks otherwise. Merge to `main` when the work is ready,
+  then delete the branch, locally and on GitHub, if it has no commits left beyond `main`
+  (only your own or the user's branches).
   A change only to Markdown files (`*.md`) or to `docs/` needs no branch: commit it on
   `main`. The other rules still apply, such as asking before pushing.
 - When a task touches shared work (files someone else may be changing, a feature in
