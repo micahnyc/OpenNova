@@ -13,7 +13,7 @@ const run = (cam: ChaseCamera, seconds: number, heading: number) => {
 };
 
 test('the camera starts behind and above the ship, looking ahead of it', () => {
-  const { eye, target } = new ChaseCamera().step(1 / 60, 0);
+  const { eye, target } = new ChaseCamera({ ...F, raise: 0 }).step(1 / 60, 0);
   close(eye, [-F.distance, 0, F.height]);
   close(target, [F.lookAhead, 0, 0]);
 });
@@ -94,4 +94,42 @@ test('the camera never goes over the top or far under the plane', () => {
   cam.overhead = false;
   cam.drag(0, -10_000);
   assert.ok(run(cam, 5, 0).eye[2] > -0.2 * F.distance);
+});
+
+/** Degrees the ship is above the middle of the view, seen from `eye` looking at `target`. */
+const shipAboveMiddle = ({ eye, target }: { eye: Vec3; target: Vec3 }) => {
+  const pitch = (v: Vec3) => Math.atan2(v[2], Math.hypot(v[0], v[1]));
+  const toShip = eye.map((v) => -v) as Vec3;
+  const toTarget = target.map((v, i) => v - eye[i]!) as Vec3;
+  return (pitch(toShip) - pitch(toTarget)) * 180 / Math.PI;
+};
+
+test('behind the ship, the view tilts down so the ship sits above the HUD', () => {
+  const plain = shipAboveMiddle(new ChaseCamera({ ...F, raise: 0 }).step(1 / 60, 0));
+  const raised = shipAboveMiddle(new ChaseCamera().step(1 / 60, 0));
+  assert.ok(Math.abs(raised - plain - F.raise) < 1e-6, `${plain} -> ${raised}`);
+  const cam = new ChaseCamera();
+  cam.overhead = true;
+  close(cam.step(1 / 60, 0).target, [0, 0, 0]);
+});
+
+test('dragged off the tail, the camera turns round the ship itself', () => {
+  const cam = new ChaseCamera({ ...F, raise: 0 });
+  cam.step(1 / 60, 0);
+  cam.startDrag();
+  cam.drag(-300, 0);
+  close(run(cam, 5, 0).target, [0, 0, 0], 1e-2);
+});
+
+test('the overhead view has its own zoom limits, in metres from the ship', () => {
+  const cam = new ChaseCamera();
+  cam.overhead = true;
+  const distance = () => Math.hypot(...run(cam, 5, 0).eye);
+  cam.wheel(100);
+  assert.ok(Math.abs(distance() - F.overheadMinDistance) < 1e-3);
+  cam.wheel(-100);
+  assert.ok(Math.abs(distance() - F.overheadMaxDistance) < 1e-3);
+  // The first step back from the limit moves the camera at once.
+  cam.wheel(1);
+  assert.ok(distance() < F.overheadMaxDistance - 1);
 });

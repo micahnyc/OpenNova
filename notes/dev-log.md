@@ -6,6 +6,18 @@ has the details; this is not a list of commits. Newest first.
 For the roadmap and tasks, see [`roadmap.md`](roadmap.md). For how AI tools and people
 work together here, see [`../AGENTS.md`](../AGENTS.md).
 
+## 2026-12-13: Slow shutdown at the Moon
+
+- Closing OpenSpace can hang for minutes after "Finished deinitializing: Moon". A thread
+  snapshot (cdb, attached non-invasively) showed the main thread joining a globebrowsing
+  tile thread that was still downloading a Kaguya tile through its `.vrt` wrapper.
+  Shutdown waits only for the tile in progress, so one tile is taking that long.
+  Likely cause, not yet proven: the `.vrt` turns one tile into many small server
+  requests.
+- All Moon `.wms` layer files now have a 5-second `<Timeout>`, which did not cure it,
+  and Free Star Trader turns on OpenSpace's MRF tile cache in `common/config/games.cfg`,
+  which makes it rarer. Next step: try Kaguya without the `.vrt` wrapper.
+
 ## 2026-12-12: Contributor guidance, roadmap and decision records
 
 - `AGENTS.md` is the shared guide for AI tools and contributors; `CLAUDE.md` imports it

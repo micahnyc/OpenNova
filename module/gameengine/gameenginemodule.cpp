@@ -113,6 +113,16 @@ namespace {
         .defaults = { .value = 60.0, .minMax = { -1e9, 1e9 } }
     };
 
+    constexpr DoublePropertyInfo ChaseRaiseInfo = {
+        .identifier = "ChaseRaise",
+        .name = "Chase raise",
+        .description = "Tilts the view down by this many degrees, so the chased node "
+            "sits higher on the screen, clear of anything along the bottom. Only behind "
+            "the node: it fades out in the overhead view. Changes ease in.",
+        .visibility = Visibility::User,
+        .defaults = { .value = 0.0, .minMax = { -45.0, 45.0 } }
+    };
+
     constexpr DoublePropertyInfo ChaseOrbitInfo = {
         .identifier = "ChaseOrbit",
         .name = "Chase orbit",
@@ -165,6 +175,25 @@ namespace {
             "degrees. 90 would be straight down; a little less shows some depth.",
         .visibility = Visibility::User,
         .defaults = { .value = 75.0, .minMax = { 0.0, 88.0 } }
+    };
+
+    constexpr DoublePropertyInfo OverheadMinDistanceInfo = {
+        .identifier = "OverheadMinDistance",
+        .name = "Overhead min distance",
+        .description = "The closest the wheel zooms the overhead camera to the chased "
+            "node, in meters, in place of the zoom's own limit. 0 keeps that limit.",
+        .visibility = Visibility::User,
+        .defaults = { .value = 0.0, .minMax = { 0.0, 1e12 } }
+    };
+
+    constexpr DoublePropertyInfo OverheadMaxDistanceInfo = {
+        .identifier = "OverheadMaxDistance",
+        .name = "Overhead max distance",
+        .description = "The furthest the wheel zooms the overhead camera from the "
+            "chased node, in meters, in place of the zoom's own limit. 0 keeps that "
+            "limit.",
+        .visibility = Visibility::User,
+        .defaults = { .value = 0.0, .minMax = { 0.0, 1e12 } }
     };
 
     constexpr DoublePropertyInfo ChaseSmoothingInfo = {
@@ -241,6 +270,10 @@ namespace {
     constexpr double MaxElevation = glm::radians(88.0);
     // Longer frames than this are a hitch, or a pause: snap rather than ease
     constexpr double MaxEaseStep = 0.5;
+    // Swung this far off the node's tail, the camera looks at the node itself rather
+    // than ahead of it, so it turns round the node's middle. The change is gradual, and
+    // flat near the tail, so small drags there don't shake the view
+    constexpr double LookAheadFadeAngle = glm::radians(45.0);
 
     // An angle's equivalent in [-pi, pi]
     double wrapAngle(double a) {
@@ -258,12 +291,15 @@ GameEngineModule::GameEngineModule()
     , _chaseDistance(ChaseDistanceInfo)
     , _chaseHeight(ChaseHeightInfo)
     , _chaseLookAhead(ChaseLookAheadInfo)
+    , _chaseRaise(ChaseRaiseInfo)
     , _chaseOrbit(ChaseOrbitInfo)
     , _chaseTilt(ChaseTiltInfo)
     , _chaseZoom(ChaseZoomInfo)
     , _chaseOverhead(ChaseOverheadInfo)
     , _overheadDistance(OverheadDistanceInfo)
     , _overheadElevation(OverheadElevationInfo)
+    , _overheadMinDistance(OverheadMinDistanceInfo)
+    , _overheadMaxDistance(OverheadMaxDistanceInfo)
     , _chaseSmoothing(ChaseSmoothingInfo)
     , _chaseSnap(ChaseSnapInfo)
     , _chaseMouse(ChaseMouseInfo)
@@ -277,12 +313,15 @@ GameEngineModule::GameEngineModule()
     addProperty(_chaseDistance);
     addProperty(_chaseHeight);
     addProperty(_chaseLookAhead);
+    addProperty(_chaseRaise);
     addProperty(_chaseOrbit);
     addProperty(_chaseTilt);
     addProperty(_chaseZoom);
     addProperty(_chaseOverhead);
     addProperty(_overheadDistance);
     addProperty(_overheadElevation);
+    addProperty(_overheadMinDistance);
+    addProperty(_overheadMaxDistance);
     addProperty(_chaseSmoothing);
     _chaseSnap.onChange([this]() { _chase.snap = true; });
     addProperty(_chaseSnap);
@@ -408,12 +447,24 @@ bool GameEngineModule::chaseMouseWheel(double delta) {
         return false;
     }
     // Wheel away from you moves in
-    _chaseZoom = std::clamp(
-        _chaseZoom.value() * std::pow(ZoomPerStep, -delta),
-        MinMouseZoom,
-        MaxMouseZoom
-    );
+    _chaseZoom = clampZoom(clampZoom(_chaseZoom.value()) * std::pow(ZoomPerStep, -delta));
     return true;
+}
+
+double GameEngineModule::clampZoom(double zoom) const {
+    double lo = MinMouseZoom;
+    double hi = MaxMouseZoom;
+    const double distance = _overheadDistance.value();
+    if (_chaseOverhead && distance > 0.0) {
+        if (_overheadMinDistance.value() > 0.0) {
+            lo = _overheadMinDistance.value() / distance;
+        }
+        if (_overheadMaxDistance.value() > 0.0) {
+            hi = _overheadMaxDistance.value() / distance;
+        }
+        hi = std::max(lo, hi);
+    }
+    return std::clamp(zoom, lo, hi);
 }
 
 void GameEngineModule::updateChaseCamera() {
@@ -467,9 +518,11 @@ void GameEngineModule::updateChaseCamera() {
 
     const double orbit = glm::radians(_chaseOrbit.value());
     const double tilt = glm::radians(_chaseTilt.value());
-    const double zoom = _chaseZoom.value();
+    // Each view keeps to its own limits; the wheel's zoom carries between them
+    const double zoom = clampZoom(_chaseZoom.value());
     const double overhead = _chaseOverhead ? 1.0 : 0.0;
     const double lookAheadWanted = _chaseLookAhead.value();
+    const double raiseWanted = glm::radians(_chaseRaise.value());
 
     ChaseState& s = _chase;
     if (s.snap || s.node != node || s.parent != parent || dt > MaxEaseStep) {
@@ -483,6 +536,7 @@ void GameEngineModule::updateChaseCamera() {
             .zoom = zoom,
             .overhead = overhead,
             .lookAhead = lookAheadWanted,
+            .raise = raiseWanted,
             .snap = false,
             .returning = false
         };
@@ -503,6 +557,7 @@ void GameEngineModule::updateChaseCamera() {
         s.zoom += (zoom - s.zoom) * k;
         s.overhead += (overhead - s.overhead) * k;
         s.lookAhead += (lookAheadWanted - s.lookAhead) * k;
+        s.raise += (raiseWanted - s.raise) * k;
     }
 
     // Behind the node, or south of it looking north so +y is at the top of the screen
@@ -520,7 +575,10 @@ void GameEngineModule::updateChaseCamera() {
     const double chaseRange = std::hypot(_chaseDistance.value(), _chaseHeight.value());
     const double range =
         glm::mix(chaseRange, _overheadDistance.value(), s.overhead) * s.zoom;
-    const double lookAhead = s.lookAhead * (1.0 - s.overhead);
+    const double offAngle =
+        std::min(1.0, std::hypot(s.orbit, s.tilt) / LookAheadFadeAngle);
+    const double offTail = offAngle * offAngle * (3.0 - 2.0 * offAngle);
+    const double lookAhead = s.lookAhead * (1.0 - s.overhead) * (1.0 - offTail);
 
     const auto onPlane = [&](double x, double y, double z) {
         return planeX * x + planeY * y + planeUp * z;
@@ -536,9 +594,15 @@ void GameEngineModule::updateChaseCamera() {
         lookAhead * std::sin(s.heading),
         0.0
     );
+    // Tilting the view down raises the node on the screen
+    const double raise = s.raise * (1.0 - s.overhead);
+    const glm::dvec3 ahead = glm::normalize(target - eye);
+    const glm::dvec3 right = glm::normalize(glm::cross(ahead, planeUp));
+    const glm::dvec3 up = glm::cross(right, ahead);
+    const glm::dvec3 view = ahead * std::cos(raise) - up * std::sin(raise);
     camera->setPose({
         .position = eye,
-        .rotation = lookAtQuaternion(eye, target, planeUp)
+        .rotation = lookAtQuaternion(eye, eye + view, planeUp)
     });
 }
 

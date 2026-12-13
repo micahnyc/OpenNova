@@ -223,6 +223,7 @@ export class Preview {
       // Arrived: the chase camera takes over, looking at the ship, then looks ahead.
       this.leaving = null;
       this.chase.lookAhead = 0;
+      this.chase.raise = 0;
       this.chase.snap();
       this.arriving = true;
     }
@@ -434,6 +435,7 @@ export class Preview {
       if (this.arriving) {
         this.arriving = false;
         this.chase.lookAhead = ChaseFraming.lookAhead;
+        this.chase.raise = ChaseFraming.raise;
       }
       this.camera.position.set(...eye);
       this.camera.lookAt(...target);
