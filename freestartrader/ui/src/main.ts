@@ -29,6 +29,7 @@ import {
   systemOfZone,
 } from '@freestartrader/shared';
 import type { Preview } from './preview.js';
+import { prologueParagraphs } from './prologue.js';
 import './style.css';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -77,11 +78,11 @@ let mapView: MapView = 'off';
 let galaxy: GalaxyView | null = null;
 /** The player asked for a new game and is picking a race again. */
 let picking = false;
-type StartView = 'menu' | 'races' | 'load' | 'options';
+type StartView = 'menu' | 'prologue' | 'races' | 'load' | 'options';
 /** The title-screen subview; the race picker is reached through New Game. */
 let startView: StartView = 'menu';
-/** Where to return when backing out of race selection opened from an active game. */
-let pickerReturnTo: 'menu' | 'game' = 'menu';
+/** Where to return when backing out of race selection. */
+let pickerReturnTo: 'menu' | 'game' | 'prologue' = 'menu';
 /** The Credits screen is open, over the start screen or the game. */
 let showingCredits = false;
 let saveSlots: string[] = [];
@@ -485,10 +486,12 @@ function renderCredits(): void {
 }
 
 function backToStartMenu(): void {
+  picking = false;
   if (pickerReturnTo === 'game' && state?.started) {
-    picking = false;
+    // The in-game race picker returns to the running game.
+  } else if (pickerReturnTo === 'prologue') {
+    startView = 'prologue';
   } else {
-    picking = false;
     startView = 'menu';
   }
   panelsDirty = true;
@@ -514,6 +517,23 @@ function renderStart(s: GameState): void {
     textContent: 'Credits',
     onclick: () => openCredits(true),
   });
+
+  if (startView === 'prologue') {
+    startScreen.append(
+      el('div', { className: 'start-content prologue' },
+        el('div', { className: 'menu-kicker' }, 'FREE STAR TRADER // THE KNOWN REACH'),
+        el('h1', {}, 'A Galaxy Held Together by Trade'),
+        ...prologueParagraphs.map((paragraph) => el('p', { className: 'prologue-paragraph' }, paragraph)),
+        el('div', { className: 'menu-footer' },
+          backButton(),
+          el('button', {
+            className: 'menu-button primary prologue-continue',
+            textContent: 'Continue',
+            onclick: () => { startView = 'races'; panelsDirty = true; render(); },
+          }),
+          creditsButton())));
+    return;
+  }
 
   if (startView === 'races') {
     startScreen.append(
@@ -576,9 +596,9 @@ function renderStart(s: GameState): void {
           className: 'menu-button primary',
           textContent: 'New Game',
           onclick: () => {
-            pickerReturnTo = 'menu';
+            pickerReturnTo = 'prologue';
             picking = false;
-            startView = 'races';
+            startView = 'prologue';
             panelsDirty = true;
             render();
           },
