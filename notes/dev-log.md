@@ -36,3 +36,14 @@ contributor rules, see [`../AGENTS.md`](../AGENTS.md).
   that have not been written as patches.
 
 No code tests or builds were run for these documentation-only tracking files.
+
+
+## 2026-12-12 — Project decision records and issue templates
+
+- Added an ADR index, writing template and two initial accepted records for the hybrid
+  game architecture and real astronomical geography. These record decisions already
+  stated in the architecture proposal; they do not claim all planned capabilities exist.
+- Added GitHub issue forms for bug reports, feature requests and engineering tasks, plus
+  issue-template configuration linking contributors to project documentation.
+- Updated `AGENTS.md` to direct contributors to the ADR process and issue templates.
+- These are project setup and documentation changes; no application code or tests changed.
