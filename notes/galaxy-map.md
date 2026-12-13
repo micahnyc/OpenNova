@@ -39,12 +39,25 @@ Decisions are marked with who made them and when. Untested assumptions are marke
   - Nodes for the systems visited, joined by `RenderableNodeLine`s, draw the ship's
     route on the map.
 
+- **Shown like a hologram** (Micah, 12 Dec 2026): the map is off during flight and the
+  player toggles it on, for example when plotting a jump.
+- **Size** (Micah, 12 Dec 2026): about 100 m across or bigger, several times the length
+  of the ship (ships are 15–40 m). Sizes to be tried in play.
+- **Revealed by exploring** (Micah, 12 Dec 2026): the map shows only systems within jump
+  range (25 ly) of a system the player has visited. More appear as they explore. At the
+  start that is the systems within 25 ly of Sol.
+- **Galaxy context** (Micah, 12 Dec 2026): local stars only, with an arrow pointing to
+  the galactic centre. No zoomed-out Milky Way level.
+
 ## What OpenSpace already gives us
 
 Checked by reading OpenSpace's code, not yet tried in the engine:
 
 - `RenderableStars` positions stars through its node's transform, scale included, so a
   scaled node attached to the ship shrinks the whole star field and moves it with the ship.
+- When its file setting changes, it loads the new file. So revealing stars can work by
+  the backend writing a new star file (under a new name, since OpenSpace caches loaded
+  files) and pointing the map's star node at it.
 - It reads `.csv` as well as `.speck` star files, so a script of ours can write the star
   file: positions, plus colour and brightness from each star's temperature and size.
 - `RenderableNodeLine` draws a line between two scene graph nodes, so each leg of the
@@ -53,9 +66,8 @@ Checked by reading OpenSpace's code, not yet tried in the engine:
 ## Things that need care
 
 1. **Scale.** The Milky Way is about 100,000 ly across, and our map covers about 170 ly
-   of it. One scale can't show both, so the map shows the local stars, perhaps with
-   a marker for the direction of the galactic centre and the galactic plane, or it has
-   two zoom levels. Open question.
+   of it. One scale can't show both, so the map shows only the local stars, with an
+   arrow to the galactic centre (decided above).
 2. **Star size on a small map.** The star renderer sizes each star by its brightness and
    distance from the camera, tuned for real distances. Shrunk to a map a few metres
    across, stars may come out too big or too small. Its size settings can probably
@@ -69,13 +81,8 @@ Checked by reading OpenSpace's code, not yet tried in the engine:
 
 ## Open questions
 
-- When does the map show: always beside the ship, or opened like a hologram when
-  plotting a jump? How big is it next to the ship (ships are 15–40 m)?
-- Does the player see all 414 reachable systems from the start, or only those within
-  jump range of somewhere they have been, revealed as they explore?
-- Galaxy context: local stars with a galactic-centre marker, or a second, zoomed-out
-  level with the whole Milky Way?
 - Stars without known planets as stepping stones, to connect the 691 cut-off systems?
+- The map's exact size, to be tried in play.
 
 ## Later layers
 
