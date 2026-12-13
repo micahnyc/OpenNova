@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Free Star Trader: project status</title>
-  <meta name="description" content="Status of Free Star Trader and Free Lunar Base: what is decided, what is open, what is built and what is next.">
+  <meta name="description" content="Status of Free Star Trader: what is decided, what is open, what is built and what is next.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="top">
     <div class="wrap">
-      <p class="eyebrow">Project status · updated 12 Dec 2026</p>
+      <p class="eyebrow">Project status · updated 12 Dec 2026, 8:39 pm ET</p>
       <h1>Free Star Trader</h1>
-      <p class="lede">Where Micah and Jamie check in: what is decided, what is still open, what is built and what comes next. Free Lunar Base, the engine test game, is at the bottom.</p>
+      <p class="lede">Where Micah and Jamie check in: what is decided, what is still open, what is built and what comes next.</p>
       <nav class="jump">
         <a href="#glance">At a glance</a>
         <a href="#decided">Decided</a>
@@ -20,7 +20,6 @@
         <a href="#built">Built</a>
         <a href="#next">To build</a>
         <a href="#screenshots">Screenshots</a>
-        <a href="#lunar">Free Lunar Base</a>
         <a href="#sources">Sources</a>
       </nav>
     </div>
@@ -33,11 +32,11 @@
         <article>
           <h3>Current milestone</h3>
           <p class="big">Milestone 2</p>
-          <p>Fighting and a real economy. Milestone 1 (one ship, one system, one trade) was finished on 12 Dec.</p>
+          <p>Travel between the stars. Milestone 1 (one ship, one system, one trade) was finished on 12 Dec.</p>
         </article>
         <article>
           <h3>Next up</h3>
-          <p>Weapons and AI pilots. Just finished: the jump transition, and a check that a fresh clone builds with one script.</p>
+          <p>Our own jump camera, then the galaxy map. Just finished: the jump transition, and a check that a fresh clone builds with one script.</p>
         </article>
         <article>
           <h3>Biggest open question</h3>
@@ -55,7 +54,8 @@
     </section>
 
     <section class="wrap" id="decided">
-      <h2>Decided</h2>
+      <details class="fold">
+      <summary><h2>Decided</h2></summary>
       <p class="note">Each decision says who made it and when. Most come from the <a href="https://github.com/micahnyc/OpenNova/blob/main/notes/architecture-proposal.md">architecture notes</a> and Jamie's <a href="https://github.com/micahnyc/OpenNova/blob/notes/game-flowchart/notes/game-design-flow.md">game design notes</a>.</p>
 
       <div class="groups">
@@ -65,6 +65,7 @@
             <li><strong>Free Star Trader is an RPG, not a 4X game.</strong> The player is one character with a ship, growing through skills, gear, reputation, faction standing and story. No colonies, settlements, populations, empires, conquest, tribute or governing. <span class="meta">Micah, 12 Dec</span></li>
             <li><strong>In Free Star Trader a base is a personal home</strong>, like a house in Skyrim: somewhere to keep things and come back to, not something to grow or manage. <span class="meta">Micah, 12 Dec</span></li>
             <li><strong>The home is a hangar and living quarters.</strong> You have one home, and you can move it to another station or zone. Inside, you park your ship and fly a small drone around. The hangar holds the ships you own; ships too big to fit, like 100 m+ freighters, dock outside. The living quarters display keepsakes you've collected, and every photo you take goes into an album there, from which you choose what hangs on the wall. <span class="meta">Micah, 12 Dec</span></li>
+            <li><strong>Owning several ships.</strong> Some stations have a shipyard where you can buy ships. A ship you buy is delivered to your hangar, and you keep flying the one you came in. To switch ships, or to store one, you go back to your hangar. <span class="meta">Micah, 12 Dec</span></li>
             <li><strong>Factions gain and lose power in the background</strong>; the player affects them but doesn't run them. <span class="meta">Micah, 12 Dec</span></li>
             <li><strong>Free Lunar Base will become a base-building game</strong> on the Moon, in the spirit of the old Moonbase and SimCity. It is a separate game, so the RPG rules don't apply to it. <span class="meta">Micah, 12 Dec</span></li>
             <li><strong>Windows, macOS and Linux.</strong> macOS through Dave Pentecost's unofficial port of OpenSpace for Apple silicon. Every platform builds the same OpenSpace version: the one the mac port uses. <span class="meta">Micah, 12 Dec</span></li>
@@ -144,10 +145,12 @@
           <li>The "strategic layer" where the player runs an empire, research and fleets on the galaxy map.</li>
         </ul>
       </div>
+      </details>
     </section>
 
     <section class="wrap" id="open">
-      <h2>Open questions</h2>
+      <details class="fold">
+      <summary><h2>Open questions</h2></summary>
       <p class="note">Gathered from both sets of notes. Numbers in brackets are the question numbers in the design notes.</p>
 
       <div class="groups">
@@ -156,7 +159,6 @@
           <ul class="items">
             <li><strong>Colonization races.</strong> Hearthwrights, Seedborn and Stonemasons are built around bases and outposts. Do they get new pluses, or are they replaced?</li>
             <li><strong>The home.</strong> What does it do besides storage, for example repairs? Can it be attacked, does it need upkeep, and how and how often can you move it? (2, 5h)</li>
-            <li><strong>Owning several ships.</strong> The game has one ship now. How do you buy, store and switch between ships for the hangar?</li>
             <li><strong>Keepsakes and photos.</strong> Which items count as keepsakes (mission rewards, rare finds), and how do stories hand them out? Photos need a button in the game that saves the current view.</li>
             <li><strong>Opening turn.</strong> Which of the 35 starting options survive once bases, outposts and expansion are gone? (5f)</li>
             <li><strong>The galaxy in the background.</strong> How much does it change without you, and how does the player see it: news, prices, who is hostile where? (3)</li>
@@ -193,10 +195,12 @@
           </ul>
         </div>
       </div>
+      </details>
     </section>
 
     <section class="wrap" id="built">
-      <h2>Built</h2>
+      <details class="fold">
+      <summary><h2>Built</h2></summary>
 
       <div class="groups">
         <div class="group">
@@ -243,17 +247,30 @@
           </ul>
         </div>
       </div>
+      </details>
     </section>
 
     <section class="wrap" id="next">
       <h2>To build</h2>
       <ol class="roadmap">
         <li class="current">
-          <h3>Milestone 2: fighting and a real economy <span class="tag progress">Next</span></h3>
+          <h3>Milestone 2: travel between the stars <span class="tag progress">Next</span></h3>
+          <ul class="items status">
+            <li class="todo">Our own jump camera in <code>GameEngine</code>, so the planet you leave shrinks behind the ship and the next one grows ahead. OpenSpace's camera paths can't aim the shot that way, so today's flight shows mostly stars.</li>
+            <li class="todo">Galaxy map, go-to routes and jumps between real stars.</li>
+            <li class="todo">Exoplanet zones with generated surfaces.</li>
+          </ul>
+        </li>
+        <li>
+          <h3>Milestone 3: fighting <span class="tag todo">Then</span></h3>
           <ul class="items status">
             <li class="todo">Guns, lasers and missiles; hits and collisions.</li>
             <li class="todo">AI pilots: pirates, traders and patrols, defined in data.</li>
-            <li class="todo">The targeting-computer outfit and its levels.</li>
+          </ul>
+        </li>
+        <li>
+          <h3>Milestone 4: economy, ships and factions <span class="tag todo">Then</span></h3>
+          <ul class="items status">
             <li class="todo">More commodities, with prices that differ by station.</li>
             <li class="todo">Shipyard and outfitter; more hulls, from shuttles to freighters.</li>
             <li class="todo">More missions, and faction standing that changes how you are treated.</li>
@@ -261,14 +278,17 @@
           </ul>
         </li>
         <li>
-          <h3>Later <span class="tag todo">Then</span></h3>
+          <h3>Milestone 5: your character and story <span class="tag todo">Then</span></h3>
           <ul class="items status">
-            <li class="todo">Our own jump camera in <code>GameEngine</code>, so the planet you leave shrinks behind the ship and the next one grows ahead. OpenSpace's camera paths can't aim the shot that way, so today's flight shows mostly stars.</li>
-            <li class="todo">Galaxy map, go-to routes and jumps between real stars.</li>
-            <li class="todo">Exoplanet zones with generated surfaces.</li>
             <li class="todo">Skill tree, backgrounds and the varied starts.</li>
             <li class="todo">A home base.</li>
             <li class="todo">Faction story arcs, signature weapons and betrayal.</li>
+          </ul>
+        </li>
+        <li>
+          <h3>Later <span class="tag todo">Then</span></h3>
+          <ul class="items status">
+            <li class="todo">The targeting-computer outfit and its levels.</li>
             <li class="todo">Spectator mode, then multiplayer.</li>
             <li class="todo">Fix an engine crash: OpenSpace can crash if a model is removed while it is still loading, for example by loading a saved game twice in quick succession.</li>
           </ul>
@@ -295,15 +315,6 @@
       </div>
     </section>
 
-    <section class="wrap" id="lunar">
-      <h2>Free Lunar Base</h2>
-      <p>The engine's first test game: place solar arrays, habitats and oxygen plants near the Apollo 11 site on the real Moon, keep air and power up, and save the base. It runs on OpenSpace's own clock, so lunar day and night pass as you speed time up.</p>
-      <ul class="items status">
-        <li class="done">Backend, interface, placing modules on the Moon, an air and power tick, and saves, all working end to end.</li>
-        <li class="todo">Little actual game yet. Whether it grows into one is an open question.</li>
-      </ul>
-    </section>
-
     <section class="wrap" id="sources">
       <h2>Sources and links</h2>
       <ul class="items">
@@ -314,6 +325,17 @@
       </ul>
     </section>
   </main>
+  <script>
+    // Open a folded section when a link points at it or at something inside it.
+    function openTarget() {
+      const target = location.hash && document.getElementById(location.hash.slice(1));
+      if (!target) return;
+      const fold = target.querySelector("details.fold") || target.closest("details.fold");
+      if (fold && !fold.open) { fold.open = true; target.scrollIntoView(); }
+    }
+    window.addEventListener("hashchange", openTarget);
+    openTarget();
+  </script>
 
   <footer>
     <div class="wrap">

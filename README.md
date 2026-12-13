@@ -3,10 +3,12 @@
 Open-source games built on [OpenSpace](https://github.com/OpenSpace/OpenSpace), the
 astrovisualization engine, using its real star map and real planets.
 
+Website and project status: https://micahnyc.github.io/OpenNova/
+
 | Game | Status |
 | --- | --- |
 | [Free Lunar Base](freelunarbase/) | Scaffold of a prototype: build and run a base on the real Moon |
-| [Free Star Trader](freestartrader/) | Milestone 1 in progress: space trading and combat among the real stars |
+| [Free Star Trader](freestartrader/) | Milestone 2 next (travel between the stars): space trading and combat among the real stars |
 
 See [notes/architecture-proposal.md](notes/architecture-proposal.md) for the design.
 
@@ -21,7 +23,7 @@ See [notes/architecture-proposal.md](notes/architecture-proposal.md) for the des
 | `freelunarbase/` | Free Lunar Base: `shared/`, `backend/`, `ui/`, `data/`, `assets/`, `scripts/` |
 | `freestartrader/` | Free Star Trader (not started) |
 | `notes/` | Design notes |
-| `docs/` | The project website, published with GitHub Pages |
+| `docs/` | The [project website](https://micahnyc.github.io/OpenNova/), published with GitHub Pages |
 | `LICENSES/` | Full texts of every license used ([REUSE](https://reuse.software/) layout) |
 
 ## Getting started (Windows)
