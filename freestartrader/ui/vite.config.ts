@@ -20,6 +20,10 @@ export default defineConfig({
         target: 'http://localhost:7720',
         rewrite: (p) => `/freestartrader${p}`,
       },
+      '/images': {
+        target: 'http://localhost:7720',
+        rewrite: (p) => `/freestartrader${p}`,
+      },
     },
   },
 });
