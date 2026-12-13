@@ -46,8 +46,8 @@ Decisions are marked with who made them and when. Untested assumptions are marke
 - **Revealed by exploring** (Micah, 12 Dec 2026): the map shows only systems within jump
   range (25 ly) of a system the player has visited. More appear as they explore. At the
   start that is the systems within 25 ly of Sol.
-- **Galaxy context** (Micah, 12 Dec 2026): local stars only, with an arrow pointing to
-  the galactic centre. No zoomed-out Milky Way level.
+- **Galaxy context** (Micah, 12 Dec 2026): local stars only. No zoomed-out Milky Way
+  level. An arrow to the galactic centre was tried and taken out the same day.
 
 ## What OpenSpace already gives us
 
@@ -91,8 +91,8 @@ First version, 12 Dec 2026 (steps 1 and 2 of the plan: data and the map in OpenS
 ## Things that need care
 
 1. **Scale.** The Milky Way is about 100,000 ly across, and our map covers about 170 ly
-   of it. One scale can't show both, so the map shows only the local stars, with an
-   arrow to the galactic centre (decided above).
+   of it. One scale can't show both, so the map shows only the local stars (decided
+   above).
 2. **Star size on a small map.** The star renderer sizes each star by its brightness and
    distance from the camera, tuned for real distances. Shrunk to a map a few metres
    across, stars may come out too big or too small. Its size settings can probably

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  bvFromTemperature, DefaultGalaxy, eclipticPosition, GalacticCentreDirection,
+  bvFromTemperature, DefaultGalaxy, eclipticPosition,
   lightYearsBetween, parseCsv, revealedSystems, systemOfZone, systemsFromExoplanetCsv,
   systemsInRange,
 } from '@freestartrader/shared';
@@ -44,9 +44,11 @@ test('positions use the ecliptic axes', () => {
   const pole = eclipticPosition(0, 90, 1);
   assert.ok(Math.abs(pole[2] - Math.cos((23.4392911 * Math.PI) / 180)) < 1e-9);
   assert.ok(pole[1] > 0.39 && pole[1] < 0.4);
-  // The galactic centre is in Sagittarius, RA 266.4, Dec -28.9.
+  // The galactic centre (RA 266.4, Dec -28.9) is galactic +x, which frames.asset's
+  // ecliptic-to-galactic matrix puts at its first row.
   const centre = eclipticPosition(266.405, -28.936, 1);
-  for (let i = 0; i < 3; i++) assert.ok(Math.abs(centre[i]! - GalacticCentreDirection[i]!) < 0.01);
+  const expected = [-0.05487554, -0.9938214, -0.09647644];
+  for (let i = 0; i < 3; i++) assert.ok(Math.abs(centre[i]! - expected[i]!) < 0.01);
 });
 
 test('colour index matches the temperature OpenSpace turns it back into', () => {

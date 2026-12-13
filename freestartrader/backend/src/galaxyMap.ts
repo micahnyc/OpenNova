@@ -4,7 +4,7 @@
 // system the ship is in sits at the ship.
 //
 // Its stars are a RenderableStars node reading a star file the backend writes: the
-// systems within jump range of those visited. An arrow points to the galactic centre.
+// systems within jump range of those visited.
 
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -12,7 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { type EngineConnection, firstReturn } from '@common/backend';
 import {
-  DefaultGalaxy, GalacticCentreDirection, type GalaxySettings, LightYearsPerParsec,
+  DefaultGalaxy, type GalaxySettings, LightYearsPerParsec,
   revealedSystems, type StarSystem,
 } from '@freestartrader/shared';
 
@@ -25,8 +25,6 @@ const SunAbsMagnitude = 4.83;
  * this, which would show the coolest red dwarfs as purple.
  */
 const MaxBv = 1.8;
-/** The interface's amber (--amber in style.css). */
-const Amber = [1, 0.671, 0.18];
 
 /** Where star files go. OpenSpace reads them from here, on the same computer. */
 const StarFileDir = path.join(os.tmpdir(), 'freestartrader', 'galaxymap');
@@ -35,7 +33,7 @@ export class GalaxyMap {
   private readonly settings: GalaxySettings;
   private open = false;
   /** Node ids; all start with the scene's prefix, so a resync removes them too. */
-  private readonly nodes: { map: string; stars: string; centre: string; arrow: string };
+  private readonly nodes: { map: string; stars: string };
   /** The star file the map shows, once written. */
   private file: string | null = null;
   private textures: { colorMap: string; glare: string; core: string } | null = null;
@@ -50,8 +48,6 @@ export class GalaxyMap {
     this.nodes = {
       map: `${prefix}GalaxyMap`,
       stars: `${prefix}GalaxyMapStars`,
-      centre: `${prefix}GalaxyMapCentre`,
-      arrow: `${prefix}GalaxyMapArrow`,
     };
   }
 
@@ -77,8 +73,7 @@ export class GalaxyMap {
     const rotation = engineFlight
       ? { Type: 'BodyRotation', Body: shipNode, Inverse: true }
       : { Type: 'StaticRotation', Rotation: [0, 0, -heading] };
-    const { mapScale, mapStarSize, jumpRange } = this.settings;
-    const radius = jumpRange * mapScale;
+    const { mapScale, mapStarSize } = this.settings;
     const hidden = { Path: '/Free Star Trader/Galaxy map', Hidden: true };
 
     await this.engine.call('openspace.addSceneGraphNode', [{
@@ -109,42 +104,11 @@ export class GalaxyMap {
       },
       GUI: { Name: 'Galaxy map stars', ...hidden },
     }]);
-    await this.engine.call('openspace.addSceneGraphNode', [{
-      Identifier: this.nodes.centre,
-      Parent: this.nodes.map,
-      Transform: {
-        Translation: {
-          Type: 'StaticTranslation',
-          Position: GalacticCentreDirection.map((v) => v * radius * 1.6),
-        },
-      },
-      GUI: { Name: 'Galactic centre direction', ...hidden },
-    }]);
-    // From the edge of jump range outward, toward the galactic centre.
-    await this.engine.call('openspace.addSceneGraphNode', [{
-      Identifier: this.nodes.arrow,
-      Parent: this.nodes.map,
-      Renderable: {
-        Type: 'RenderableNodeArrow',
-        Enabled: this.open,
-        StartNode: this.nodes.map,
-        EndNode: this.nodes.centre,
-        Color: Amber,
-        Offset: radius,
-        UseRelativeOffset: false,
-        Length: radius * 0.5,
-        UseRelativeLength: false,
-        Width: radius * 0.02,
-        PerformShading: false,
-      },
-      GUI: { Name: 'Galactic centre arrow', ...hidden },
-    }]);
   }
 
   setOpen(open: boolean): void {
     this.open = open;
     this.set(`Scene.${this.nodes.stars}.Renderable.Enabled`, open);
-    this.set(`Scene.${this.nodes.arrow}.Renderable.Enabled`, open);
   }
 
   /** Without GameEngine: keeps the map on the zone's axes as the ship turns. */

@@ -50,10 +50,6 @@ export const DefaultGalaxy: GalaxySettings = {
   jumpRange: 25, mapScale: 4, mapStarSize: 10,
 };
 
-/** Direction of the galactic centre, ecliptic axes (galactic +x; see frames.asset). */
-export const GalacticCentreDirection: [number, number, number] =
-  [-0.05487554, -0.9938214, -0.09647644];
-
 export function systemId(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
