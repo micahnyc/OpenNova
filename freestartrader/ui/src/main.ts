@@ -487,7 +487,11 @@ function renderCredits(): void {
 
 function backToStartMenu(): void {
   picking = false;
-  if (pickerReturnTo === 'game' && state?.started) {
+  if (startView === 'prologue') {
+    // Back from the opening story returns to the title menu.
+    pickerReturnTo = 'menu';
+    startView = 'menu';
+  } else if (pickerReturnTo === 'game' && state?.started) {
     // The in-game race picker returns to the running game.
   } else if (pickerReturnTo === 'prologue') {
     startView = 'prologue';
