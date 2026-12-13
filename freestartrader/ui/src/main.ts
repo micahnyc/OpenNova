@@ -220,8 +220,8 @@ function setKey(e: KeyboardEvent, down: boolean): void {
     return;
   }
   if (mapView !== 'off' && engineConnected) {
-    const step = e.keyCode === PrevKeyCode || e.code === 'BracketLeft' ? -1
-      : e.keyCode === NextKeyCode || e.code === 'BracketRight' ? 1 : 0;
+    const step = e.keyCode === PrevKeyCode || e.code === 'BracketLeft' || e.key === '[' ? -1
+      : e.keyCode === NextKeyCode || e.code === 'BracketRight' || e.key === ']' ? 1 : 0;
     if (step) {
       if (down) pickStep(step);
       return;
