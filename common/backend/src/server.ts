@@ -60,7 +60,7 @@ export function startGameServer<Intent, Message>(o: GameServerOptions<Intent, Me
     if (o.images && pathname.startsWith(imagePrefix)) {
       const name = pathname.slice(imagePrefix.length);
       const file = o.images.find(name);
-      if (file) serveFile(file, res).catch(() => res.writeHead(500).end());
+      if (file) serveFile(file, res, 'private, max-age=300').catch(() => res.writeHead(500).end());
       else res.writeHead(404).end('Not found');
       return;
     }
