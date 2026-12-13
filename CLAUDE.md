@@ -78,6 +78,9 @@ no restart.
 - Whenever you change `docs/index.html` (the status page), also set its "updated" line
   near the top to the current date and time in Eastern time (as `date` gives it), in
   the same commit. `npm test` checks this (`common/backend/test/statuspage.test.ts`).
+  On Windows, Git Bash doesn't know time zone names, so `TZ=America/New_York date`
+  quietly gives GMT. Use PowerShell instead:
+  `[TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTime]::UtcNow, 'Eastern Standard Time')`.
 - `notes/roadmap.md` is the main roadmap; the status page's "To build" is a summary of
   it. When a milestone's status or the current focus changes, update both together.
 - Before committing code, run `npm run typecheck` and `npm test`.
