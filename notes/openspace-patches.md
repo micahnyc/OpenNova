@@ -50,6 +50,9 @@ To send one upstream: branch from OpenSpace's `master`, apply that one patch wit
 |---|---|---|---|
 | Add a setting for the loading screen logo | `LoadingScreen.Logo` in `openspace.cfg`, default `${DATA}/openspace-logo.png` | Show the game's logo while it loads | Not proposed yet |
 | Add a setting for the window icon | `WindowIcon` in `openspace.cfg`, default `${DATA}/openspace-icon.png`. Also loads the icon as RGBA, which GLFW expects: before, an image without an alpha channel came out scrambled | Show the game's icon on the window and taskbar | Not proposed yet |
+| Add per-star fading to `RenderableStars` | `StarFade` accepts comma-separated `catalogue-index:opacity` pairs; unlisted stars retain full opacity | Fade individual catalogue stars during system transitions | Not proposed yet |
+
+`StarFade` example: `StarFade = "12:0.5,42:0.0"` sets catalogue entry 12 to half opacity and hides entry 42. The indices refer to the original order in the loaded SPECK dataset. Update the property over time from Lua or the game module to animate stars independently.
 
 ## Ideas, not written yet
 
