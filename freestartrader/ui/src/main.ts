@@ -29,6 +29,7 @@ import {
   systemOfZone,
 } from '@freestartrader/shared';
 import type { Preview } from './preview.js';
+import { uiImage } from './images.js';
 import { prologueParagraphs } from './prologue.js';
 import './style.css';
 
@@ -525,6 +526,7 @@ function renderStart(s: GameState): void {
   if (startView === 'prologue') {
     startScreen.append(
       el('div', { className: 'start-content prologue' },
+        el('div', { className: 'prologue-art' }, uiImage('prologue.webp', 'A small ship flying toward a purple nebula')),
         el('div', { className: 'menu-kicker' }, 'FREE STAR TRADER // THE KNOWN REACH'),
         el('h1', {}, 'A Galaxy Held Together by Trade'),
         ...prologueParagraphs.map((paragraph) => el('p', { className: 'prologue-paragraph' }, paragraph)),

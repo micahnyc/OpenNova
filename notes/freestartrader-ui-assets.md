@@ -9,13 +9,31 @@ folder to their computer and point OpenNova at the local synced directory with
 ```text
 <OPENNOVA_ASSET_DIR>/
 └── freestartrader/
-    └── ui/
+    ├── ui-source/      original, full-size artwork (put new art here)
+    └── ui/             small copies the game uses, made by `npm run ui-images`
         ├── backgrounds/
         ├── factions/
         ├── portraits/
         ├── ships/
         └── stations/
 ```
+
+## Ownership
+
+Art in `ui-source/` is owned by Free Star Trader: made for the game by the project,
+including images generated with AI tools. `ui-source/licence.txt` says so, and lists
+each image with how it was made; add a line there for each new image. Art from anyone
+else needs its own `<image name>.licence.txt` beside it, with the licence and where it
+came from, before it is used.
+
+## Making the small copies
+
+The game never uses the originals directly. After adding or changing art in
+`ui-source/`, run `npm run ui-images` (with `OPENNOVA_ASSET_DIR` set). It writes a
+WebP copy of each image to `ui/` at the same relative path, scaled down to at most
+1600 pixels wide, and skips copies that are already up to date. SVG files are copied
+unchanged. Refer to the copy in code: `ui-source/backgrounds/main-menu.png` becomes
+`backgrounds/main-menu.webp`.
 
 A UI image is requested by its path relative to `freestartrader/ui`. In TypeScript, use the shared helper so a failed request also falls back in static browser previews:
 
@@ -40,7 +58,8 @@ does not receive a Dropbox URL.
 1. Install Dropbox Desktop and sync the shared `OpenNova-Assets` folder.
 2. Set `OPENNOVA_ASSET_DIR` to the local path of that synced folder before starting
    the OpenNova backend.
-3. Put Free Star Trader UI images under `freestartrader/ui` inside that folder.
+3. Put original Free Star Trader UI images under `freestartrader/ui-source` inside
+   that folder, then run `npm run ui-images`.
 4. Restart the backend after changing the environment variable.
 
 The same root can hold both model folders and UI artwork. Keep large source artwork

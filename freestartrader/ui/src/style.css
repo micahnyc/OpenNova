@@ -477,6 +477,22 @@ kbd {
   width: min(760px, 100%);
   gap: 20px;
 }
+#start .prologue-art {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 38vh;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: #000;
+}
+#start .prologue-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+  image-rendering: pixelated;
+}
 #start .prologue h1 {
   max-width: 650px;
   font-size: clamp(25px, 5vw, 38px);
