@@ -53,9 +53,9 @@
         }
       },
       "model": "stationmodels/halostyle/converted/halostyle.glb",
-      "modelScale": 20,
+      "modelScale": 10,
       "animated": true,
-      "placeholder": { "model": "station.glb", "modelScale": 40 }
+      "placeholder": { "model": "station.glb", "modelScale": 20 }
     },
     {
       "id": "highland",
@@ -73,11 +73,11 @@
         }
       },
       "model": "stationmodels/longguy/converted/longguy.glb",
-      "modelScale": 400,
-      "placeholder": { "model": "station.glb", "modelScale": 40 }
+      "modelScale": 200,
+      "placeholder": { "model": "station.glb", "modelScale": 20 }
     }
   ],
-  "stationsNote": "Station positions are on the flight plane (the ecliptic plane through the body), metres from its centre. Both sit on the sunward side (-y) for the start date, so the planet behind them is lit, and about 4 planet radii out, where the whole planet is in view and its imagery looks sharp. Station models are scaled up 40x (about 4.8 km across) so there is something big to fly around; ships are life size.",
+  "stationsNote": "Station positions are on the flight plane (the ecliptic plane through the body), metres from its centre. Both sit on the sunward side (-y) for the start date, so the planet behind them is lit, and about 4 planet radii out, where the whole planet is in view and its imagery looks sharp. Station models are scaled up 20x (about 2.4 km across) so there is something big to fly around; ships are life size.",
   "shipNote": "Arcade tuning, not real spacecraft: about 3 s to top speed, and braking takes as long; thrust is still low next to top speed, so the ship drifts when the nose turns. At this scale the courier is about 27 m long, a small shuttle.",
   "spaceDust": {
     "count": 3500,
