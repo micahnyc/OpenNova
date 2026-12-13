@@ -56,6 +56,20 @@ exoplanets, as well as between zones within a system.
 - [ ] Go-to routes: several jumps to a star beyond range, drawn on the map.
 - [ ] Exoplanet zones with generated surfaces.
 
+### Menus and screens
+
+**Status:** In progress, alongside Milestone 2. Plan: `notes/freestartrader-main-menu.md`.
+
+- [~] A main menu as the first screen: New Game, Load Game, Options and Quit Game, with
+  Credits as a smaller link. Runs in the browser preview; not yet tried in OpenSpace.
+- [~] New Game opens a prologue (the story so far, with artwork), then the race picker.
+- [~] Load Game lists the saved games, with a message when there are none.
+- [~] Options says options aren't available yet, until there are settings to show.
+- [ ] Check Quit Game closes OpenSpace. It calls `openspace.toggleShutdown`, which hasn't
+  been tried in the game window; the browser preview says it can't quit there.
+- [x] UI artwork from the shared folder: originals in `<game>/ui-source/`, small WebP
+  copies made by `npm run ui-images` (13 Dec 2026). See `notes/freestartrader-ui-assets.md`.
+
 ### Milestone 3: fighting
 
 **Status:** Next

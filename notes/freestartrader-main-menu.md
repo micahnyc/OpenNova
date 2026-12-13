@@ -1,6 +1,8 @@
 # Free Star Trader main menu
 
-Status: approved direction; implementation not started.
+Status: in progress. The menu, prologue, race picker, Load Game and Options screens are
+built and run in the browser preview; not yet tried in OpenSpace, including Quit Game.
+Tasks are tracked in `notes/roadmap.md` under "Menus and screens".
 
 ## Goal
 
