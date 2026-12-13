@@ -473,6 +473,25 @@ kbd {
   color: var(--muted);
   padding: 12px 0;
 }
+#start .prologue {
+  width: min(760px, 100%);
+  gap: 20px;
+}
+#start .prologue h1 {
+  max-width: 650px;
+  font-size: clamp(25px, 5vw, 38px);
+}
+#start .prologue-paragraph {
+  max-width: 650px;
+  color: var(--text);
+  line-height: 1.8;
+  text-align: left;
+  text-wrap: pretty;
+}
+#start .prologue .menu-footer { margin-top: 8px; }
+#start .prologue-continue {
+  min-width: 150px;
+}
 #start .race-select {
   width: min(980px, 100%);
 }
