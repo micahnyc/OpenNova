@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  // Copy the tiny checked-in fallback artwork into ui/dist; large art stays external.
+  publicDir: '../assets/ui',
   // Served by the backend at /freestartrader/, so asset URLs must be relative.
   base: './',
   build: {
