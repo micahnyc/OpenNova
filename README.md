@@ -10,7 +10,7 @@ Website and project status: https://micahnyc.github.io/OpenNova/
 | [Free Lunar Base](freelunarbase/) | Scaffold of a prototype: build and run a base on the real Moon |
 | [Free Star Trader](freestartrader/) | Milestone 2 next (travel between the stars): space trading and combat among the real stars |
 
-See [notes/roadmap.md](notes/roadmap.md) for current priorities, [notes/dev-log.md](notes/dev-log.md) for meaningful project progress, and [notes/architecture-proposal.md](notes/architecture-proposal.md) for the design.
+See [notes/roadmap.md](notes/roadmap.md) for current priorities, [notes/dev-log.md](notes/dev-log.md) for meaningful progress, [notes/decisions/](notes/decisions/) for architecture decision records, and [notes/architecture-proposal.md](notes/architecture-proposal.md) for the design.
 
 ## Layout
 
