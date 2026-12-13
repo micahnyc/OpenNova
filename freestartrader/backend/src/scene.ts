@@ -24,6 +24,7 @@ import {
 } from '@freestartrader/shared';
 import { readFile } from 'node:fs/promises';
 import { GalaxyMap } from './galaxyMap.js';
+import { CatalogueStarFade } from './starCatalogue.js';
 import { planetNodes, starColour, starNodes } from './starSystemNodes.js';
 import { mapBodies, type SolOrbits, SystemMap } from './systemMap.js';
 
@@ -124,6 +125,8 @@ export class SceneMirror {
   private system: StarSystem | undefined;
   private starColour: [number, number, number] = [1, 1, 1];
   private readonly planets = new Set<string>();
+  /** Hides OpenSpace's own copy of the star of the system the ship is in. */
+  private readonly catalogueFade: CatalogueStarFade;
 
   constructor(
     private readonly engine: EngineConnection,
@@ -136,6 +139,7 @@ export class SceneMirror {
     this.shipStats = data.ship;
     this.galaxyMap = new GalaxyMap(engine, systems, data.galaxy, NodePrefix);
     this.systemMap = new SystemMap(engine, { ...DefaultGalaxy, ...data.galaxy }, NodePrefix);
+    this.catalogueFade = new CatalogueStarFade(engine);
   }
 
   get map(): MapView {
@@ -367,6 +371,8 @@ export class SceneMirror {
     this.starColour = cmap ? starColour(cmap, system.bv) : [1, 1, 1];
     const shift = id === 'sol' ? [0, 0, 0] : galacticMetres(system).map((v) => -v);
     for (const node of GalaxyNodes) this.set(`Scene.${node}.Translation.Position`, shift);
+    // Not awaited: the first time, it reads the whole star catalogue.
+    void this.catalogueFade.enter(system);
     if (id === 'sol') {
       this.light = 'Sun';
       return;
