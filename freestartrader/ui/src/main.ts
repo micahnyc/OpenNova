@@ -596,8 +596,19 @@ function renderStart(s: GameState): void {
         el('button', {
           className: 'menu-button quit',
           textContent: 'Quit Game',
-          title: 'Closing the application is not supported by this host.',
-          onclick: () => showToast('Quit Game is not available in this browser or overlay.', true),
+          title: 'Shut down OpenSpace.',
+          onclick: () => {
+            // OpenSpace exposes its scripting API to the CEF overlay. Browser preview
+            // does not, so keep the action safe and explain why it cannot close there.
+            const host = (window as Window & {
+              openspace?: { toggleShutdown?: () => void };
+            }).openspace;
+            if (typeof host?.toggleShutdown === 'function') {
+              host.toggleShutdown();
+            } else {
+              showToast('Quit Game is only available inside OpenSpace.', true);
+            }
+          },
         })),
       el('div', { className: 'menu-footer' },
         creditsButton(),
