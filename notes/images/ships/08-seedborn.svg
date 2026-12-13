@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Seedpod">
+<title>Seedpod</title>
+<defs>
+<radialGradient id="sh08seedborn-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#14401e"/><stop offset="1" stop-color="#04120a"/></radialGradient>
+<filter id="sh08seedborn-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh08seedborn-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh08seedborn-clip)">
+<rect width="240" height="300" fill="url(#sh08seedborn-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<path d="M110 132 Q50 84 54 150 Q80 176 110 150 Z" fill="#6fd06a" stroke="#2f7a34" stroke-width="2"/><path d="M106 142 Q76 124 60 140" fill="none" stroke="#2f7a34" stroke-width="1.5"/><path d="M130 132 Q190 84 186 150 Q160 176 130 150 Z" fill="#6fd06a" stroke="#2f7a34" stroke-width="2"/><path d="M134 142 Q164 124 180 140" fill="none" stroke="#2f7a34" stroke-width="1.5"/><path d="M120 54 Q158 100 150 150 Q142 192 120 196 Q98 192 90 150 Q82 100 120 54 Z" fill="#5fb15a" stroke="#2f7a34" stroke-width="2.5"/><path d="M120 70 L120 188" stroke="#3f8f44" stroke-width="2"/><path d="M120 54 Q124 36 136 30 Q134 46 120 54 Z" fill="#9be57a" stroke="#2f7a34" stroke-width="1.5"/><path d="M120 54 Q116 36 104 30 Q106 46 120 54 Z" fill="#9be57a" stroke="#2f7a34" stroke-width="1.5"/><ellipse cx="120" cy="100" rx="10" ry="14" fill="#d8ffb0" stroke="#0b0b10" stroke-width="1.5" filter="url(#sh08seedborn-glow)"/><polygon points="114.4,196 125.6,196 120.0,218.4" fill="#8be08a" opacity=".55" filter="url(#sh08seedborn-glow)"/><circle cx="120" cy="196" r="7" fill="#0b0b10" stroke="#8be08a" stroke-width="2"/><circle cx="120" cy="196" r="3.5" fill="#8be08a" filter="url(#sh08seedborn-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#8be08a">SEEDPOD</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Seedborn · living pod</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#8be08a" stroke-width="1.5" opacity="0.7"/>
+</svg>

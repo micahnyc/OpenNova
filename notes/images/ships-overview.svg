@@ -1,0 +1,272 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1296 964" width="1296" height="964"><rect width="1296" height="964" fill="#0b0d12"/>
+<svg x="16" y="16" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Tally Skiff">
+<title>Tally Skiff</title>
+<defs>
+<radialGradient id="sh01ledgerfolk-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#3a2a10"/><stop offset="1" stop-color="#120c04"/></radialGradient>
+<filter id="sh01ledgerfolk-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh01ledgerfolk-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh01ledgerfolk-clip)">
+<rect width="240" height="300" fill="url(#sh01ledgerfolk-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<ellipse cx="74" cy="150" rx="9" ry="22" fill="#8a6a2a" stroke="#f0c060" stroke-width="2"/><ellipse cx="166" cy="150" rx="9" ry="22" fill="#8a6a2a" stroke="#f0c060" stroke-width="2"/><polygon points="120.0,56.0 134.0,74.0 148.0,104.0 154.0,142.0 146.0,178.0 132.0,190.0 120.0,190.0 108.0,190.0 94.0,178.0 86.0,142.0 92.0,104.0 106.0,74.0" fill="#c9a24a" stroke="#f0c060" stroke-width="2" stroke-linejoin="round" /><polygon points="120.0,62.0 129.0,78.0 136.0,120.0 120.0,120.0 104.0,120.0 111.0,78.0" fill="#e8c36a" stroke="none" stroke-width="0" stroke-linejoin="round" /><line x1="86" y1="140" x2="74" y2="140" stroke="#f0c060" stroke-width="3" opacity="1"/><line x1="154" y1="140" x2="166" y2="140" stroke="#f0c060" stroke-width="3" opacity="1"/><circle cx="120" cy="104" r="14" fill="#1a1208" stroke="#f0c060" stroke-width="3"/><circle cx="120" cy="104" r="6" fill="#ffe9a8" filter="url(#sh01ledgerfolk-glow)"/><line x1="104" y1="150" x2="104" y2="160" stroke="#6b4a1a" stroke-width="2" opacity="0.8"/><line x1="112" y1="150" x2="112" y2="164" stroke="#6b4a1a" stroke-width="2" opacity="0.8"/><line x1="120" y1="150" x2="120" y2="160" stroke="#6b4a1a" stroke-width="2" opacity="0.8"/><line x1="128" y1="150" x2="128" y2="164" stroke="#6b4a1a" stroke-width="2" opacity="0.8"/><line x1="136" y1="150" x2="136" y2="160" stroke="#6b4a1a" stroke-width="2" opacity="0.8"/><polygon points="103.2,190 112.8,190 108.0,209.2" fill="#f0c060" opacity=".55" filter="url(#sh01ledgerfolk-glow)"/><circle cx="108" cy="190" r="6" fill="#0b0b10" stroke="#f0c060" stroke-width="2"/><circle cx="108" cy="190" r="3.0" fill="#f0c060" filter="url(#sh01ledgerfolk-glow)"/><polygon points="127.2,190 136.8,190 132.0,209.2" fill="#f0c060" opacity=".55" filter="url(#sh01ledgerfolk-glow)"/><circle cx="132" cy="190" r="6" fill="#0b0b10" stroke="#f0c060" stroke-width="2"/><circle cx="132" cy="190" r="3.0" fill="#f0c060" filter="url(#sh01ledgerfolk-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#f0c060">TALLY SKIFF</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Ledgerfolk · trade skiff</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#f0c060" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="272" y="16" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Drover">
+<title>Drover</title>
+<defs>
+<radialGradient id="sh02caravankin-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#4a2e14"/><stop offset="1" stop-color="#140b04"/></radialGradient>
+<filter id="sh02caravankin-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh02caravankin-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh02caravankin-clip)">
+<rect width="240" height="300" fill="url(#sh02caravankin-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<rect x="68" y="104" width="104" height="104" rx="6" fill="#6b3a14" stroke="#f2a65a" stroke-width="2"/><rect x="76" y="112" width="42" height="24" rx="3" fill="#a8662e" stroke="#5a2e10" stroke-width="2"/><line x1="82" y1="124" x2="112" y2="124" stroke="#5a2e10" stroke-width="2"/><rect x="122" y="112" width="42" height="24" rx="3" fill="#a8662e" stroke="#5a2e10" stroke-width="2"/><line x1="128" y1="124" x2="158" y2="124" stroke="#5a2e10" stroke-width="2"/><rect x="76" y="140" width="42" height="24" rx="3" fill="#a8662e" stroke="#5a2e10" stroke-width="2"/><line x1="82" y1="152" x2="112" y2="152" stroke="#5a2e10" stroke-width="2"/><rect x="122" y="140" width="42" height="24" rx="3" fill="#a8662e" stroke="#5a2e10" stroke-width="2"/><line x1="128" y1="152" x2="158" y2="152" stroke="#5a2e10" stroke-width="2"/><rect x="76" y="168" width="42" height="24" rx="3" fill="#a8662e" stroke="#5a2e10" stroke-width="2"/><line x1="82" y1="180" x2="112" y2="180" stroke="#5a2e10" stroke-width="2"/><rect x="122" y="168" width="42" height="24" rx="3" fill="#a8662e" stroke="#5a2e10" stroke-width="2"/><line x1="128" y1="180" x2="158" y2="180" stroke="#5a2e10" stroke-width="2"/><polygon points="120.0,56.0 138.0,62.0 150.0,92.0 150.0,108.0 120.0,108.0 90.0,108.0 90.0,92.0 102.0,62.0" fill="#c27a3a" stroke="#f2a65a" stroke-width="2" stroke-linejoin="round" /><ellipse cx="120" cy="80" rx="14" ry="9" fill="#ffcf7a" stroke="#0b0b10" stroke-width="1.5" filter="url(#sh02caravankin-glow)"/><polygon points="83.6,208 96.4,208 90.0,233.6" fill="#f2a65a" opacity=".55" filter="url(#sh02caravankin-glow)"/><circle cx="90" cy="208" r="8" fill="#0b0b10" stroke="#f2a65a" stroke-width="2"/><circle cx="90" cy="208" r="4.0" fill="#f2a65a" filter="url(#sh02caravankin-glow)"/><polygon points="143.6,208 156.4,208 150.0,233.6" fill="#f2a65a" opacity=".55" filter="url(#sh02caravankin-glow)"/><circle cx="150" cy="208" r="8" fill="#0b0b10" stroke="#f2a65a" stroke-width="2"/><circle cx="150" cy="208" r="4.0" fill="#f2a65a" filter="url(#sh02caravankin-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#f2a65a">DROVER</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Caravan Kin · cargo hauler</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#f2a65a" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="528" y="16" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Gatehouse">
+<title>Gatehouse</title>
+<defs>
+<radialGradient id="sh03tollwrights-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#0e3a40"/><stop offset="1" stop-color="#041418"/></radialGradient>
+<filter id="sh03tollwrights-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh03tollwrights-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh03tollwrights-clip)">
+<rect width="240" height="300" fill="url(#sh03tollwrights-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<polygon points="62.0,64.0 90.0,64.0 94.0,190.0 58.0,190.0" fill="#2f8f90" stroke="#bff7ef" stroke-width="2" stroke-linejoin="round" /><polygon points="150.0,64.0 178.0,64.0 182.0,190.0 146.0,190.0" fill="#2f8f90" stroke="#bff7ef" stroke-width="2" stroke-linejoin="round" /><path d="M76 100 L76 92 Q120 30 164 92 L164 100" fill="none" stroke="#bff7ef" stroke-width="10"/><path d="M76 100 L76 92 Q120 30 164 92 L164 100" fill="none" stroke="#2f8f90" stroke-width="5"/><rect x="90" y="132" width="60" height="6" fill="#bff7ef" opacity=".35" filter="url(#sh03tollwrights-glow)"/><ellipse cx="76" cy="84" rx="6" ry="12" fill="#4fd1c5" stroke="#0b0b10" stroke-width="1.5" filter="url(#sh03tollwrights-glow)"/><ellipse cx="164" cy="84" rx="6" ry="12" fill="#4fd1c5" stroke="#0b0b10" stroke-width="1.5" filter="url(#sh03tollwrights-glow)"/><polygon points="70.4,190 81.6,190 76.0,212.4" fill="#4fd1c5" opacity=".55" filter="url(#sh03tollwrights-glow)"/><circle cx="76" cy="190" r="7" fill="#0b0b10" stroke="#4fd1c5" stroke-width="2"/><circle cx="76" cy="190" r="3.5" fill="#4fd1c5" filter="url(#sh03tollwrights-glow)"/><polygon points="158.4,190 169.6,190 164.0,212.4" fill="#4fd1c5" opacity=".55" filter="url(#sh03tollwrights-glow)"/><circle cx="164" cy="190" r="7" fill="#0b0b10" stroke="#4fd1c5" stroke-width="2"/><circle cx="164" cy="190" r="3.5" fill="#4fd1c5" filter="url(#sh03tollwrights-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#4fd1c5">GATEHOUSE</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Tollwrights · twin-hull gate</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#4fd1c5" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="784" y="16" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Prism">
+<title>Prism</title>
+<defs>
+<radialGradient id="sh04lumenscholars-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#10243f"/><stop offset="1" stop-color="#040a14"/></radialGradient>
+<filter id="sh04lumenscholars-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh04lumenscholars-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh04lumenscholars-clip)">
+<rect width="240" height="300" fill="url(#sh04lumenscholars-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<polygon points="120.0,54.0 154.0,122.0 120.0,198.0 86.0,122.0" fill="#dff4ff" stroke="#9ee7ff" stroke-width="2.5" stroke-linejoin="round" /><polygon points="120.0,54.0 154.0,122.0 120.0,122.0" fill="#ffffff" stroke="none" stroke-width="0" stroke-linejoin="round" opacity=".6"/><polygon points="120.0,198.0 86.0,122.0 120.0,122.0" fill="#9ee7ff" stroke="none" stroke-width="0" stroke-linejoin="round" opacity=".6"/><ellipse cx="120" cy="124" rx="70" ry="30" fill="none" stroke="#9ee7ff" stroke-width="3" opacity=".8" transform="rotate(-20 120 124)" filter="url(#sh04lumenscholars-glow)"/><circle cx="120" cy="122" r="12" fill="#9ee7ff" filter="url(#sh04lumenscholars-glow)"/><circle cx="120" cy="122" r="5" fill="#fff"/><polygon points="114.4,198 125.6,198 120.0,220.4" fill="#9ee7ff" opacity=".55" filter="url(#sh04lumenscholars-glow)"/><circle cx="120" cy="198" r="7" fill="#0b0b10" stroke="#9ee7ff" stroke-width="2"/><circle cx="120" cy="198" r="3.5" fill="#9ee7ff" filter="url(#sh04lumenscholars-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#9ee7ff">PRISM</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Lumen Scholars · crystal ship</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#9ee7ff" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="1040" y="16" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Starcharter">
+<title>Starcharter</title>
+<defs>
+<radialGradient id="sh05deepcartographers-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#1b1650"/><stop offset="1" stop-color="#070618"/></radialGradient>
+<filter id="sh05deepcartographers-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh05deepcartographers-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh05deepcartographers-clip)">
+<rect width="240" height="300" fill="url(#sh05deepcartographers-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<polygon points="111.0,118.0 58.0,170.0 64.0,184.0 111.0,160.0" fill="#2a2a70" stroke="#a79bff" stroke-width="1.5" stroke-linejoin="round" /><polygon points="129.0,118.0 182.0,170.0 176.0,184.0 129.0,160.0" fill="#2a2a70" stroke="#a79bff" stroke-width="1.5" stroke-linejoin="round" /><polygon points="120.0,46.0 128.0,66.0 129.0,118.0 166.0,158.0 164.0,188.0 132.0,176.0 120.0,196.0 108.0,176.0 76.0,188.0 74.0,158.0 111.0,118.0 112.0,66.0" fill="#3a3a8c" stroke="#a79bff" stroke-width="2" stroke-linejoin="round" /><circle cx="120" cy="76" r="18" fill="#232066" stroke="#a79bff" stroke-width="3"/><circle cx="120" cy="76" r="8" fill="#0a0a24" stroke="#a79bff" stroke-width="2"/><circle cx="120" cy="76" r="3" fill="#bfb6ff" filter="url(#sh05deepcartographers-glow)"/><circle cx="116" cy="132" r="2" fill="#fff"/><circle cx="126" cy="146" r="2" fill="#fff"/><circle cx="118" cy="160" r="2" fill="#fff"/><line x1="120" y1="46" x2="120" y2="24" stroke="#a79bff" stroke-width="2" opacity="1"/><circle cx="120" cy="22" r="3" fill="#a79bff"/><polygon points="114.4,196 125.6,196 120.0,218.4" fill="#a79bff" opacity=".55" filter="url(#sh05deepcartographers-glow)"/><circle cx="120" cy="196" r="7" fill="#0b0b10" stroke="#a79bff" stroke-width="2"/><circle cx="120" cy="196" r="3.5" fill="#a79bff" filter="url(#sh05deepcartographers-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#a79bff">STARCHARTER</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Deep Cartographers · survey ship</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#a79bff" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="16" y="332" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Vault Barge">
+<title>Vault Barge</title>
+<defs>
+<radialGradient id="sh06archivists-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#3a2450"/><stop offset="1" stop-color="#100818"/></radialGradient>
+<filter id="sh06archivists-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh06archivists-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh06archivists-clip)">
+<rect width="240" height="300" fill="url(#sh06archivists-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<rect x="86" y="62" width="68" height="34" rx="3" fill="#8a62b8" stroke="#d9a8ff" stroke-width="2"/><line x1="94" y1="79.0" x2="146" y2="79.0" stroke="#d9a8ff" stroke-width="1.5" opacity=".6"/><rect x="74" y="94" width="92" height="34" rx="3" fill="#7a54a8" stroke="#d9a8ff" stroke-width="2"/><line x1="82" y1="111.0" x2="158" y2="111.0" stroke="#d9a8ff" stroke-width="1.5" opacity=".6"/><rect x="62" y="126" width="116" height="36" rx="3" fill="#6a4698" stroke="#d9a8ff" stroke-width="2"/><line x1="70" y1="144.0" x2="170" y2="144.0" stroke="#d9a8ff" stroke-width="1.5" opacity=".6"/><rect x="54" y="160" width="132" height="34" rx="3" fill="#5a3a88" stroke="#d9a8ff" stroke-width="2"/><line x1="62" y1="177.0" x2="178" y2="177.0" stroke="#d9a8ff" stroke-width="1.5" opacity=".6"/><circle cx="120" cy="72" r="4" fill="#2a1040" stroke="#d9a8ff" stroke-width="1.5"/><circle cx="120" cy="72" r="1.8" fill="#d9a8ff" filter="url(#sh06archivists-glow)"/><circle cx="106" cy="80" r="4" fill="#2a1040" stroke="#d9a8ff" stroke-width="1.5"/><circle cx="106" cy="80" r="1.8" fill="#d9a8ff" filter="url(#sh06archivists-glow)"/><circle cx="134" cy="80" r="4" fill="#2a1040" stroke="#d9a8ff" stroke-width="1.5"/><circle cx="134" cy="80" r="1.8" fill="#d9a8ff" filter="url(#sh06archivists-glow)"/><polygon points="84.4,194 95.6,194 90.0,216.4" fill="#d9a8ff" opacity=".55" filter="url(#sh06archivists-glow)"/><circle cx="90" cy="194" r="7" fill="#0b0b10" stroke="#d9a8ff" stroke-width="2"/><circle cx="90" cy="194" r="3.5" fill="#d9a8ff" filter="url(#sh06archivists-glow)"/><polygon points="144.4,194 155.6,194 150.0,216.4" fill="#d9a8ff" opacity=".55" filter="url(#sh06archivists-glow)"/><circle cx="150" cy="194" r="7" fill="#0b0b10" stroke="#d9a8ff" stroke-width="2"/><circle cx="150" cy="194" r="3.5" fill="#d9a8ff" filter="url(#sh06archivists-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#d9a8ff">VAULT BARGE</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Archivists · stacked vault</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#d9a8ff" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="272" y="332" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Homestead">
+<title>Homestead</title>
+<defs>
+<radialGradient id="sh07hearthwrights-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#4a1c0c"/><stop offset="1" stop-color="#160804"/></radialGradient>
+<filter id="sh07hearthwrights-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh07hearthwrights-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh07hearthwrights-clip)">
+<rect width="240" height="300" fill="url(#sh07hearthwrights-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<rect x="79" y="70" width="10" height="20" fill="#4a2a14" stroke="#ff9a4a" stroke-width="1.5"/><rect x="151" y="70" width="10" height="20" fill="#4a2a14" stroke="#ff9a4a" stroke-width="1.5"/><ellipse cx="120" cy="130" rx="56" ry="64" fill="#7a3a1a" stroke="#ff9a4a" stroke-width="2.5"/><path d="M68 150 Q120 160 172 150" fill="none" stroke="#4a2a14" stroke-width="2" opacity=".8"/><path d="M68 166 Q120 176 172 166" fill="none" stroke="#4a2a14" stroke-width="2" opacity=".8"/><circle cx="120" cy="112" r="30" fill="#c27a42" stroke="#4a2a14" stroke-width="3"/><path d="M120 90 Q130 104 120 118 Q110 104 120 90 Z" fill="#ff9a4a" filter="url(#sh07hearthwrights-glow)"/><polygon points="85.6,190 98.4,190 92.0,215.6" fill="#ff9a4a" opacity=".55" filter="url(#sh07hearthwrights-glow)"/><circle cx="92" cy="190" r="8" fill="#0b0b10" stroke="#ff9a4a" stroke-width="2"/><circle cx="92" cy="190" r="4.0" fill="#ff9a4a" filter="url(#sh07hearthwrights-glow)"/><polygon points="141.6,190 154.4,190 148.0,215.6" fill="#ff9a4a" opacity=".55" filter="url(#sh07hearthwrights-glow)"/><circle cx="148" cy="190" r="8" fill="#0b0b10" stroke="#ff9a4a" stroke-width="2"/><circle cx="148" cy="190" r="4.0" fill="#ff9a4a" filter="url(#sh07hearthwrights-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#ff9a4a">HOMESTEAD</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Hearthwrights · habitat tug</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#ff9a4a" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="528" y="332" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Seedpod">
+<title>Seedpod</title>
+<defs>
+<radialGradient id="sh08seedborn-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#14401e"/><stop offset="1" stop-color="#04120a"/></radialGradient>
+<filter id="sh08seedborn-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh08seedborn-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh08seedborn-clip)">
+<rect width="240" height="300" fill="url(#sh08seedborn-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<path d="M110 132 Q50 84 54 150 Q80 176 110 150 Z" fill="#6fd06a" stroke="#2f7a34" stroke-width="2"/><path d="M106 142 Q76 124 60 140" fill="none" stroke="#2f7a34" stroke-width="1.5"/><path d="M130 132 Q190 84 186 150 Q160 176 130 150 Z" fill="#6fd06a" stroke="#2f7a34" stroke-width="2"/><path d="M134 142 Q164 124 180 140" fill="none" stroke="#2f7a34" stroke-width="1.5"/><path d="M120 54 Q158 100 150 150 Q142 192 120 196 Q98 192 90 150 Q82 100 120 54 Z" fill="#5fb15a" stroke="#2f7a34" stroke-width="2.5"/><path d="M120 70 L120 188" stroke="#3f8f44" stroke-width="2"/><path d="M120 54 Q124 36 136 30 Q134 46 120 54 Z" fill="#9be57a" stroke="#2f7a34" stroke-width="1.5"/><path d="M120 54 Q116 36 104 30 Q106 46 120 54 Z" fill="#9be57a" stroke="#2f7a34" stroke-width="1.5"/><ellipse cx="120" cy="100" rx="10" ry="14" fill="#d8ffb0" stroke="#0b0b10" stroke-width="1.5" filter="url(#sh08seedborn-glow)"/><polygon points="114.4,196 125.6,196 120.0,218.4" fill="#8be08a" opacity=".55" filter="url(#sh08seedborn-glow)"/><circle cx="120" cy="196" r="7" fill="#0b0b10" stroke="#8be08a" stroke-width="2"/><circle cx="120" cy="196" r="3.5" fill="#8be08a" filter="url(#sh08seedborn-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#8be08a">SEEDPOD</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Seedborn · living pod</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#8be08a" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="784" y="332" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Keystone">
+<title>Keystone</title>
+<defs>
+<radialGradient id="sh09stonemasons-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#2c3340"/><stop offset="1" stop-color="#0c0f14"/></radialGradient>
+<filter id="sh09stonemasons-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh09stonemasons-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh09stonemasons-clip)">
+<rect width="240" height="300" fill="url(#sh09stonemasons-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<polygon points="90.0,60.0 150.0,60.0 176.0,100.0 176.0,176.0 148.0,196.0 92.0,196.0 64.0,176.0 64.0,100.0" fill="#7b8798" stroke="#c8d4e6" stroke-width="2.5" stroke-linejoin="round" /><polygon points="90.0,60.0 150.0,60.0 176.0,100.0 120.0,118.0 64.0,100.0" fill="#95a2b4" stroke="none" stroke-width="0" stroke-linejoin="round" /><polygon points="120.0,118.0 176.0,100.0 176.0,176.0 148.0,196.0 120.0,160.0" fill="#657083" stroke="none" stroke-width="0" stroke-linejoin="round" /><polygon points="120.0,118.0 64.0,100.0 64.0,176.0 92.0,196.0 120.0,160.0" fill="#5a6575" stroke="none" stroke-width="0" stroke-linejoin="round" /><rect x="78" y="112" width="24" height="24" fill="#4b5563" stroke="#c8d4e6" stroke-width="2"/><rect x="87" y="96" width="6" height="18" fill="#c8d4e6"/><rect x="138" y="112" width="24" height="24" fill="#4b5563" stroke="#c8d4e6" stroke-width="2"/><rect x="147" y="96" width="6" height="18" fill="#c8d4e6"/><rect x="102" y="76" width="36" height="8" rx="3" fill="#ffb347" filter="url(#sh09stonemasons-glow)"/><polygon points="91.6,196 104.4,196 98.0,221.6" fill="#ffb347" opacity=".55" filter="url(#sh09stonemasons-glow)"/><circle cx="98" cy="196" r="8" fill="#0b0b10" stroke="#ffb347" stroke-width="2"/><circle cx="98" cy="196" r="4.0" fill="#ffb347" filter="url(#sh09stonemasons-glow)"/><polygon points="135.6,196 148.4,196 142.0,221.6" fill="#ffb347" opacity=".55" filter="url(#sh09stonemasons-glow)"/><circle cx="142" cy="196" r="8" fill="#0b0b10" stroke="#ffb347" stroke-width="2"/><circle cx="142" cy="196" r="4.0" fill="#ffb347" filter="url(#sh09stonemasons-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#c8d4e6">KEYSTONE</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Stonemasons · armoured block</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#c8d4e6" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="1040" y="332" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Bulwark">
+<title>Bulwark</title>
+<defs>
+<radialGradient id="sh10ironhands-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#3a1414"/><stop offset="1" stop-color="#120404"/></radialGradient>
+<filter id="sh10ironhands-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh10ironhands-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh10ironhands-clip)">
+<rect width="240" height="300" fill="url(#sh10ironhands-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<rect x="93" y="30" width="6" height="40" fill="#cfd4dc"/><rect x="90" y="66" width="12" height="14" fill="#4a4f58" stroke="#cfd4dc" stroke-width="1.5"/><rect x="141" y="30" width="6" height="40" fill="#cfd4dc"/><rect x="138" y="66" width="12" height="14" fill="#4a4f58" stroke="#cfd4dc" stroke-width="1.5"/><polygon points="120.0,54.0 150.0,66.0 176.0,96.0 180.0,150.0 166.0,192.0 120.0,196.0 74.0,192.0 60.0,150.0 64.0,96.0 90.0,66.0" fill="#8c929c" stroke="#cfd4dc" stroke-width="3" stroke-linejoin="round" /><polygon points="120.0,60.0 144.0,70.0 164.0,96.0 120.0,108.0 76.0,96.0 96.0,70.0" fill="#6e747e" stroke="#cfd4dc" stroke-width="2" stroke-linejoin="round" /><rect x="114" y="112" width="12" height="76" fill="#e05a4a"/><circle cx="76" cy="120" r="2.4" fill="#cfd4dc"/><circle cx="74" cy="150" r="2.4" fill="#cfd4dc"/><circle cx="82" cy="176" r="2.4" fill="#cfd4dc"/><circle cx="164" cy="120" r="2.4" fill="#cfd4dc"/><circle cx="166" cy="150" r="2.4" fill="#cfd4dc"/><circle cx="158" cy="176" r="2.4" fill="#cfd4dc"/><rect x="102" y="86" width="36" height="8" rx="2" fill="#1a0606"/><rect x="106" y="88" width="28" height="3" fill="#ff5a4a" filter="url(#sh10ironhands-glow)"/><polygon points="89.6,194 102.4,194 96.0,219.6" fill="#e05a4a" opacity=".55" filter="url(#sh10ironhands-glow)"/><circle cx="96" cy="194" r="8" fill="#0b0b10" stroke="#e05a4a" stroke-width="2"/><circle cx="96" cy="194" r="4.0" fill="#e05a4a" filter="url(#sh10ironhands-glow)"/><polygon points="137.6,194 150.4,194 144.0,219.6" fill="#e05a4a" opacity=".55" filter="url(#sh10ironhands-glow)"/><circle cx="144" cy="194" r="8" fill="#0b0b10" stroke="#e05a4a" stroke-width="2"/><circle cx="144" cy="194" r="4.0" fill="#e05a4a" filter="url(#sh10ironhands-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#e05a4a">BULWARK</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Ironhands · armoured wedge</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#e05a4a" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="16" y="648" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Windcutter">
+<title>Windcutter</title>
+<defs>
+<radialGradient id="sh11skyhawkclans-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#0f3358"/><stop offset="1" stop-color="#040e1c"/></radialGradient>
+<filter id="sh11skyhawkclans-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh11skyhawkclans-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh11skyhawkclans-clip)">
+<rect width="240" height="300" fill="url(#sh11skyhawkclans-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<polygon points="114.0,90.0 44.0,56.0 50.0,84.0 58.0,80.0 64.0,108.0 72.0,104.0 80.0,140.0 112.0,160.0" fill="#8fd0ff" stroke="#e8f6ff" stroke-width="2" stroke-linejoin="round" /><polygon points="126.0,90.0 196.0,56.0 190.0,84.0 182.0,80.0 176.0,108.0 168.0,104.0 160.0,140.0 128.0,160.0" fill="#8fd0ff" stroke="#e8f6ff" stroke-width="2" stroke-linejoin="round" /><polygon points="120.0,44.0 128.0,66.0 132.0,120.0 130.0,170.0 120.0,196.0 110.0,170.0 108.0,120.0 112.0,66.0" fill="#e8f2fb" stroke="#8fd0ff" stroke-width="2" stroke-linejoin="round" /><polygon points="115.0,66.0 125.0,66.0 120.0,44.0" fill="#ffcf5a" stroke="#b88a1a" stroke-width="1.5" stroke-linejoin="round" /><ellipse cx="120" cy="96" rx="6" ry="14" fill="#0a1a2a" stroke="#0b0b10" stroke-width="1.5" filter="url(#sh11skyhawkclans-glow)"/><polygon points="115.2,196 124.8,196 120.0,215.2" fill="#bfe6ff" opacity=".55" filter="url(#sh11skyhawkclans-glow)"/><circle cx="120" cy="196" r="6" fill="#0b0b10" stroke="#bfe6ff" stroke-width="2"/><circle cx="120" cy="196" r="3.0" fill="#bfe6ff" filter="url(#sh11skyhawkclans-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#bfe6ff">WINDCUTTER</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Skyhawk Clans · swept-wing racer</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#bfe6ff" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="272" y="648" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Foundry">
+<title>Foundry</title>
+<defs>
+<radialGradient id="sh12forgewrights-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#3a1c0a"/><stop offset="1" stop-color="#0e0804"/></radialGradient>
+<filter id="sh12forgewrights-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh12forgewrights-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh12forgewrights-clip)">
+<rect width="240" height="300" fill="url(#sh12forgewrights-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<line x1="164" y1="120" x2="198" y2="78" stroke="#3a2a22" stroke-width="6"/><rect x="188" y="62" width="24" height="16" rx="2" fill="#5a4a44" stroke="#2a2220" stroke-width="2"/><polygon points="120.0,52.0 160.0,52.0 166.0,84.0 150.0,96.0 150.0,170.0 164.0,190.0 120.0,196.0 76.0,190.0 90.0,170.0 90.0,96.0 74.0,84.0 80.0,52.0" fill="#5a4a44" stroke="#2a2220" stroke-width="3" stroke-linejoin="round" /><polygon points="120.0,38.0 150.0,38.0 156.0,52.0 120.0,52.0 84.0,52.0 90.0,38.0" fill="#3a2a22" stroke="#ffae42" stroke-width="2" stroke-linejoin="round" /><rect x="102" y="110" width="12" height="6" rx="2" fill="#ffae42" filter="url(#sh12forgewrights-glow)"/><rect x="102" y="128" width="12" height="6" rx="2" fill="#ffae42" filter="url(#sh12forgewrights-glow)"/><rect x="102" y="146" width="12" height="6" rx="2" fill="#ffae42" filter="url(#sh12forgewrights-glow)"/><rect x="126" y="110" width="12" height="6" rx="2" fill="#ffae42" filter="url(#sh12forgewrights-glow)"/><rect x="126" y="128" width="12" height="6" rx="2" fill="#ffae42" filter="url(#sh12forgewrights-glow)"/><rect x="126" y="146" width="12" height="6" rx="2" fill="#ffae42" filter="url(#sh12forgewrights-glow)"/><circle cx="216" cy="54" r="2" fill="#ffae42" filter="url(#sh12forgewrights-glow)"/><circle cx="220" cy="80" r="2" fill="#ffae42" filter="url(#sh12forgewrights-glow)"/><circle cx="40" cy="90" r="2" fill="#ffae42" filter="url(#sh12forgewrights-glow)"/><ellipse cx="120" cy="72" rx="12" ry="8" fill="#ffcf7a" stroke="#0b0b10" stroke-width="1.5" filter="url(#sh12forgewrights-glow)"/><polygon points="95.6,194 108.4,194 102.0,219.6" fill="#ffae42" opacity=".55" filter="url(#sh12forgewrights-glow)"/><circle cx="102" cy="194" r="8" fill="#0b0b10" stroke="#ffae42" stroke-width="2"/><circle cx="102" cy="194" r="4.0" fill="#ffae42" filter="url(#sh12forgewrights-glow)"/><polygon points="131.6,194 144.4,194 138.0,219.6" fill="#ffae42" opacity=".55" filter="url(#sh12forgewrights-glow)"/><circle cx="138" cy="194" r="8" fill="#0b0b10" stroke="#ffae42" stroke-width="2"/><circle cx="138" cy="194" r="4.0" fill="#ffae42" filter="url(#sh12forgewrights-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#ffae42">FOUNDRY</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Forgewrights · shipyard hull</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#ffae42" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="528" y="648" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Shade">
+<title>Shade</title>
+<defs>
+<radialGradient id="sh13veilrunners-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#2a1448"/><stop offset="1" stop-color="#0a0414"/></radialGradient>
+<filter id="sh13veilrunners-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh13veilrunners-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh13veilrunners-clip)">
+<rect width="240" height="300" fill="url(#sh13veilrunners-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<path d="M120 50 L190 190 L134 164 L120 196 L106 164 L50 190 Z" fill="none" stroke="#c084fc" stroke-width="3" opacity=".5" filter="url(#sh13veilrunners-glow)"/><polygon points="120.0,50.0 190.0,190.0 134.0,164.0 120.0,196.0 106.0,164.0 50.0,190.0" fill="#1a0e30" stroke="#c084fc" stroke-width="2" stroke-linejoin="round" /><polygon points="120.0,78.0 150.0,150.0 120.0,140.0 90.0,150.0" fill="#2a1848" stroke="none" stroke-width="0" stroke-linejoin="round" /><path d="M108 104 Q120 96 132 104 Q120 110 108 104 Z" fill="#e8c8ff" filter="url(#sh13veilrunners-glow)"/><polygon points="116.0,194 124.0,194 120.0,210.0" fill="#c084fc" opacity=".55" filter="url(#sh13veilrunners-glow)"/><circle cx="120" cy="194" r="5" fill="#0b0b10" stroke="#c084fc" stroke-width="2"/><circle cx="120" cy="194" r="2.5" fill="#c084fc" filter="url(#sh13veilrunners-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#c084fc">SHADE</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Veilrunners · stealth wedge</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#c084fc" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="784" y="648" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Marauder">
+<title>Marauder</title>
+<defs>
+<radialGradient id="sh14reaverkin-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#4a0f14"/><stop offset="1" stop-color="#140204"/></radialGradient>
+<filter id="sh14reaverkin-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh14reaverkin-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh14reaverkin-clip)">
+<rect width="240" height="300" fill="url(#sh14reaverkin-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<path d="M106 80 Q58 70 50 28 Q80 46 106 66 Z" fill="#e8dcc8" stroke="#8a7a62" stroke-width="2"/><path d="M134 80 Q182 70 190 28 Q160 46 134 66 Z" fill="#e8dcc8" stroke="#8a7a62" stroke-width="2"/><path d="M70 168 L56 190 L74 184 Z" fill="#e8dcc8" stroke="#8a7a62" stroke-width="1.5"/><path d="M170 168 L184 190 L166 184 Z" fill="#e8dcc8" stroke="#8a7a62" stroke-width="1.5"/><polygon points="120.0,50.0 136.0,74.0 160.0,96.0 172.0,120.0 156.0,140.0 170.0,168.0 146.0,178.0 138.0,196.0 120.0,190.0 102.0,196.0 94.0,178.0 70.0,168.0 84.0,140.0 68.0,120.0 80.0,96.0 104.0,74.0" fill="#7a1a22" stroke="#ff4d5a" stroke-width="2.5" stroke-linejoin="round" /><polygon points="120.0,70.0 134.0,90.0 120.0,130.0 106.0,90.0" fill="#2a0a0e" stroke="none" stroke-width="0" stroke-linejoin="round" /><polygon points="84,118 68,110 80,128" fill="#2a0a0e" stroke="#ff4d5a" stroke-width="1.5"/><polygon points="84,146 68,138 80,156" fill="#2a0a0e" stroke="#ff4d5a" stroke-width="1.5"/><polygon points="156,118 172,110 160,128" fill="#2a0a0e" stroke="#ff4d5a" stroke-width="1.5"/><polygon points="156,146 172,138 160,156" fill="#2a0a0e" stroke="#ff4d5a" stroke-width="1.5"/><polygon points="106,96 117,100 106,104" fill="#ffd34d" filter="url(#sh14reaverkin-glow)"/><polygon points="134,96 123,100 134,104" fill="#ffd34d" filter="url(#sh14reaverkin-glow)"/><polygon points="101.2,190 110.8,190 106.0,209.2" fill="#ff4d5a" opacity=".55" filter="url(#sh14reaverkin-glow)"/><circle cx="106" cy="190" r="6" fill="#0b0b10" stroke="#ff4d5a" stroke-width="2"/><circle cx="106" cy="190" r="3.0" fill="#ff4d5a" filter="url(#sh14reaverkin-glow)"/><polygon points="129.2,190 138.8,190 134.0,209.2" fill="#ff4d5a" opacity=".55" filter="url(#sh14reaverkin-glow)"/><circle cx="134" cy="190" r="6" fill="#0b0b10" stroke="#ff4d5a" stroke-width="2"/><circle cx="134" cy="190" r="3.0" fill="#ff4d5a" filter="url(#sh14reaverkin-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#ff4d5a">MARAUDER</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Reaver Kin · horned raider</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#ff4d5a" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="1040" y="648" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Patchwork">
+<title>Patchwork</title>
+<defs>
+<radialGradient id="sh15drifters-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#3a3426"/><stop offset="1" stop-color="#100e08"/></radialGradient>
+<filter id="sh15drifters-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh15drifters-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh15drifters-clip)">
+<rect width="240" height="300" fill="url(#sh15drifters-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<line x1="116" y1="60" x2="106" y2="26" stroke="#9be0d0" stroke-width="2.5"/><circle cx="106" cy="24" r="4" fill="#9be0d0" filter="url(#sh15drifters-glow)"/><line x1="134" y1="68" x2="150" y2="30" stroke="#ffd28a" stroke-width="2.5"/><circle cx="150" cy="28" r="4" fill="#ffd28a" filter="url(#sh15drifters-glow)"/><polygon points="90.0,130.0 50.0,150.0 58.0,178.0 96.0,168.0" fill="#5a4d36" stroke="#2a2418" stroke-width="2" stroke-linejoin="round" /><ellipse cx="174" cy="150" rx="14" ry="24" fill="#3f8f84" stroke="#2f6f66" stroke-width="2"/><line x1="154" y1="150" x2="162" y2="150" stroke="#2a2418" stroke-width="3"/><polygon points="112.0,56.0 146.0,76.0 154.0,140.0 142.0,188.0 98.0,188.0 90.0,130.0 96.0,78.0" fill="#8a7a58" stroke="#2a2418" stroke-width="2.5" stroke-linejoin="round" /><polygon points="96.0,78.0 112.0,56.0 124.0,100.0 92.0,110.0" fill="#5c7a70" stroke="#2a2418" stroke-width="2" stroke-linejoin="round" /><rect x="124" y="124" width="30" height="26" fill="#7a6a4a" stroke="#2a2418" stroke-width="2" stroke-dasharray="4 3"/><circle cx="120" cy="98" r="9" fill="#1a2a28" stroke="#9be0d0" stroke-width="3"/><circle cx="120" cy="98" r="3.5" fill="#ff6a5a" filter="url(#sh15drifters-glow)"/><polygon points="112.0,153.0 113.9,157.5 118.7,157.8 115.0,161.0 116.1,165.7 112.0,163.2 107.9,165.7 109.0,161.0 105.3,157.8 110.1,157.5 " fill="#ffd28a"/><polygon points="105.6,188 118.4,188 112.0,213.6" fill="#9be0d0" opacity=".55" filter="url(#sh15drifters-glow)"/><circle cx="112" cy="188" r="8" fill="#0b0b10" stroke="#9be0d0" stroke-width="2"/><circle cx="112" cy="188" r="4.0" fill="#9be0d0" filter="url(#sh15drifters-glow)"/><polygon points="130.0,188 138.0,188 134.0,204.0" fill="#9be0d0" opacity=".55" filter="url(#sh15drifters-glow)"/><circle cx="134" cy="188" r="5" fill="#0b0b10" stroke="#9be0d0" stroke-width="2"/><circle cx="134" cy="188" r="2.5" fill="#9be0d0" filter="url(#sh15drifters-glow)"/><polygon points="54.8,178 61.2,178 58.0,190.8" fill="#9be0d0" opacity=".55" filter="url(#sh15drifters-glow)"/><circle cx="58" cy="178" r="4" fill="#0b0b10" stroke="#9be0d0" stroke-width="2"/><circle cx="58" cy="178" r="2.0" fill="#9be0d0" filter="url(#sh15drifters-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#9be0d0">PATCHWORK</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Drifters · salvaged hull</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#9be0d0" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+</svg>

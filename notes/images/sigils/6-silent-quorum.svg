@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="The Silent Quorum">
+<title>The Silent Quorum</title>
+<defs>
+<radialGradient id="s6silentquorum-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#0a2a28"/><stop offset="1" stop-color="#020a0a"/></radialGradient>
+<filter id="s6silentquorum-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="s6silentquorum-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#s6silentquorum-clip)">
+<rect width="240" height="300" fill="url(#s6silentquorum-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<circle cx="120" cy="118" r="86" fill="#04100e"/><circle cx="120" cy="118" r="86" fill="none" stroke="#8ef0d0" stroke-width="3"/><rect x="112.0" y="40.0" width="16" height="16" rx="3" fill="none" stroke="#8ef0d0" stroke-width="3" stroke-dasharray="3 3"/><rect x="157.0" y="56.4" width="16" height="16" rx="3" fill="#8ef0d0"/><rect x="180.9" y="97.8" width="16" height="16" rx="3" fill="#8ef0d0"/><rect x="172.6" y="145.0" width="16" height="16" rx="3" fill="#8ef0d0"/><rect x="135.9" y="175.8" width="16" height="16" rx="3" fill="#8ef0d0"/><rect x="88.1" y="175.8" width="16" height="16" rx="3" fill="#8ef0d0"/><rect x="51.4" y="145.0" width="16" height="16" rx="3" fill="#8ef0d0"/><rect x="43.1" y="97.8" width="16" height="16" rx="3" fill="#8ef0d0"/><rect x="67.0" y="56.4" width="16" height="16" rx="3" fill="#8ef0d0"/><circle cx="120" cy="118" r="42" fill="none" stroke="#8ef0d0" stroke-width="3" opacity=".7"/><path d="M88 118 Q120 96 152 118 Q120 140 88 118 Z" fill="#04100e" stroke="#8ef0d0" stroke-width="4"/><line x1="120" y1="104" x2="120" y2="132" stroke="#8ef0d0" stroke-width="6" stroke-linecap="round" filter="url(#s6silentquorum-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12.0" font-weight="700" letter-spacing="1" fill="#8ef0d0">THE SILENT QUORUM</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Hidden circle · very hard</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#8ef0d0" stroke-width="1.5" opacity="0.7"/>
+</svg>

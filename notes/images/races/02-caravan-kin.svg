@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Caravan Kin">
+<title>Caravan Kin</title>
+<defs>
+<radialGradient id="s02caravankin-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#4a2e14"/><stop offset="1" stop-color="#140b04"/></radialGradient>
+<filter id="s02caravankin-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="s02caravankin-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#s02caravankin-clip)">
+<rect width="240" height="300" fill="url(#s02caravankin-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<path d="M26 254 Q32 194 92 182 L148 182 Q208 194 214 254 Z" fill="#8a4e22" stroke="#f2a65a" stroke-width="2"/><line x1="56" y1="204" x2="170" y2="254" stroke="#5a2e10" stroke-width="7"/><line x1="184" y1="204" x2="72" y2="254" stroke="#5a2e10" stroke-width="7"/><circle cx="190" cy="196" r="11" fill="#c27a3a" stroke="#5a2e10" stroke-width="3"/><path d="M120 54 Q60 68 62 142 Q64 178 92 192 L148 192 Q176 178 178 142 Q180 68 120 54 Z" fill="#c27a3a" stroke="#f2a65a" stroke-width="2.5"/><ellipse cx="120" cy="126" rx="34" ry="40" fill="#1a0f08"/><rect x="70" y="116" width="100" height="7" fill="#5a2e10"/><circle cx="106" cy="120" r="12" fill="#2a1a0c" stroke="#5a2e10" stroke-width="4"/><circle cx="134" cy="120" r="12" fill="#2a1a0c" stroke="#5a2e10" stroke-width="4"/><circle cx="106" cy="120" r="7" fill="#ffcf7a" filter="url(#s02caravankin-glow)"/><circle cx="134" cy="120" r="7" fill="#ffcf7a" filter="url(#s02caravankin-glow)"/><path d="M88 142 Q120 176 152 142 L152 162 Q120 192 88 162 Z" fill="#e8c28a" stroke="#8a5f22" stroke-width="2"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#f2a65a">CARAVAN KIN</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Trade · early game</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#f2a65a" stroke-width="1.5" opacity="0.7"/>
+</svg>

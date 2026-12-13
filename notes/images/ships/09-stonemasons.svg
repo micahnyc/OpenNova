@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Keystone">
+<title>Keystone</title>
+<defs>
+<radialGradient id="sh09stonemasons-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#2c3340"/><stop offset="1" stop-color="#0c0f14"/></radialGradient>
+<filter id="sh09stonemasons-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh09stonemasons-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh09stonemasons-clip)">
+<rect width="240" height="300" fill="url(#sh09stonemasons-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<polygon points="90.0,60.0 150.0,60.0 176.0,100.0 176.0,176.0 148.0,196.0 92.0,196.0 64.0,176.0 64.0,100.0" fill="#7b8798" stroke="#c8d4e6" stroke-width="2.5" stroke-linejoin="round" /><polygon points="90.0,60.0 150.0,60.0 176.0,100.0 120.0,118.0 64.0,100.0" fill="#95a2b4" stroke="none" stroke-width="0" stroke-linejoin="round" /><polygon points="120.0,118.0 176.0,100.0 176.0,176.0 148.0,196.0 120.0,160.0" fill="#657083" stroke="none" stroke-width="0" stroke-linejoin="round" /><polygon points="120.0,118.0 64.0,100.0 64.0,176.0 92.0,196.0 120.0,160.0" fill="#5a6575" stroke="none" stroke-width="0" stroke-linejoin="round" /><rect x="78" y="112" width="24" height="24" fill="#4b5563" stroke="#c8d4e6" stroke-width="2"/><rect x="87" y="96" width="6" height="18" fill="#c8d4e6"/><rect x="138" y="112" width="24" height="24" fill="#4b5563" stroke="#c8d4e6" stroke-width="2"/><rect x="147" y="96" width="6" height="18" fill="#c8d4e6"/><rect x="102" y="76" width="36" height="8" rx="3" fill="#ffb347" filter="url(#sh09stonemasons-glow)"/><polygon points="91.6,196 104.4,196 98.0,221.6" fill="#ffb347" opacity=".55" filter="url(#sh09stonemasons-glow)"/><circle cx="98" cy="196" r="8" fill="#0b0b10" stroke="#ffb347" stroke-width="2"/><circle cx="98" cy="196" r="4.0" fill="#ffb347" filter="url(#sh09stonemasons-glow)"/><polygon points="135.6,196 148.4,196 142.0,221.6" fill="#ffb347" opacity=".55" filter="url(#sh09stonemasons-glow)"/><circle cx="142" cy="196" r="8" fill="#0b0b10" stroke="#ffb347" stroke-width="2"/><circle cx="142" cy="196" r="4.0" fill="#ffb347" filter="url(#sh09stonemasons-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#c8d4e6">KEYSTONE</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Stonemasons · armoured block</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#c8d4e6" stroke-width="1.5" opacity="0.7"/>
+</svg>

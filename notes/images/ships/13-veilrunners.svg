@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Shade">
+<title>Shade</title>
+<defs>
+<radialGradient id="sh13veilrunners-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#2a1448"/><stop offset="1" stop-color="#0a0414"/></radialGradient>
+<filter id="sh13veilrunners-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh13veilrunners-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh13veilrunners-clip)">
+<rect width="240" height="300" fill="url(#sh13veilrunners-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<path d="M120 50 L190 190 L134 164 L120 196 L106 164 L50 190 Z" fill="none" stroke="#c084fc" stroke-width="3" opacity=".5" filter="url(#sh13veilrunners-glow)"/><polygon points="120.0,50.0 190.0,190.0 134.0,164.0 120.0,196.0 106.0,164.0 50.0,190.0" fill="#1a0e30" stroke="#c084fc" stroke-width="2" stroke-linejoin="round" /><polygon points="120.0,78.0 150.0,150.0 120.0,140.0 90.0,150.0" fill="#2a1848" stroke="none" stroke-width="0" stroke-linejoin="round" /><path d="M108 104 Q120 96 132 104 Q120 110 108 104 Z" fill="#e8c8ff" filter="url(#sh13veilrunners-glow)"/><polygon points="116.0,194 124.0,194 120.0,210.0" fill="#c084fc" opacity=".55" filter="url(#sh13veilrunners-glow)"/><circle cx="120" cy="194" r="5" fill="#0b0b10" stroke="#c084fc" stroke-width="2"/><circle cx="120" cy="194" r="2.5" fill="#c084fc" filter="url(#sh13veilrunners-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#c084fc">SHADE</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Veilrunners · stealth wedge</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#c084fc" stroke-width="1.5" opacity="0.7"/>
+</svg>

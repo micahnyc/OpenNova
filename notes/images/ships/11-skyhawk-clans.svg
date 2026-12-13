@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Windcutter">
+<title>Windcutter</title>
+<defs>
+<radialGradient id="sh11skyhawkclans-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#0f3358"/><stop offset="1" stop-color="#040e1c"/></radialGradient>
+<filter id="sh11skyhawkclans-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh11skyhawkclans-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh11skyhawkclans-clip)">
+<rect width="240" height="300" fill="url(#sh11skyhawkclans-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<polygon points="114.0,90.0 44.0,56.0 50.0,84.0 58.0,80.0 64.0,108.0 72.0,104.0 80.0,140.0 112.0,160.0" fill="#8fd0ff" stroke="#e8f6ff" stroke-width="2" stroke-linejoin="round" /><polygon points="126.0,90.0 196.0,56.0 190.0,84.0 182.0,80.0 176.0,108.0 168.0,104.0 160.0,140.0 128.0,160.0" fill="#8fd0ff" stroke="#e8f6ff" stroke-width="2" stroke-linejoin="round" /><polygon points="120.0,44.0 128.0,66.0 132.0,120.0 130.0,170.0 120.0,196.0 110.0,170.0 108.0,120.0 112.0,66.0" fill="#e8f2fb" stroke="#8fd0ff" stroke-width="2" stroke-linejoin="round" /><polygon points="115.0,66.0 125.0,66.0 120.0,44.0" fill="#ffcf5a" stroke="#b88a1a" stroke-width="1.5" stroke-linejoin="round" /><ellipse cx="120" cy="96" rx="6" ry="14" fill="#0a1a2a" stroke="#0b0b10" stroke-width="1.5" filter="url(#sh11skyhawkclans-glow)"/><polygon points="115.2,196 124.8,196 120.0,215.2" fill="#bfe6ff" opacity=".55" filter="url(#sh11skyhawkclans-glow)"/><circle cx="120" cy="196" r="6" fill="#0b0b10" stroke="#bfe6ff" stroke-width="2"/><circle cx="120" cy="196" r="3.0" fill="#bfe6ff" filter="url(#sh11skyhawkclans-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#bfe6ff">WINDCUTTER</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Skyhawk Clans · swept-wing racer</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#bfe6ff" stroke-width="1.5" opacity="0.7"/>
+</svg>

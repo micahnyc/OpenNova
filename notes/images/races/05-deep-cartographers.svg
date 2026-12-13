@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Deep Cartographers">
+<title>Deep Cartographers</title>
+<defs>
+<radialGradient id="s05deepcartographers-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#1b1650"/><stop offset="1" stop-color="#070618"/></radialGradient>
+<filter id="s05deepcartographers-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="s05deepcartographers-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#s05deepcartographers-clip)">
+<rect width="240" height="300" fill="url(#s05deepcartographers-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<path d="M26 254 Q32 194 92 182 L148 182 Q208 194 214 254 Z" fill="#232066" stroke="#a79bff" stroke-width="2"/><line x1="40" y1="198" x2="188" y2="254" stroke="#a79bff" stroke-width="7" opacity=".8"/><circle cx="90" cy="219" r="2" fill="#fff"/><circle cx="130" cy="234" r="2" fill="#fff"/><circle cx="160" cy="245" r="2" fill="#fff"/><rect x="108" y="152" width="24" height="30" fill="#2a2a70"/><ellipse cx="120" cy="116" rx="38" ry="46" fill="#3a3a8c" stroke="#a79bff" stroke-width="2"/><line x1="98" y1="92" x2="112" y2="82" stroke="#cfc8ff" stroke-width="1.5"/><line x1="112" y1="82" x2="130" y2="90" stroke="#cfc8ff" stroke-width="1.5"/><line x1="130" y1="90" x2="142" y2="106" stroke="#cfc8ff" stroke-width="1.5"/><line x1="142" y1="106" x2="100" y2="124" stroke="#cfc8ff" stroke-width="1.5"/><line x1="100" y1="124" x2="126" y2="140" stroke="#cfc8ff" stroke-width="1.5"/><circle cx="98" cy="92" r="2.8" fill="#fff"/><circle cx="112" cy="82" r="2.8" fill="#fff"/><circle cx="130" cy="90" r="2.8" fill="#fff"/><circle cx="142" cy="106" r="2.8" fill="#fff"/><circle cx="100" cy="124" r="2.8" fill="#fff"/><circle cx="126" cy="140" r="2.8" fill="#fff"/><circle cx="100" cy="114" r="5" fill="#e8e4ff"/><rect x="124" y="104" width="36" height="17" rx="3" fill="#5b54c0" stroke="#a79bff" stroke-width="2"/><circle cx="160" cy="112" r="10" fill="#0a0a24" stroke="#a79bff" stroke-width="3"/><circle cx="160" cy="112" r="4" fill="#bfb6ff" filter="url(#s05deepcartographers-glow)"/><path d="M108 150 Q120 156 132 150" fill="none" stroke="#14123c" stroke-width="2.5" stroke-linecap="round"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1" fill="#a79bff">DEEP CARTOGRAPHERS</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Exploring · mid game</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#a79bff" stroke-width="1.5" opacity="0.7"/>
+</svg>

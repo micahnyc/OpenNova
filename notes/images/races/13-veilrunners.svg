@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Veilrunners">
+<title>Veilrunners</title>
+<defs>
+<radialGradient id="s13veilrunners-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#2a1448"/><stop offset="1" stop-color="#0a0414"/></radialGradient>
+<filter id="s13veilrunners-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="s13veilrunners-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#s13veilrunners-clip)">
+<rect width="240" height="300" fill="url(#s13veilrunners-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<path d="M26 254 Q32 194 92 182 L148 182 Q208 194 214 254 Z" fill="#1a0e30" stroke="#c084fc" stroke-width="2"/><path d="M70 196 L120 236 L170 196" fill="none" stroke="#c084fc" stroke-width="2" opacity=".7"/><path d="M120 52 Q66 66 68 140 Q70 180 96 190 L144 190 Q170 180 172 140 Q174 66 120 52 Z" fill="#2a1848" stroke="#c084fc" stroke-width="2.5"/><ellipse cx="120" cy="126" rx="32" ry="38" fill="#120a22"/><path d="M90 130 Q120 120 150 130 L154 172 Q120 190 86 172 Z" fill="#5b2c96" stroke="#c084fc" stroke-width="1.5" opacity=".95"/><path d="M104 140 L120 156 L136 140 M96 152 L120 172 L144 152" fill="none" stroke="#c084fc" stroke-width="1.5" opacity=".7"/><polygon points="120,142 124,150 120,158 116,150" fill="#c084fc"/><path d="M98 114 Q120 102 142 114 Q120 124 98 114 Z" fill="#e8c8ff" filter="url(#s13veilrunners-glow)"/><circle cx="120" cy="114" r="4.5" fill="#4a1a8a"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#c084fc">VEILRUNNERS</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Outlaw · mid game</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#c084fc" stroke-width="1.5" opacity="0.7"/>
+</svg>

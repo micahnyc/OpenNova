@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="The Unbound">
+<title>The Unbound</title>
+<defs>
+<radialGradient id="s7independents-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#262a34"/><stop offset="1" stop-color="#0a0b10"/></radialGradient>
+<filter id="s7independents-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="s7independents-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#s7independents-clip)">
+<rect width="240" height="300" fill="url(#s7independents-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<circle cx="120" cy="118" r="86" fill="#15181e"/><path d="M96 44 A78 78 0 1 0 144 44" fill="none" stroke="#d8dde6" stroke-width="9" stroke-linecap="round"/><path d="M96 44 A78 78 0 1 0 144 44" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6" stroke-dasharray="2 10"/><polygon points="120.0,10.0 125.7,24.3 140.0,30.0 125.7,35.7 120.0,50.0 114.3,35.7 100.0,30.0 114.3,24.3" fill="#fff" filter="url(#s7independents-glow)"/><path d="M120 188 A46 46 0 1 0 84 150" fill="none" stroke="#d8dde6" stroke-width="5" stroke-linecap="round" opacity=".8"/><polygon points="120.0,96.0 124.9,113.1 142.0,118.0 124.9,122.9 120.0,140.0 115.1,122.9 98.0,118.0 115.1,113.1" fill="#d8dde6" opacity=".9"/><circle cx="168" cy="82" r="4" fill="#fff"/><circle cx="70" cy="174" r="3" fill="#fff" opacity=".8"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#d8dde6">THE UNBOUND</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Free agents · no power</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#d8dde6" stroke-width="1.5" opacity="0.7"/>
+</svg>

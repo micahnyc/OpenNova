@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Reaver Kin">
+<title>Reaver Kin</title>
+<defs>
+<radialGradient id="s14reaverkin-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#4a0f14"/><stop offset="1" stop-color="#140204"/></radialGradient>
+<filter id="s14reaverkin-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="s14reaverkin-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#s14reaverkin-clip)">
+<rect width="240" height="300" fill="url(#s14reaverkin-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<polygon points="34,206 42,180 50,206" fill="#2a0a0e" stroke="#ff4d5a" stroke-width="2"/><polygon points="56,196 64,170 72,196" fill="#2a0a0e" stroke="#ff4d5a" stroke-width="2"/><polygon points="168,196 176,170 184,196" fill="#2a0a0e" stroke="#ff4d5a" stroke-width="2"/><polygon points="190,206 198,180 206,206" fill="#2a0a0e" stroke="#ff4d5a" stroke-width="2"/><path d="M26 254 Q32 194 92 182 L148 182 Q208 194 214 254 Z" fill="#2a0a0e" stroke="#ff4d5a" stroke-width="2"/><path d="M74 196 L120 240 L166 196" fill="none" stroke="#ff4d5a" stroke-width="2" opacity=".6"/><rect x="104" y="150" width="32" height="30" fill="#7a3a34"/><path d="M92 90 Q56 74 52 34 Q88 48 104 82 Z" fill="#e8dcc8" stroke="#8a7a62" stroke-width="2"/><path d="M148 90 Q184 74 188 34 Q152 48 136 82 Z" fill="#e8dcc8" stroke="#8a7a62" stroke-width="2"/><ellipse cx="120" cy="120" rx="41" ry="44" fill="#9a4a44" stroke="#4a1a18" stroke-width="2"/><polygon points="92,108 114,116 92,121" fill="#ffd34d" filter="url(#s14reaverkin-glow)"/><polygon points="148,108 126,116 148,121" fill="#ffd34d" filter="url(#s14reaverkin-glow)"/><line x1="86" y1="100" x2="116" y2="112" stroke="#2a0a0e" stroke-width="5"/><line x1="154" y1="100" x2="124" y2="112" stroke="#2a0a0e" stroke-width="5"/><path d="M132 90 L152 138" stroke="#e8dcc8" stroke-width="3.5"/><path d="M135 100 l8 -4 M139 112 l8 -4 M144 124 l8 -4" stroke="#e8dcc8" stroke-width="2"/><path d="M102 146 Q120 154 138 146" fill="none" stroke="#2a0a0e" stroke-width="4" stroke-linecap="round"/><polygon points="102,144 98,168 112,146" fill="#e8dcc8" stroke="#8a7a62" stroke-width="1.5"/><polygon points="138,144 142,168 128,146" fill="#e8dcc8" stroke="#8a7a62" stroke-width="1.5"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#ff4d5a">REAVER KIN</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Outlaw · mid game</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#ff4d5a" stroke-width="1.5" opacity="0.7"/>
+</svg>

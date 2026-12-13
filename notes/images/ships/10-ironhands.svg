@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Bulwark">
+<title>Bulwark</title>
+<defs>
+<radialGradient id="sh10ironhands-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#3a1414"/><stop offset="1" stop-color="#120404"/></radialGradient>
+<filter id="sh10ironhands-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh10ironhands-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh10ironhands-clip)">
+<rect width="240" height="300" fill="url(#sh10ironhands-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<rect x="93" y="30" width="6" height="40" fill="#cfd4dc"/><rect x="90" y="66" width="12" height="14" fill="#4a4f58" stroke="#cfd4dc" stroke-width="1.5"/><rect x="141" y="30" width="6" height="40" fill="#cfd4dc"/><rect x="138" y="66" width="12" height="14" fill="#4a4f58" stroke="#cfd4dc" stroke-width="1.5"/><polygon points="120.0,54.0 150.0,66.0 176.0,96.0 180.0,150.0 166.0,192.0 120.0,196.0 74.0,192.0 60.0,150.0 64.0,96.0 90.0,66.0" fill="#8c929c" stroke="#cfd4dc" stroke-width="3" stroke-linejoin="round" /><polygon points="120.0,60.0 144.0,70.0 164.0,96.0 120.0,108.0 76.0,96.0 96.0,70.0" fill="#6e747e" stroke="#cfd4dc" stroke-width="2" stroke-linejoin="round" /><rect x="114" y="112" width="12" height="76" fill="#e05a4a"/><circle cx="76" cy="120" r="2.4" fill="#cfd4dc"/><circle cx="74" cy="150" r="2.4" fill="#cfd4dc"/><circle cx="82" cy="176" r="2.4" fill="#cfd4dc"/><circle cx="164" cy="120" r="2.4" fill="#cfd4dc"/><circle cx="166" cy="150" r="2.4" fill="#cfd4dc"/><circle cx="158" cy="176" r="2.4" fill="#cfd4dc"/><rect x="102" y="86" width="36" height="8" rx="2" fill="#1a0606"/><rect x="106" y="88" width="28" height="3" fill="#ff5a4a" filter="url(#sh10ironhands-glow)"/><polygon points="89.6,194 102.4,194 96.0,219.6" fill="#e05a4a" opacity=".55" filter="url(#sh10ironhands-glow)"/><circle cx="96" cy="194" r="8" fill="#0b0b10" stroke="#e05a4a" stroke-width="2"/><circle cx="96" cy="194" r="4.0" fill="#e05a4a" filter="url(#sh10ironhands-glow)"/><polygon points="137.6,194 150.4,194 144.0,219.6" fill="#e05a4a" opacity=".55" filter="url(#sh10ironhands-glow)"/><circle cx="144" cy="194" r="8" fill="#0b0b10" stroke="#e05a4a" stroke-width="2"/><circle cx="144" cy="194" r="4.0" fill="#e05a4a" filter="url(#sh10ironhands-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#e05a4a">BULWARK</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Ironhands · armoured wedge</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#e05a4a" stroke-width="1.5" opacity="0.7"/>
+</svg>

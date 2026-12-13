@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Homestead">
+<title>Homestead</title>
+<defs>
+<radialGradient id="sh07hearthwrights-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#4a1c0c"/><stop offset="1" stop-color="#160804"/></radialGradient>
+<filter id="sh07hearthwrights-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="sh07hearthwrights-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#sh07hearthwrights-clip)">
+<rect width="240" height="300" fill="url(#sh07hearthwrights-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<rect x="79" y="70" width="10" height="20" fill="#4a2a14" stroke="#ff9a4a" stroke-width="1.5"/><rect x="151" y="70" width="10" height="20" fill="#4a2a14" stroke="#ff9a4a" stroke-width="1.5"/><ellipse cx="120" cy="130" rx="56" ry="64" fill="#7a3a1a" stroke="#ff9a4a" stroke-width="2.5"/><path d="M68 150 Q120 160 172 150" fill="none" stroke="#4a2a14" stroke-width="2" opacity=".8"/><path d="M68 166 Q120 176 172 166" fill="none" stroke="#4a2a14" stroke-width="2" opacity=".8"/><circle cx="120" cy="112" r="30" fill="#c27a42" stroke="#4a2a14" stroke-width="3"/><path d="M120 90 Q130 104 120 118 Q110 104 120 90 Z" fill="#ff9a4a" filter="url(#sh07hearthwrights-glow)"/><polygon points="85.6,190 98.4,190 92.0,215.6" fill="#ff9a4a" opacity=".55" filter="url(#sh07hearthwrights-glow)"/><circle cx="92" cy="190" r="8" fill="#0b0b10" stroke="#ff9a4a" stroke-width="2"/><circle cx="92" cy="190" r="4.0" fill="#ff9a4a" filter="url(#sh07hearthwrights-glow)"/><polygon points="141.6,190 154.4,190 148.0,215.6" fill="#ff9a4a" opacity=".55" filter="url(#sh07hearthwrights-glow)"/><circle cx="148" cy="190" r="8" fill="#0b0b10" stroke="#ff9a4a" stroke-width="2"/><circle cx="148" cy="190" r="4.0" fill="#ff9a4a" filter="url(#sh07hearthwrights-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#ff9a4a">HOMESTEAD</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Hearthwrights · habitat tug</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#ff9a4a" stroke-width="1.5" opacity="0.7"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Seedborn">
+<title>Seedborn</title>
+<defs>
+<radialGradient id="s08seedborn-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#14401e"/><stop offset="1" stop-color="#04120a"/></radialGradient>
+<filter id="s08seedborn-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="s08seedborn-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#s08seedborn-clip)">
+<rect width="240" height="300" fill="url(#s08seedborn-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<path d="M26 254 Q32 194 92 182 L148 182 Q208 194 214 254 Z" fill="#1d4d24" stroke="#8be08a" stroke-width="2"/><path d="M34 230 Q90 196 150 232 Q190 252 208 222" fill="none" stroke="#2f7a34" stroke-width="5"/><path d="M90 208 Q82 196 96 192 Q100 204 90 208 Z" fill="#9be57a"/><path d="M150 230 Q160 216 172 224 Q164 236 150 230 Z" fill="#9be57a"/><circle cx="186" cy="214" r="9" fill="#ffd28a"/><circle cx="186" cy="214" r="4" fill="#ff9a6a"/><rect x="110" y="152" width="20" height="30" fill="#3f8f44"/><path d="M120 74 Q110 40 88 30 Q90 56 120 74" fill="#9be57a" stroke="#2f7a34" stroke-width="2"/><path d="M120 74 Q130 40 152 30 Q150 56 120 74" fill="#9be57a" stroke="#2f7a34" stroke-width="2"/><path d="M120 74 Q130 34 120 12 Q110 34 120 74" fill="#9be57a" stroke="#2f7a34" stroke-width="2"/><path d="M120 70 Q164 92 156 132 Q148 170 120 176 Q92 170 84 132 Q76 92 120 70 Z" fill="#5fb15a" stroke="#2f7a34" stroke-width="2.5"/><path d="M120 84 L120 168" stroke="#3f8f44" stroke-width="2" opacity=".6"/><path d="M92 114 Q104 104 116 116 Q104 124 92 114 Z" fill="#0e2a12"/><path d="M148 114 Q136 104 124 116 Q136 124 148 114 Z" fill="#0e2a12"/><circle cx="106" cy="114" r="2.6" fill="#8be08a" filter="url(#s08seedborn-glow)"/><circle cx="134" cy="114" r="2.6" fill="#8be08a" filter="url(#s08seedborn-glow)"/><path d="M112 148 Q120 153 128 148" fill="none" stroke="#2f7a34" stroke-width="2.5" stroke-linecap="round"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#8be08a">SEEDBORN</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Colonization · late game</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#8be08a" stroke-width="1.5" opacity="0.7"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Stonemasons">
+<title>Stonemasons</title>
+<defs>
+<radialGradient id="s09stonemasons-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#2c3340"/><stop offset="1" stop-color="#0c0f14"/></radialGradient>
+<filter id="s09stonemasons-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="s09stonemasons-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#s09stonemasons-clip)">
+<rect width="240" height="300" fill="url(#s09stonemasons-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<path d="M26 254 Q32 194 92 182 L148 182 Q208 194 214 254 Z" fill="#4a5361" stroke="#c8d4e6" stroke-width="2"/><polygon points="56,200 90,196 98,224 62,230" fill="#5c6676" stroke="#2c3340" stroke-width="2"/><polygon points="150,196 186,200 180,232 142,224" fill="#5c6676" stroke="#2c3340" stroke-width="2"/><polygon points="100,230 140,230 134,252 106,252" fill="#6b7688" stroke="#2c3340" stroke-width="2"/><rect x="102" y="150" width="36" height="32" fill="#586272"/><polygon points="86,76 120,58 154,76 160,124 140,174 100,174 80,124" fill="#7b8798" stroke="#c8d4e6" stroke-width="2"/><polygon points="120,58 154,76 160,124 120,112" fill="#95a2b4"/><polygon points="86,76 120,58 120,112 80,124" fill="#6a7686"/><polygon points="120,112 160,124 140,174 120,150" fill="#657083"/><polygon points="120,112 80,124 100,174 120,150" fill="#5a6575"/><polygon points="88,100 152,100 148,114 92,114" fill="#3d4654" stroke="#2c3340" stroke-width="1.5"/><rect x="98" y="106" width="16" height="5" fill="#c8d4e6" opacity="0"/><rect x="99" y="112" width="15" height="5" rx="2" fill="#ffb347" filter="url(#s09stonemasons-glow)"/><rect x="126" y="112" width="15" height="5" rx="2" fill="#ffb347" filter="url(#s09stonemasons-glow)"/><path d="M112 148 L118 154 L124 146 L130 152" fill="none" stroke="#2c3340" stroke-width="2.5"/><line x1="112" y1="76" x2="122" y2="90" stroke="#2c3340" stroke-width="2"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#c8d4e6">STONEMASONS</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Colonization · late game</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#c8d4e6" stroke-width="1.5" opacity="0.7"/>
+</svg>

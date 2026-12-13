@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="Hearthwrights">
+<title>Hearthwrights</title>
+<defs>
+<radialGradient id="s07hearthwrights-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#4a1c0c"/><stop offset="1" stop-color="#160804"/></radialGradient>
+<filter id="s07hearthwrights-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="s07hearthwrights-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#s07hearthwrights-clip)">
+<rect width="240" height="300" fill="url(#s07hearthwrights-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<path d="M26 254 Q32 194 92 182 L148 182 Q208 194 214 254 Z" fill="#5a2a14" stroke="#ff9a4a" stroke-width="2"/><line x1="72" y1="190" x2="72" y2="254" stroke="#2e1408" stroke-width="6"/><line x1="168" y1="190" x2="168" y2="254" stroke="#2e1408" stroke-width="6"/><rect x="96" y="226" width="48" height="26" rx="4" fill="#7a3a1a" stroke="#ff9a4a" stroke-width="2"/><rect x="106" y="150" width="28" height="30" fill="#c27a42"/><ellipse cx="120" cy="118" rx="42" ry="44" fill="#d98a52" stroke="#8a4a22" stroke-width="2"/><path d="M78 106 Q78 56 120 56 Q162 56 162 106 Z" fill="#7a4a2a" stroke="#ff9a4a" stroke-width="2.5"/><rect x="74" y="102" width="92" height="9" fill="#a8662e" stroke="#4a2a14" stroke-width="1.5"/><path d="M120 66 Q134 82 120 98 Q106 82 120 66 Z" fill="#ff9a4a" filter="url(#s07hearthwrights-glow)"/><path d="M120 80 Q127 88 120 96 Q113 88 120 80 Z" fill="#ffe08a"/><circle cx="104" cy="122" r="5" fill="#2a1208"/><circle cx="136" cy="122" r="5" fill="#2a1208"/><line x1="94" y1="112" x2="114" y2="116" stroke="#4a2a14" stroke-width="3.5"/><line x1="146" y1="112" x2="126" y2="116" stroke="#4a2a14" stroke-width="3.5"/><path d="M82 134 Q120 204 158 134 Q152 168 120 180 Q88 168 82 134 Z" fill="#8a4a22" stroke="#4a2a14" stroke-width="2"/><path d="M104 148 Q120 176 136 148 M96 150 Q120 188 144 150" fill="none" stroke="#4a2a14" stroke-width="1.5"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="15.7" font-weight="700" letter-spacing="1" fill="#ff9a4a">HEARTHWRIGHTS</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Colonization · mid game</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#ff9a4a" stroke-width="1.5" opacity="0.7"/>
+</svg>

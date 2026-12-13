@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 648" width="1040" height="648"><rect width="1040" height="648" fill="#0b0d12"/>
+<svg x="16" y="16" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="The Meridian Compact">
+<title>The Meridian Compact</title>
+<defs>
+<radialGradient id="s1meridiancompact-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#10264a"/><stop offset="1" stop-color="#04091a"/></radialGradient>
+<filter id="s1meridiancompact-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="s1meridiancompact-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#s1meridiancompact-clip)">
+<rect width="240" height="300" fill="url(#s1meridiancompact-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<polygon points="120.0,34.0 192.7,76.0 192.7,160.0 120.0,202.0 47.3,160.0 47.3,76.0" fill="#0c1e3c" stroke="#6aa8ff" stroke-width="5"/><polygon points="120.0,48.0 180.6,83.0 180.6,153.0 120.0,188.0 59.4,153.0 59.4,83.0" fill="none" stroke="#cfe0ff" stroke-width="2" opacity=".7"/><circle cx="120" cy="118" r="44" fill="none" stroke="#6aa8ff" stroke-width="3"/><polygon points="120.0,82.0 125.4,105.1 145.5,92.5 132.9,112.6 156.0,118.0 132.9,123.4 145.5,143.5 125.4,130.9 120.0,154.0 114.6,130.9 94.5,143.5 107.1,123.4 84.0,118.0 107.1,112.6 94.5,92.5 114.6,105.1" fill="#cfe0ff" opacity=".18"/><rect x="115" y="62" width="10" height="82" fill="#cfe0ff"/><polygon points="115,62 125,62 120,48" fill="#cfe0ff"/><rect x="100" y="132" width="40" height="7" rx="2" fill="#cfe0ff"/><path d="M62 150 Q56 112 78 84 M178 150 Q184 112 162 84" fill="none" stroke="#6aa8ff" stroke-width="4" stroke-linecap="round"/><circle cx="120" cy="94" r="5" fill="#6aa8ff" filter="url(#s1meridiancompact-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1" fill="#6aa8ff">THE MERIDIAN COMPACT</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Government · medium</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#6aa8ff" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="272" y="16" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="The Breakaway Front">
+<title>The Breakaway Front</title>
+<defs>
+<radialGradient id="s2breakawayfront-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#4a1608"/><stop offset="1" stop-color="#140604"/></radialGradient>
+<filter id="s2breakawayfront-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="s2breakawayfront-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#s2breakawayfront-clip)">
+<rect width="240" height="300" fill="url(#s2breakawayfront-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<circle cx="120" cy="118" r="86" fill="#2a0c06"/><path d="M70 172 A60 60 0 1 1 170 172" fill="none" stroke="#ff7a3a" stroke-width="10" stroke-linecap="round"/><path d="M92 196 L74 178 M148 196 L166 178" stroke="#ff7a3a" stroke-width="10" stroke-linecap="round"/><g fill="none" stroke="#ffd0a0" stroke-width="3"><ellipse cx="60" cy="186" rx="12" ry="7" transform="rotate(-35 60 186)"/><ellipse cx="180" cy="186" rx="12" ry="7" transform="rotate(35 180 186)"/></g><path d="M120 190 L120 76" stroke="#ffd0a0" stroke-width="6" stroke-linecap="round"/><polygon points="120,48 142,84 98,84" fill="#ffd0a0" filter="url(#s2breakawayfront-glow)"/><path d="M104 110 Q120 94 136 110 M104 136 Q120 120 136 136" fill="none" stroke="#ff7a3a" stroke-width="4" stroke-linecap="round"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1" fill="#ff7a3a">THE BREAKAWAY FRONT</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Rebels · medium</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#ff7a3a" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="528" y="16" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="The Lantern Exchange">
+<title>The Lantern Exchange</title>
+<defs>
+<radialGradient id="s3lanternexchange-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#3a2a0c"/><stop offset="1" stop-color="#100a02"/></radialGradient>
+<filter id="s3lanternexchange-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="s3lanternexchange-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#s3lanternexchange-clip)">
+<rect width="240" height="300" fill="url(#s3lanternexchange-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<polygon points="152.1,40.4 197.6,85.9 197.6,150.1 152.1,195.6 87.9,195.6 42.4,150.1 42.4,85.9 87.9,40.4" fill="#2a1e08" stroke="#f0c060" stroke-width="6"/><circle cx="120" cy="118" r="56" fill="none" stroke="#f0c060" stroke-width="3" opacity=".7"/><line x1="176.0" y1="118.0" x2="182.0" y2="118.0" stroke="#f0c060" stroke-width="4"/><line x1="168.5" y1="146.0" x2="173.7" y2="149.0" stroke="#f0c060" stroke-width="4"/><line x1="148.0" y1="166.5" x2="151.0" y2="171.7" stroke="#f0c060" stroke-width="4"/><line x1="120.0" y1="174.0" x2="120.0" y2="180.0" stroke="#f0c060" stroke-width="4"/><line x1="92.0" y1="166.5" x2="89.0" y2="171.7" stroke="#f0c060" stroke-width="4"/><line x1="71.5" y1="146.0" x2="66.3" y2="149.0" stroke="#f0c060" stroke-width="4"/><line x1="64.0" y1="118.0" x2="58.0" y2="118.0" stroke="#f0c060" stroke-width="4"/><line x1="71.5" y1="90.0" x2="66.3" y2="87.0" stroke="#f0c060" stroke-width="4"/><line x1="92.0" y1="69.5" x2="89.0" y2="64.3" stroke="#f0c060" stroke-width="4"/><line x1="120.0" y1="62.0" x2="120.0" y2="56.0" stroke="#f0c060" stroke-width="4"/><line x1="148.0" y1="69.5" x2="151.0" y2="64.3" stroke="#f0c060" stroke-width="4"/><line x1="168.5" y1="90.0" x2="173.7" y2="87.0" stroke="#f0c060" stroke-width="4"/><line x1="120" y1="118" x2="78" y2="74" stroke="#f0c060" stroke-width="5"/><line x1="120" y1="118" x2="162" y2="74" stroke="#f0c060" stroke-width="5"/><line x1="120" y1="118" x2="120" y2="176" stroke="#f0c060" stroke-width="5"/><circle cx="78" cy="74" r="9" fill="#2a1e08" stroke="#f0c060" stroke-width="4"/><circle cx="162" cy="74" r="9" fill="#2a1e08" stroke="#f0c060" stroke-width="4"/><circle cx="120" cy="176" r="9" fill="#2a1e08" stroke="#f0c060" stroke-width="4"/><circle cx="120" cy="118" r="14" fill="#f0c060" filter="url(#s3lanternexchange-glow)"/><circle cx="120" cy="118" r="6" fill="#2a1e08"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1" fill="#f0c060">THE LANTERN EXCHANGE</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Trade guild · medium</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#f0c060" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="784" y="16" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="The Many Hands">
+<title>The Many Hands</title>
+<defs>
+<radialGradient id="s4manyhands-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#173a14"/><stop offset="1" stop-color="#040e05"/></radialGradient>
+<filter id="s4manyhands-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="s4manyhands-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#s4manyhands-clip)">
+<rect width="240" height="300" fill="url(#s4manyhands-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<circle cx="120" cy="118" r="86" fill="#0a1a0c"/><circle cx="120" cy="118" r="86" fill="none" stroke="#8fd45a" stroke-width="3"/><circle cx="120.0" cy="38.0" r="5" fill="#8fd45a" opacity=".85"/><circle cx="150.6" cy="44.1" r="5" fill="#8fd45a" opacity=".85"/><circle cx="176.6" cy="61.4" r="5" fill="#8fd45a" opacity=".85"/><circle cx="193.9" cy="87.4" r="5" fill="#8fd45a" opacity=".85"/><circle cx="200.0" cy="118.0" r="5" fill="#8fd45a" opacity=".85"/><circle cx="193.9" cy="148.6" r="5" fill="#8fd45a" opacity=".85"/><circle cx="176.6" cy="174.6" r="5" fill="#8fd45a" opacity=".85"/><circle cx="150.6" cy="191.9" r="5" fill="#8fd45a" opacity=".85"/><circle cx="120.0" cy="198.0" r="5" fill="#8fd45a" opacity=".85"/><circle cx="89.4" cy="191.9" r="5" fill="#8fd45a" opacity=".85"/><circle cx="63.4" cy="174.6" r="5" fill="#8fd45a" opacity=".85"/><circle cx="46.1" cy="148.6" r="5" fill="#8fd45a" opacity=".85"/><circle cx="40.0" cy="118.0" r="5" fill="#8fd45a" opacity=".85"/><circle cx="46.1" cy="87.4" r="5" fill="#8fd45a" opacity=".85"/><circle cx="63.4" cy="61.4" r="5" fill="#8fd45a" opacity=".85"/><circle cx="89.4" cy="44.1" r="5" fill="#8fd45a" opacity=".85"/><g filter="url(#s4manyhands-glow)"><rect x="-7" y="-54" width="14" height="40" rx="7" fill="#8fd45a" transform="translate(120 138) rotate(-62)"/><rect x="-7" y="-66" width="14" height="52" rx="7" fill="#8fd45a" transform="translate(120 138) rotate(-31)"/><rect x="-7" y="-70" width="14" height="56" rx="7" fill="#8fd45a" transform="translate(120 138) rotate(0)"/><rect x="-7" y="-66" width="14" height="52" rx="7" fill="#8fd45a" transform="translate(120 138) rotate(31)"/><rect x="-7" y="-54" width="14" height="40" rx="7" fill="#8fd45a" transform="translate(120 138) rotate(62)"/><path d="M92 130 Q92 176 120 182 Q148 176 148 130 Z" fill="#8fd45a"/></g><circle cx="120" cy="156" r="12" fill="#0a1a0c"/><polygon points="120.0,147.0 122.4,152.8 128.6,153.2 123.8,157.2 125.3,163.3 120.0,160.0 114.7,163.3 116.2,157.2 111.4,153.2 117.6,152.8" fill="#fff"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14.6" font-weight="700" letter-spacing="1" fill="#8fd45a">THE MANY HANDS</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Grassroots · hard</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#8fd45a" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="16" y="332" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="The Chorus of the Long Dawn">
+<title>The Chorus of the Long Dawn</title>
+<defs>
+<radialGradient id="s5choruslongdawn-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#4a1a30"/><stop offset="1" stop-color="#120610"/></radialGradient>
+<filter id="s5choruslongdawn-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="s5choruslongdawn-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#s5choruslongdawn-clip)">
+<rect width="240" height="300" fill="url(#s5choruslongdawn-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<circle cx="120" cy="118" r="86" fill="#2a1424"/><circle cx="120" cy="118" r="86" fill="none" stroke="#ffb08a" stroke-width="3"/><line x1="70.8" y1="141.3" x2="45.2" y2="136.8" stroke="#ffb08a" stroke-width="5" stroke-linecap="round"/><line x1="76.7" y1="125.0" x2="54.2" y2="112.0" stroke="#ffb08a" stroke-width="5" stroke-linecap="round"/><line x1="87.9" y1="111.7" x2="71.1" y2="91.8" stroke="#ffb08a" stroke-width="5" stroke-linecap="round"/><line x1="102.9" y1="103.0" x2="94.0" y2="78.6" stroke="#ffb08a" stroke-width="5" stroke-linecap="round"/><line x1="120.0" y1="100.0" x2="120.0" y2="74.0" stroke="#ffb08a" stroke-width="5" stroke-linecap="round"/><line x1="137.1" y1="103.0" x2="146.0" y2="78.6" stroke="#ffb08a" stroke-width="5" stroke-linecap="round"/><line x1="152.1" y1="111.7" x2="168.9" y2="91.8" stroke="#ffb08a" stroke-width="5" stroke-linecap="round"/><line x1="163.3" y1="125.0" x2="185.8" y2="112.0" stroke="#ffb08a" stroke-width="5" stroke-linecap="round"/><line x1="169.2" y1="141.3" x2="194.8" y2="136.8" stroke="#ffb08a" stroke-width="5" stroke-linecap="round"/><path d="M80 150 A40 40 0 0 1 160 150 Z" fill="#ffb08a" filter="url(#s5choruslongdawn-glow)"/><line x1="50" y1="150" x2="190" y2="150" stroke="#ffb08a" stroke-width="5" stroke-linecap="round"/><path d="M72 168 Q120 184 168 168" fill="none" stroke="#ffb08a" stroke-width="3.5" stroke-linecap="round" opacity=".8"/><path d="M88 182 Q120 194 152 182" fill="none" stroke="#ffb08a" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1" fill="#ffb08a">THE CHORUS OF THE LONG DAWN</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Religious guild · easy</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#ffb08a" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="272" y="332" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="The Silent Quorum">
+<title>The Silent Quorum</title>
+<defs>
+<radialGradient id="s6silentquorum-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#0a2a28"/><stop offset="1" stop-color="#020a0a"/></radialGradient>
+<filter id="s6silentquorum-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="s6silentquorum-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#s6silentquorum-clip)">
+<rect width="240" height="300" fill="url(#s6silentquorum-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<circle cx="120" cy="118" r="86" fill="#04100e"/><circle cx="120" cy="118" r="86" fill="none" stroke="#8ef0d0" stroke-width="3"/><rect x="112.0" y="40.0" width="16" height="16" rx="3" fill="none" stroke="#8ef0d0" stroke-width="3" stroke-dasharray="3 3"/><rect x="157.0" y="56.4" width="16" height="16" rx="3" fill="#8ef0d0"/><rect x="180.9" y="97.8" width="16" height="16" rx="3" fill="#8ef0d0"/><rect x="172.6" y="145.0" width="16" height="16" rx="3" fill="#8ef0d0"/><rect x="135.9" y="175.8" width="16" height="16" rx="3" fill="#8ef0d0"/><rect x="88.1" y="175.8" width="16" height="16" rx="3" fill="#8ef0d0"/><rect x="51.4" y="145.0" width="16" height="16" rx="3" fill="#8ef0d0"/><rect x="43.1" y="97.8" width="16" height="16" rx="3" fill="#8ef0d0"/><rect x="67.0" y="56.4" width="16" height="16" rx="3" fill="#8ef0d0"/><circle cx="120" cy="118" r="42" fill="none" stroke="#8ef0d0" stroke-width="3" opacity=".7"/><path d="M88 118 Q120 96 152 118 Q120 140 88 118 Z" fill="#04100e" stroke="#8ef0d0" stroke-width="4"/><line x1="120" y1="104" x2="120" y2="132" stroke="#8ef0d0" stroke-width="6" stroke-linecap="round" filter="url(#s6silentquorum-glow)"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12.0" font-weight="700" letter-spacing="1" fill="#8ef0d0">THE SILENT QUORUM</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Hidden circle · very hard</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#8ef0d0" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+<svg x="528" y="332" viewBox="0 0 240 300" width="240" height="300" role="img" aria-label="The Unbound">
+<title>The Unbound</title>
+<defs>
+<radialGradient id="s7independents-bg" cx="50%" cy="36%" r="78%"><stop offset="0" stop-color="#262a34"/><stop offset="1" stop-color="#0a0b10"/></radialGradient>
+<filter id="s7independents-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="s7independents-clip"><rect width="240" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#s7independents-clip)">
+<rect width="240" height="300" fill="url(#s7independents-bg)"/>
+<circle cx="24" cy="30" r="1.0" fill="#fff" opacity="0.25"/><circle cx="206" cy="44" r="1.5" fill="#fff" opacity="0.35"/><circle cx="40" cy="90" r="2.0" fill="#fff" opacity="0.45"/><circle cx="214" cy="120" r="1.0" fill="#fff" opacity="0.55"/><circle cx="30" cy="170" r="1.5" fill="#fff" opacity="0.25"/><circle cx="200" cy="190" r="2.0" fill="#fff" opacity="0.35"/><circle cx="180" cy="24" r="1.0" fill="#fff" opacity="0.45"/><circle cx="56" cy="52" r="1.5" fill="#fff" opacity="0.55"/>
+<circle cx="120" cy="118" r="86" fill="#15181e"/><path d="M96 44 A78 78 0 1 0 144 44" fill="none" stroke="#d8dde6" stroke-width="9" stroke-linecap="round"/><path d="M96 44 A78 78 0 1 0 144 44" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6" stroke-dasharray="2 10"/><polygon points="120.0,10.0 125.7,24.3 140.0,30.0 125.7,35.7 120.0,50.0 114.3,35.7 100.0,30.0 114.3,24.3" fill="#fff" filter="url(#s7independents-glow)"/><path d="M120 188 A46 46 0 1 0 84 150" fill="none" stroke="#d8dde6" stroke-width="5" stroke-linecap="round" opacity=".8"/><polygon points="120.0,96.0 124.9,113.1 142.0,118.0 124.9,122.9 120.0,140.0 115.1,122.9 98.0,118.0 115.1,113.1" fill="#d8dde6" opacity=".9"/><circle cx="168" cy="82" r="4" fill="#fff"/><circle cx="70" cy="174" r="3" fill="#fff" opacity=".8"/>
+<rect y="254" width="240" height="46" fill="#000" opacity="0.45"/>
+<text x="120.0" y="274" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#d8dde6">THE UNBOUND</text>
+<text x="120.0" y="291" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" letter-spacing="1" fill="#fff" opacity="0.75">Free agents · no power</text>
+</g>
+<rect x="3" y="3" width="234" height="294" rx="14" fill="none" stroke="#d8dde6" stroke-width="1.5" opacity="0.7"/>
+</svg>
+
+</svg>
