@@ -17,16 +17,23 @@ folder to their computer and point OpenNova at the local synced directory with
         └── stations/
 ```
 
-A UI image is requested by its path relative to `freestartrader/ui`, for example:
+A UI image is requested by its path relative to `freestartrader/ui`. In TypeScript, use the shared helper so a failed request also falls back in static browser previews:
 
-```html
-<img src="/freestartrader/images/backgrounds/main-menu.webp" alt="Main menu artwork">
+```ts
+import { uiImage } from './images.js';
+
+const artwork = uiImage('backgrounds/main-menu.webp', 'Main menu artwork');
+container.append(artwork);
 ```
+
+For plain markup, the equivalent production URL is `/freestartrader/images/backgrounds/main-menu.webp`.
 
 The backend serves the matching file from the shared folder first, then checks
 `freestartrader/assets/ui` for small game-owned artwork. If neither exists, it
-serves `freestartrader/assets/ui/placeholders/missing.svg`. The browser never
-needs Dropbox access and does not receive a Dropbox URL.
+serves `freestartrader/assets/ui/placeholders/missing.svg`. The Vite build also
+copies the small `assets/ui` folder into `ui/dist`, allowing the helper to fall
+back even in a static browser preview. The browser never needs Dropbox access and
+does not receive a Dropbox URL.
 
 ## Local setup
 
