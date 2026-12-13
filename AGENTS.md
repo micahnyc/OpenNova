@@ -75,6 +75,37 @@ self-contained commit suitable for an upstream pull request, then be exported wi
 `notes/openspace-patches.md`. Do not commit the local `engine/OpenSpace` submodule
 pointer as one of our own commits.
 
+## Shared AI collaboration protocol
+
+GitHub is the shared source of truth when multiple AI tools or human contributors work
+on the project. Follow this protocol to keep their work coordinated without loading or
+rewriting project history unnecessarily:
+
+- At the start of every task, read this `AGENTS.md`. Then inspect the current Git branch,
+  working-tree status and recent commits relevant to the files or feature being touched.
+- When planning or choosing work, consult the relevant roadmap or task tracker if one
+  exists. Do not treat it as proof of implementation status; verify status in the code.
+- When continuing an existing feature or investigation, check the relevant recent commit
+  history and development notes if they exist. Read only the context needed for the task;
+  do not scan the entire repository or historical log by default.
+- Before editing, inspect the target files and their surrounding implementation. Check for
+  uncommitted changes and work already in progress. Do not overwrite, discard, reformat
+  wholesale or silently incorporate another contributor's changes. If ownership or intent
+  is unclear, stop and ask.
+- Update shared roadmap/task status only when the work changes a task's state, scope or
+  priority. Update a development log only for meaningful progress, decisions or findings
+  that will help future contributors. Avoid routine entries for trivial edits, and do not
+  duplicate commit history.
+- Keep durable design decisions in the appropriate design/decision document, not only in
+  a roadmap or development log. Do not create new tracking documents unless the project
+  needs them or the user asks.
+- Make focused edits to shared documentation. Preserve other contributors' entries and
+  verify the current version before updating a file that may have changed during the task.
+
+A plan, roadmap, development note or previous AI conversation is context, not authority
+over the current implementation. If sources disagree, report the discrepancy and verify
+the code and Git history before changing status or making assumptions.
+
 ## Project-wide content and asset rules
 
 - All game names, characters, factions, ships, stories, text, art and lore must be original. Other games may inspire broad genres or mechanics, but do not copy their protected expression, names, art, text or lore.
