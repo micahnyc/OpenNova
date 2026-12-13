@@ -68,6 +68,8 @@ private:
     void chaseMousePosition(double x, double y);
     bool chaseMouseWheel(double delta);
     bool chaseMouseActive() const;
+    /// The zoom kept within the limits of the current view
+    double clampZoom(double zoom) const;
 
     StringProperty _playerBody;
     BoolProperty _controlsEnabled;
@@ -75,12 +77,15 @@ private:
     DoubleProperty _chaseDistance;
     DoubleProperty _chaseHeight;
     DoubleProperty _chaseLookAhead;
+    DoubleProperty _chaseRaise;
     DoubleProperty _chaseOrbit;
     DoubleProperty _chaseTilt;
     DoubleProperty _chaseZoom;
     BoolProperty _chaseOverhead;
     DoubleProperty _overheadDistance;
     DoubleProperty _overheadElevation;
+    DoubleProperty _overheadMinDistance;
+    DoubleProperty _overheadMaxDistance;
     DoubleProperty _chaseSmoothing;
     TriggerProperty _chaseSnap;
     BoolProperty _chaseMouse;
@@ -110,6 +115,7 @@ private:
         double zoom = 1.0;
         double overhead = 0.0; // 0 behind the node, 1 overhead
         double lookAhead = 0.0; // meters
+        double raise = 0.0; // radians
         bool snap = true;
         /// Swinging back behind the node after a drag, more gently
         bool returning = false;

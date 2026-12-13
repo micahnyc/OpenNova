@@ -323,10 +323,11 @@ export class SceneMirror {
       if (flying !== true) break;
       await sleep(100);
     }
-    this.followShip(ship, 0);
+    this.followShip(ship, 0, 0);
     await sleep(LookAheadDelayMs);
     if (!this.viewingStation) {
       this.set('Modules.GameEngine.ChaseLookAhead', ChaseFraming.lookAhead);
+      this.set('Modules.GameEngine.ChaseRaise', ChaseFraming.raise);
     }
   }
 
@@ -496,14 +497,14 @@ export class SceneMirror {
    * every frame. Otherwise the camera is anchored to the ship from the side away from
    * the planet, looking back past the ship at the planet.
    */
-  followShip(ship: ShipMotion, lookAhead = ChaseFraming.lookAhead): void {
+  followShip(ship: ShipMotion, lookAhead = ChaseFraming.lookAhead, raise = ChaseFraming.raise): void {
     if (!this.ready) return;
     if (this.engineFlight) {
       this.travelling = false;
       this.set('NavigationHandler.OrbitalNavigator.Anchor', ShipNode);
       this.set('Modules.GameEngine.PlayerBody', ShipNode);
       this.viewingStation = false;
-      this.chase(ShipNode, ChaseFraming.distance, ChaseFraming.height, lookAhead);
+      this.chase(ShipNode, ChaseFraming.distance, ChaseFraming.height, lookAhead, raise);
       this.showMarkers();
       return;
     }
@@ -545,13 +546,18 @@ export class SceneMirror {
    * Points GameEngine's chase camera at a node, from where it would settle, without
    * swinging there: the ship or station has just appeared or moved.
    */
-  private chase(node: string, distance: number, height: number, lookAhead: number): void {
+  private chase(
+    node: string, distance: number, height: number, lookAhead: number, raise = ChaseFraming.raise,
+  ): void {
     const m = 'Modules.GameEngine.';
     this.set(`${m}ChaseDistance`, distance);
     this.set(`${m}ChaseHeight`, height);
     this.set(`${m}ChaseLookAhead`, lookAhead);
+    this.set(`${m}ChaseRaise`, raise);
     this.set(`${m}OverheadDistance`, ChaseFraming.overheadDistance);
     this.set(`${m}OverheadElevation`, ChaseFraming.overheadElevation);
+    this.set(`${m}OverheadMinDistance`, ChaseFraming.overheadMinDistance);
+    this.set(`${m}OverheadMaxDistance`, ChaseFraming.overheadMaxDistance);
     this.set(`${m}ChaseSmoothing`, ChaseFraming.smoothing);
     this.set(`${m}ChaseReturnDelay`, ChaseFraming.returnDelay);
     this.set(`${m}ChaseReturnSpeed`, ChaseFraming.returnSpeed);
