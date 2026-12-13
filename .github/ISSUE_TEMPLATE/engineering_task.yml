@@ -1,0 +1,49 @@
+name: Engineering task
+description: Track a concrete technical, maintenance or documentation task.
+title: "[Task]: "
+labels: ["task"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Free Star Trader
+        - Free Lunar Base
+        - Shared engine / GameEngine
+        - Build / development tools
+        - Documentation / website
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: State what should be true when this task is complete.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and constraints
+      description: Relevant files, systems, compatibility, licensing or architectural boundaries.
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List observable checks that determine whether the task is complete.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and related work
+      description: Link related issues, ADRs, pull requests or design notes.
+    validations:
+      required: false
