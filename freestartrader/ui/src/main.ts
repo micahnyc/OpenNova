@@ -77,6 +77,11 @@ let mapView: MapView = 'off';
 let galaxy: GalaxyView | null = null;
 /** The player asked for a new game and is picking a race again. */
 let picking = false;
+type StartView = 'menu' | 'races' | 'load' | 'options';
+/** The title-screen subview; the race picker is reached through New Game. */
+let startView: StartView = 'menu';
+/** Where to return when backing out of race selection opened from an active game. */
+let pickerReturnTo: 'menu' | 'game' = 'menu';
 /** The Credits screen is open, over the start screen or the game. */
 let showingCredits = false;
 let saveSlots: string[] = [];
@@ -212,6 +217,12 @@ function jumpToPicked(): void {
 
 function setKey(e: KeyboardEvent, down: boolean): void {
   if (e.target instanceof HTMLInputElement) return;
+  if (down && !e.repeat && e.key === 'Escape' && !startScreen.hidden) {
+    e.preventDefault();
+    if (showingCredits) openCredits(false);
+    else if (startView !== 'menu') backToStartMenu();
+    return;
+  }
   if (e.keyCode === MapKeyCode || e.code === 'KeyM') {
     // The map is drawn in OpenSpace's scene; the browser preview has none yet.
     if (down && !e.repeat && state?.started && engineConnected) {
@@ -473,6 +484,17 @@ function renderCredits(): void {
       el('button', { textContent: 'Back', onclick: () => openCredits(false) })));
 }
 
+function backToStartMenu(): void {
+  if (pickerReturnTo === 'game' && state?.started) {
+    picking = false;
+  } else {
+    picking = false;
+    startView = 'menu';
+  }
+  panelsDirty = true;
+  render();
+}
+
 function renderStart(s: GameState): void {
   startScreen.hidden = s.started && !picking && !showingCredits;
   startScreen.replaceChildren();
@@ -481,34 +503,106 @@ function renderStart(s: GameState): void {
     renderCredits();
     return;
   }
-  startScreen.append(
-    el('h1', {}, 'Free Star Trader'),
-    el('p', {}, 'Choose who you are. Everyone starts with the same ship at Meridian Station.'),
-    el('div', { className: 'races' }, ...data!.races.map((r) => el('button', {
-      className: 'race',
-      onclick: () => {
-        picking = false;
-        panelsDirty = true;
-        send({ type: 'newGame', race: r.id });
-      },
-    },
-    el('span', { className: 'price' }, r.playstyle),
-    el('strong', {}, r.name),
-    el('span', {}, r.description),
-    el('span', { className: 'good' }, `+ ${r.bonus}`),
-    el('span', { className: 'bad' }, `− ${r.weakness}`)))),
-    el('div', { className: 'stack' },
-      ...saveSlots.map((slot) => el('button', {
-        textContent: `Load ${slot}`,
-        onclick: () => { picking = false; send({ type: 'load', slot }); },
-      })),
-      ...(s.started ? [el('button', {
-        textContent: 'Back to the game',
-        onclick: () => { picking = false; panelsDirty = true; render(); },
-      })] : []),
-      el('button', { textContent: 'Credits', onclick: () => openCredits(true) })));
-}
 
+  const backButton = () => el('button', {
+    className: 'menu-back',
+    textContent: 'Back',
+    onclick: backToStartMenu,
+  });
+  const creditsButton = () => el('button', {
+    className: 'menu-link',
+    textContent: 'Credits',
+    onclick: () => openCredits(true),
+  });
+
+  if (startView === 'races') {
+    startScreen.append(
+      el('div', { className: 'start-content race-select' },
+        el('div', { className: 'menu-kicker' }, 'NEW FLIGHT // PILOT REGISTRATION'),
+        el('h1', {}, 'Choose Your Race'),
+        el('p', {}, 'Everyone starts with the same ship at Meridian Station.'),
+        el('div', { className: 'races' }, ...data!.races.map((r) => el('button', {
+          className: 'race',
+          onclick: () => {
+            picking = false;
+            startView = 'menu';
+            panelsDirty = true;
+            send({ type: 'newGame', race: r.id });
+          },
+        },
+        el('span', { className: 'price' }, r.playstyle),
+        el('strong', {}, r.name),
+        el('span', {}, r.description),
+        el('span', { className: 'good' }, `+ ${r.bonus}`),
+        el('span', { className: 'bad' }, `− ${r.weakness}`)))),
+        el('div', { className: 'menu-footer' }, backButton(), creditsButton())));
+    return;
+  }
+
+  if (startView === 'load') {
+    startScreen.append(
+      el('div', { className: 'start-content menu-panel' },
+        el('div', { className: 'menu-kicker' }, 'FLIGHT ARCHIVE'),
+        el('h1', {}, 'Load Game'),
+        el('p', { className: 'menu-description' }, 'Select a saved flight to continue.'),
+        ...(saveSlots.length
+          ? [el('div', { className: 'menu-save-list' }, ...saveSlots.map((slot) => el('button', {
+            className: 'menu-save',
+            textContent: slot,
+            onclick: () => { picking = false; send({ type: 'load', slot }); },
+          })))]
+          : [el('p', { className: 'menu-empty' }, 'No saved games found.')]),
+        el('div', { className: 'menu-footer' }, backButton(), creditsButton())));
+    return;
+  }
+
+  if (startView === 'options') {
+    startScreen.append(
+      el('div', { className: 'start-content menu-panel' },
+        el('div', { className: 'menu-kicker' }, 'SYSTEM CONFIGURATION'),
+        el('h1', {}, 'Options'),
+        el('p', { className: 'menu-empty' }, 'Options are not available yet.'),
+        el('div', { className: 'menu-footer' }, backButton(), creditsButton())));
+    return;
+  }
+
+  startScreen.append(
+    el('div', { className: 'start-content menu-panel' },
+      el('div', { className: 'menu-kicker' }, 'OPENNOVA // INDEPENDENT SPACE SIMULATION'),
+      el('h1', {}, 'Free Star Trader'),
+      el('p', { className: 'menu-description' }, 'Trade among the stars. Make your fortune. Find your place in the galaxy.'),
+      el('nav', { className: 'menu-actions', ariaLabel: 'Main menu' },
+        el('button', {
+          className: 'menu-button primary',
+          textContent: 'New Game',
+          onclick: () => {
+            pickerReturnTo = 'menu';
+            picking = false;
+            startView = 'races';
+            panelsDirty = true;
+            render();
+          },
+        }),
+        el('button', {
+          className: 'menu-button',
+          textContent: 'Load Game',
+          onclick: () => { startView = 'load'; panelsDirty = true; render(); },
+        }),
+        el('button', {
+          className: 'menu-button',
+          textContent: 'Options',
+          onclick: () => { startView = 'options'; panelsDirty = true; render(); },
+        }),
+        el('button', {
+          className: 'menu-button quit',
+          textContent: 'Quit Game',
+          title: 'Closing the application is not supported by this host.',
+          onclick: () => showToast('Quit Game is not available in this browser or overlay.', true),
+        })),
+      el('div', { className: 'menu-footer' },
+        creditsButton(),
+        el('span', { className: 'menu-meta' }, 'A FREE STAR TRADER // OPENNOVA PROJECT'))));
+}
 function stationPanel(s: GameState): HTMLElement {
   const station = data!.stations.find((st) => st.id === s.docked)!;
   const market = el('div', { className: 'market' });
@@ -646,7 +740,13 @@ function gamePanel(): HTMLElement {
       ...saveSlots.map((slot) => el('button', { textContent: `Load ${slot}`, onclick: () => send({ type: 'load', slot }) })),
       el('button', {
         textContent: 'New game',
-        onclick: () => { picking = true; panelsDirty = true; render(); },
+        onclick: () => {
+          pickerReturnTo = 'game';
+          startView = 'races';
+          picking = true;
+          panelsDirty = true;
+          render();
+        },
       }),
       el('button', { textContent: 'Credits', onclick: () => openCredits(true) })));
 }
