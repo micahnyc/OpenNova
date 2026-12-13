@@ -165,7 +165,10 @@ const MapKeyCode = 77;
 function setKey(e: KeyboardEvent, down: boolean): void {
   if (e.target instanceof HTMLInputElement) return;
   if (e.keyCode === MapKeyCode || e.code === 'KeyM') {
-    if (down && !e.repeat && state?.started) send({ type: 'galaxyMap', open: !galaxyMap });
+    // The map is drawn in OpenSpace's scene; the browser preview has none yet.
+    if (down && !e.repeat && state?.started && engineConnected) {
+      send({ type: 'galaxyMap', open: !galaxyMap });
+    }
     return;
   }
   if (e.keyCode === ViewKeyCode || e.code === 'KeyV') {
@@ -470,10 +473,10 @@ function flightPanel(s: GameState): HTMLElement {
         disabled: jumping !== null,
         onclick: () => send({ type: 'jump', zone: z.id }),
       })),
-      el('button', {
+      ...(engineConnected ? [el('button', {
         textContent: galaxyMap ? 'Close galaxy map' : 'Galaxy map',
         onclick: () => send({ type: 'galaxyMap', open: !galaxyMap }),
-      })));
+      })] : [])));
 }
 
 /** A gear outline: eight teeth around a ring. */
