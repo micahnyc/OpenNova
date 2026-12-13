@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Micah Acinapura <micahnyc@gmail.com>
 Date: Sun, 13 Dec 2026 00:00:00 -0500
-Subject: [PATCH] Add per-star fading to RenderableStars
+Subject: [PATCH 3/3] Add per-star fading to RenderableStars
 
 Expose a StarFade property on RenderableStars. It accepts comma-separated
 catalogue-index:opacity pairs, allowing scripts to animate individual stars
@@ -10,34 +10,19 @@ without changing the opacity of the rest of the catalogue.
 The catalogue index is the entry's original position in the loaded dataset.
 Unlisted stars retain full opacity, and an empty property preserves the
 existing rendering behavior.
-
 ---
- modules/space/rendering/renderablestars.cpp | 35 ++++++++++++++++++++++++++---
- modules/space/rendering/renderablestars.h   |  2 ++
- modules/space/shaders/star_fs.glsl          |  2 +-
- modules/space/shaders/star_gs.glsl          |  3 +++
- modules/space/shaders/star_vs.glsl          |  2 ++
- 5 files changed, 40 insertions(+), 4 deletions(-)
+ modules/space/rendering/renderablestars.cpp | 50 ++++++++++++++++++++-
+ modules/space/rendering/renderablestars.h   |  2 +
+ modules/space/shaders/star_fs.glsl          |  3 +-
+ modules/space/shaders/star_gs.glsl          |  3 ++
+ modules/space/shaders/star_vs.glsl          |  3 ++
+ 5 files changed, 58 insertions(+), 3 deletions(-)
 
-diff --git a/modules/space/rendering/renderablestars.h b/modules/space/rendering/renderablestars.h
-index 0000000000..0000000000 100644
---- a/modules/space/rendering/renderablestars.h
-+++ b/modules/space/rendering/renderablestars.h
-@@ -95,6 +95,8 @@ private:
-     DoubleProperty _properMotionEpoch;
-     BoolProperty _enableFadeInDistance;
- 
-+    StringProperty _starFade;
-+
-     std::unique_ptr<opengl::ProgramObject> _program;
-     UniformCache(
-         modelMatrix, cameraViewProjectionMatrix, cameraUp, eyePosition, colorOption,
 diff --git a/modules/space/rendering/renderablestars.cpp b/modules/space/rendering/renderablestars.cpp
-index 0000000000..0000000000 100644
+index b13eddb711..695e065f43 100644
 --- a/modules/space/rendering/renderablestars.cpp
 +++ b/modules/space/rendering/renderablestars.cpp
-@@ -45,6 +45,8 @@
- #include <array>
+@@ -46,6 +46,8 @@
  #include <cstddef>
  #include <filesystem>
  #include <limits>
@@ -46,7 +31,7 @@ index 0000000000..0000000000 100644
  
  namespace {
      using namespace openspace;
-@@ -66,6 +68,7 @@ namespace {
+@@ -67,6 +69,7 @@ namespace {
          float value;
          float luminance;
          float absoluteMagnitude;
@@ -54,7 +39,7 @@ index 0000000000..0000000000 100644
      };
  
      struct VelocityVBOLayout {
-@@ -280,6 +283,15 @@ namespace {
+@@ -215,6 +218,16 @@ namespace {
          }
      };
  
@@ -71,7 +56,7 @@ index 0000000000..0000000000 100644
      constexpr PropertyOwner::PropertyOwnerInfo CoreOwnerInfo = {
          .identifier = "Core",
          .name = "Core",
-@@ -530,6 +542,7 @@ RenderableStars::RenderableStars(const Dictionary& dictionary)
+@@ -530,6 +543,7 @@ RenderableStars::RenderableStars(const Dictionary& dictionary)
      , _useProperMotion(UseProperMotionInfo)
      , _properMotionEpoch(ProperMotionEpochInfo)
      , _enableFadeInDistance(EnableFadeInInfo)
@@ -79,7 +64,7 @@ index 0000000000..0000000000 100644
  {
      const Parameters p = codegen::bake<Parameters>(dictionary);
  
-@@ -708,6 +721,9 @@ RenderableStars::RenderableStars(const Dictionary& dictionary)
+@@ -708,6 +722,9 @@ RenderableStars::RenderableStars(const Dictionary& dictionary)
      _enableFadeInDistance = p.enableFadeIn.value_or(_enableFadeInDistance);
      addProperty(_enableFadeInDistance);
  
@@ -89,7 +74,7 @@ index 0000000000..0000000000 100644
      _queuedOtherData = p.otherData.value_or(_queuedOtherData);
      _staticFilterValue = p.staticFilter;
      _staticFilterReplacementValue =
-@@ -750,6 +766,13 @@ void RenderableStars::initializeGL() {
+@@ -750,6 +767,14 @@ void RenderableStars::initializeGL() {
      );
      glVertexArrayAttribBinding(_vao, bvLumAbsMagAttrib, 0);
  
@@ -104,7 +89,7 @@ index 0000000000..0000000000 100644
      const GLint velocityAttrib = _program->attributeLocation("in_velocity");
      glEnableVertexArrayAttrib(_vao, velocityAttrib);
      glVertexArrayAttribFormat( _vao, velocityAttrib, 3, GL_FLOAT, GL_FALSE, 0);
-@@ -1045,6 +1068,20 @@ void RenderableStars::updateData(ColorOption option) {
+@@ -1048,6 +1073,21 @@ void RenderableStars::updateData(ColorOption option) {
      std::vector<BaseVBOLayout> baseResult;
      baseResult.reserve(_dataset.entries.size());
  
@@ -126,7 +111,7 @@ index 0000000000..0000000000 100644
      std::vector<VelocityVBOLayout> velocityResult;
      const bool needsVelocity = (option == ColorOption::Velocity || _useProperMotion);
      if (needsVelocity) {
-@@ -1066,7 +1103,8 @@ void RenderableStars::updateData(ColorOption option) {
+@@ -1066,7 +1106,8 @@ void RenderableStars::updateData(ColorOption option) {
          otherDataResult.reserve(_dataset.entries.size());
      }
  
@@ -136,7 +121,7 @@ index 0000000000..0000000000 100644
          glm::dvec3 position = glm::dvec3(e.position) * distanceconstants::Parsec;
          glm::vec3 pos = position;
          maxRadius = std::max(maxRadius, glm::length(position));
-@@ -1074,7 +1112,12 @@ void RenderableStars::updateData(ColorOption option) {
+@@ -1074,7 +1115,12 @@ void RenderableStars::updateData(ColorOption option) {
          const float bv = e.data[bvIdx];
          const float lum = e.data[lumIdx];
          const float absMag = e.data[absMagIdx];
@@ -150,11 +135,73 @@ index 0000000000..0000000000 100644
  
          if (needsVelocity) {
              velocityResult.emplace_back(e.data[vxIdx], e.data[vyIdx], e.data[vzIdx]);
+diff --git a/modules/space/rendering/renderablestars.h b/modules/space/rendering/renderablestars.h
+index ab58b11f76..6181ea8d2e 100644
+--- a/modules/space/rendering/renderablestars.h
++++ b/modules/space/rendering/renderablestars.h
+@@ -124,6 +124,8 @@ private:
+     DoubleProperty _properMotionEpoch;
+     BoolProperty _enableFadeInDistance;
+ 
++    StringProperty _starFade;
++
+     std::unique_ptr<opengl::ProgramObject> _program;
+     UniformCache(
+         modelMatrix, cameraViewProjectionMatrix, cameraUp, eyePosition, colorOption,
+diff --git a/modules/space/shaders/star_fs.glsl b/modules/space/shaders/star_fs.glsl
+index dd89166a6e..e264f84de4 100644
+--- a/modules/space/shaders/star_fs.glsl
++++ b/modules/space/shaders/star_fs.glsl
+@@ -29,6 +29,7 @@ in Data {
+   flat vec3 velocity;
+   flat float speed;
+   flat float otherData;
++  flat float starOpacity;
+   flat float screenSpaceDepth;
+   vec3 position;
+   vec2 texCoords;
+@@ -126,7 +127,7 @@ Fragment getFragment() {
+     alpha += core;
+   }
+ 
+-  vec4 fullColor = vec4(color.rgb, alpha * opacity);
++  vec4 fullColor = vec4(color.rgb, alpha * opacity * in_data.starOpacity);
+ 
+   if (fullColor.a < 0.001) {
+     discard;
+diff --git a/modules/space/shaders/star_gs.glsl b/modules/space/shaders/star_gs.glsl
+index afbe43c994..b1c245c18d 100644
+--- a/modules/space/shaders/star_gs.glsl
++++ b/modules/space/shaders/star_gs.glsl
+@@ -32,6 +32,7 @@ in Data {
+   vec3 velocity;
+   float speed;
+   float otherData;
++  float starOpacity;
+ } in_data[];
+ 
+ layout(triangle_strip, max_vertices = 4) out;
+@@ -40,6 +41,7 @@ out Data {
+   flat vec3 velocity;
+   flat float speed;
+   flat float otherData;
++  flat float starOpacity;
+   flat float screenSpaceDepth;
+   vec3 position;
+   vec2 texCoords;
+@@ -117,6 +119,7 @@ void main() {
+   out_data.velocity = in_data[0].velocity;
+   out_data.speed = in_data[0].speed;
+   out_data.otherData = in_data[0].otherData;
++  out_data.starOpacity = in_data[0].starOpacity;
+ 
+   double scaleMultiply = 1.0;
+ 
 diff --git a/modules/space/shaders/star_vs.glsl b/modules/space/shaders/star_vs.glsl
-index 0000000000..0000000000 100644
+index 3d9f481172..afa52fed14 100644
 --- a/modules/space/shaders/star_vs.glsl
 +++ b/modules/space/shaders/star_vs.glsl
-@@ -26,11 +26,13 @@ layout(location = 1) in vec3 in_bvLumAbsMag;
+@@ -29,12 +29,14 @@ layout(location = 1) in vec3 in_bvLumAbsMag;
  layout(location = 2) in vec3 in_velocity;
  layout(location = 3) in float in_speed;
  layout(location = 4) in float in_otherData;
@@ -169,57 +216,11 @@ index 0000000000..0000000000 100644
  } out_data;
  
  uniform int useProperMotion;
-@@ -40,6 +42,7 @@ void main() {
+@@ -46,6 +48,7 @@ void main() {
    out_data.velocity = in_velocity;
    out_data.speed = in_speed;
    out_data.otherData = in_otherData;
 +  out_data.starOpacity = in_starOpacity;
  
    if (useProperMotion == 1) {
-diff --git a/modules/space/shaders/star_gs.glsl b/modules/space/shaders/star_gs.glsl
-index 0000000000..0000000000 100644
---- a/modules/space/shaders/star_gs.glsl
-+++ b/modules/space/shaders/star_gs.glsl
-@@ -30,6 +30,7 @@ in Data {
-   vec3 velocity;
-   float speed;
-   float otherData;
-+  float starOpacity;
- } in_data[];
- 
- layout(triangle_strip, max_vertices = 4) out;
-@@ -39,6 +40,7 @@ out Data {
-   flat vec3 velocity;
-   flat float speed;
-   flat float otherData;
-+  flat float starOpacity;
-   flat float screenSpaceDepth;
-   vec3 position;
-   vec2 texCoords;
-@@ -95,6 +97,7 @@ void main() {
-   out_data.velocity = in_data[0].velocity;
-   out_data.speed = in_data[0].speed;
-   out_data.otherData = in_data[0].otherData;
-+  out_data.starOpacity = in_data[0].starOpacity;
- 
-   double scaleMultiply = 1.0;
-diff --git a/modules/space/shaders/star_fs.glsl b/modules/space/shaders/star_fs.glsl
-index 0000000000..0000000000 100644
---- a/modules/space/shaders/star_fs.glsl
-+++ b/modules/space/shaders/star_fs.glsl
-@@ -32,6 +32,7 @@ in Data {
-   flat vec3 velocity;
-   flat float speed;
-   flat float otherData;
-+  flat float starOpacity;
-   flat float screenSpaceDepth;
-   vec3 position;
-   vec2 texCoords;
-@@ -100,7 +101,7 @@ Fragment getFragment() {
--  vec4 fullColor = vec4(color.rgb, alpha * opacity);
-+  vec4 fullColor = vec4(color.rgb, alpha * opacity * in_data.starOpacity);
- 
-   if (fullColor.a < 0.001) {
-     discard;
--- 
-2.39.0
+     // 1000 to get from km/s to m/s
