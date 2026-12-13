@@ -1,0 +1,131 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Micah Acinapura <micahnyc@gmail.com>
+Date: Sun, 13 Dec 2026 02:26:52 -0500
+Subject: [PATCH 4/4] Send the right key codes for punctuation keys to the web
+ browser
+
+Keys without an entry in mapFromGlfwToWindows were sent with their GLFW key code, which
+for punctuation is the ASCII character. As a Windows key code that is a different key:
+[ and ] arrived as the Windows and Menu keys, . as Delete and - as Insert. Map them to
+the Windows key codes of a US layout, which Chromium uses on every platform.
+
+Character events now carry the character itself, so typed punctuation stays the same
+character. This replaces the special cases for Shift+Minus, Period and Apostrophe,
+which worked around the wrong codes for those keys.
+---
+ modules/webbrowser/include/eventhandler.h |  3 +-
+ modules/webbrowser/src/eventhandler.cpp   | 52 +++++++----------------
+ 2 files changed, 17 insertions(+), 38 deletions(-)
+
+diff --git a/modules/webbrowser/include/eventhandler.h b/modules/webbrowser/include/eventhandler.h
+index d5da583717..a65bf96cab 100644
+--- a/modules/webbrowser/include/eventhandler.h
++++ b/modules/webbrowser/include/eventhandler.h
+@@ -76,10 +76,9 @@ private:
+      *
+      * \param key The pressed key
+      * \param mods The key modifier that was pressed
+-     * \param action The action that was performed that triggered this event
+      * \return `true` if event found, `false` otherwise
+      */
+-    bool specialKeyEvent(Key key, KeyModifier mods, KeyAction action);
++    bool specialKeyEvent(Key key, KeyModifier mods);
+ 
+     /**
+      * Create a mouse event on the current cursor position.
+diff --git a/modules/webbrowser/src/eventhandler.cpp b/modules/webbrowser/src/eventhandler.cpp
+index f26983c64e..620e8db75d 100644
+--- a/modules/webbrowser/src/eventhandler.cpp
++++ b/modules/webbrowser/src/eventhandler.cpp
+@@ -75,6 +75,17 @@ namespace {
+             case Key::Right:          return 39;
+             case Key::Down:           return 40;
+             case Key::Delete:         return 46;
++            case Key::SemiColon:      return 186;
++            case Key::Equal:          return 187;
++            case Key::Comma:          return 188;
++            case Key::Minus:          return 189;
++            case Key::Period:         return 190;
++            case Key::Slash:          return 191;
++            case Key::GraveAccent:    return 192;
++            case Key::LeftBracket:    return 219;
++            case Key::BackSlash:      return 220;
++            case Key::RightBracket:   return 221;
++            case Key::Apostrophe:     return 222;
+             case Key::Keypad0:        return 96;
+             case Key::Keypad1:        return 97;
+             case Key::Keypad2:        return 98;
+@@ -463,7 +474,8 @@ bool EventHandler::mouseWheelCallback(glm::ivec2 delta) {
+ bool EventHandler::charCallback(unsigned int charCode, KeyModifier modifier) {
+     CefKeyEvent keyEvent;
+ 
+-    keyEvent.windows_key_code = mapFromGlfwToWindows(Key(charCode));
++    // A character event carries the character itself, not the key that produced it
++    keyEvent.windows_key_code = static_cast<int>(charCode);
+     keyEvent.character = mapFromGlfwToCharacter(Key(charCode));
+     keyEvent.native_key_code = mapFromGlfwToNative(Key(charCode));
+     keyEvent.modifiers = static_cast<uint32_t>(modifier);
+@@ -472,7 +484,7 @@ bool EventHandler::charCallback(unsigned int charCode, KeyModifier modifier) {
+ }
+ 
+ bool EventHandler::keyboardCallback(Key key, KeyModifier modifier, KeyAction action) {
+-    if (specialKeyEvent(key, modifier, action)) {
++    if (specialKeyEvent(key, modifier)) {
+         return true;
+     }
+ 
+@@ -493,13 +505,13 @@ bool EventHandler::keyboardCallback(Key key, KeyModifier modifier, KeyAction act
+     // event for Enter, we manually invoke it to ensure expected behavior
+     constexpr int EnterKeyCode = 13;
+     if (keyEvent.windows_key_code == EnterKeyCode && keyEvent.type == KEYEVENT_KEYDOWN) {
+-        return charCallback(static_cast<unsigned int>(Key::Enter), modifier);
++        return charCallback(EnterKeyCode, modifier);
+     }
+ 
+     return KeyEventFlag;
+ }
+ 
+-bool EventHandler::specialKeyEvent(Key key, KeyModifier mod, KeyAction action) {
++bool EventHandler::specialKeyEvent(Key key, KeyModifier mod) {
+     switch (key) {
+         case Key::A:
+             if (hasKeyModifier(mod, KeyModifier::Super)) {
+@@ -507,38 +519,6 @@ bool EventHandler::specialKeyEvent(Key key, KeyModifier mod, KeyAction action) {
+                 return true;
+             }
+             return false;
+-        case Key::Minus:
+-            if (hasKeyModifier(mod, KeyModifier::Shift)) {
+-                CefKeyEvent keyEvent;
+-                keyEvent.windows_key_code = mapFromGlfwToWindows(Key(45));
+-                keyEvent.character = mapFromGlfwToCharacter(Key(45));
+-                keyEvent.native_key_code = mapFromGlfwToNative(Key(45));
+-                keyEvent.modifiers = static_cast<uint32_t>(mod);
+-                keyEvent.type = keyEventType(action);
+-                _browserInstance->sendKeyEvent(keyEvent);
+-                return true;
+-            }
+-            return false;
+-        case Key::Period: {
+-            CefKeyEvent keyEvent;
+-            keyEvent.windows_key_code = mapFromGlfwToWindows(Key::KeypadDecimal);
+-            keyEvent.character = mapFromGlfwToCharacter(Key::KeypadDecimal);
+-            keyEvent.native_key_code = mapFromGlfwToNative(Key::KeypadDecimal);
+-            keyEvent.modifiers = static_cast<uint32_t>(mod);
+-            keyEvent.type = keyEventType(action);
+-            _browserInstance->sendKeyEvent(keyEvent);
+-            return true;
+-        }
+-        case Key::Apostrophe: {
+-            CefKeyEvent keyEvent;
+-            keyEvent.windows_key_code = mapFromGlfwToWindows(Key(222));
+-            keyEvent.character = mapFromGlfwToCharacter(Key(222));
+-            keyEvent.native_key_code = mapFromGlfwToNative(Key(222));
+-            keyEvent.modifiers = static_cast<uint32_t>(mod);
+-            keyEvent.type = keyEventType(action);
+-            _browserInstance->sendKeyEvent(keyEvent);
+-            return true;
+-        }
+         default:
+             return false;
+     }

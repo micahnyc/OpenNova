@@ -5,7 +5,7 @@ import {
   arrivalZone, bvFromTemperature, generatedZone, planetZoneId, zonesOfSystem, DefaultGalaxy, deepSpaceDistance, eclipticPosition,
   EclipticToGalactic, galacticMetres, lightYearsBetween, MetresPerAu, MetresPerLightYear,
   parseCsv, revealedSystems, starZoneId, systemOfZone, systemsFromExoplanetCsv,
-  systemsInRange, zoneById,
+  systemsInRange, temperatureFromBv, zoneById,
 } from '@freestartrader/shared';
 import { loadGalaxy } from '../src/content.ts';
 import { jump, jumpToSystem, newGame, undock } from '../src/game/rules.ts';
@@ -63,6 +63,7 @@ test('colour index matches the temperature OpenSpace turns it back into', () => 
     const bv = bvFromTemperature(kelvin);
     const back = 4600 * (1 / (0.92 * bv + 1.7) + 1 / (0.92 * bv + 0.62));
     assert.ok(Math.abs(back - kelvin) < 1e-6);
+    assert.ok(Math.abs(temperatureFromBv(bv) - kelvin) < 1e-6);
   }
   const sun = bvFromTemperature(5772);
   assert.ok(sun > 0.6 && sun < 0.7, `${sun}`);

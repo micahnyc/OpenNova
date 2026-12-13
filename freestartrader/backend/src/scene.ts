@@ -24,7 +24,7 @@ import {
 } from '@freestartrader/shared';
 import { readFile } from 'node:fs/promises';
 import { GalaxyMap } from './galaxyMap.js';
-import { CatalogueStarFade } from './starCatalogue.js';
+import { StarCatalogue } from './starCatalogue.js';
 import { planetNodes, starColour, starNodes } from './starSystemNodes.js';
 import { mapBodies, type SolOrbits, SystemMap } from './systemMap.js';
 
@@ -125,21 +125,25 @@ export class SceneMirror {
   private system: StarSystem | undefined;
   private starColour: [number, number, number] = [1, 1, 1];
   private readonly planets = new Set<string>();
-  /** Hides OpenSpace's own copy of the star of the system the ship is in. */
-  private readonly catalogueFade: CatalogueStarFade;
+  /**
+   * OpenSpace's star catalogue: adds its nearby stars to the systems, and hides its own
+   * copy of the star of the system the ship is in.
+   */
+  private readonly catalogue: StarCatalogue;
 
   constructor(
     private readonly engine: EngineConnection,
     private readonly data: GameData,
     private readonly models: ModelLibrary,
-    private readonly systems: readonly StarSystem[],
+    /** The star systems; the first resync adds those from OpenSpace's star catalogue. */
+    private readonly systems: StarSystem[],
     /** Sol's orbits for its system map; without them it shows only the Sun. */
     private readonly solOrbits: SolOrbits | null = null,
   ) {
     this.shipStats = data.ship;
     this.galaxyMap = new GalaxyMap(engine, systems, data.galaxy, NodePrefix);
     this.systemMap = new SystemMap(engine, { ...DefaultGalaxy, ...data.galaxy }, NodePrefix);
-    this.catalogueFade = new CatalogueStarFade(engine);
+    this.catalogue = new StarCatalogue(engine);
   }
 
   get map(): MapView {
@@ -200,6 +204,10 @@ export class SceneMirror {
     console.log(this.engineFlight
       ? 'Flight: GameEngine module'
       : 'Flight: backend placeholder (no GameEngine module)');
+    // The first time, this reads the whole catalogue: a second or two.
+    await this.catalogue.addSystems(
+      this.systems, this.data.galaxy?.catalogueDistance ?? DefaultGalaxy.catalogueDistance,
+    );
     this.engine.runScript(RemoveOurNodesScript);
     await this.enterSystem(systemOfZone(this.data, zone));
     await this.addPlanet(zone);
@@ -371,8 +379,7 @@ export class SceneMirror {
     this.starColour = cmap ? starColour(cmap, system.bv) : [1, 1, 1];
     const shift = id === 'sol' ? [0, 0, 0] : galacticMetres(system).map((v) => -v);
     for (const node of GalaxyNodes) this.set(`Scene.${node}.Translation.Position`, shift);
-    // Not awaited: the first time, it reads the whole star catalogue.
-    void this.catalogueFade.enter(system);
+    this.catalogue.enter(system);
     if (id === 'sol') {
       this.light = 'Sun';
       return;

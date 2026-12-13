@@ -407,6 +407,8 @@ export class GameSession {
           this.scene.followShip(this.state.ship);
           this.scene.setControlsEnabled(this.state.docked === null);
           if (this.state.docked) this.scene.viewStation(this.state.docked);
+          // The first sync adds the systems from OpenSpace's star catalogue.
+          this.broadcast(true);
           return;
         }
         this.sceneRetry = setTimeout(() => this.syncScene(), SceneRetryMs);

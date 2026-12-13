@@ -39,8 +39,10 @@ stars and other systems' zones run in OpenSpace but aren't finished (12 Dec 2026
 exoplanets, as well as between zones within a system.
 
 - [~] Two maps beside the ship, to its right on screen. `M` cycles the system map, the
-  galaxy map and neither. The galaxy map shows known exoplanet systems within 25 light
-  years of where the player has been; the system map is a small model of the current
+  galaxy map and neither. The galaxy map shows the star systems within jump range (20
+  light years) of where the player has been: known exoplanet systems and, with
+  OpenSpace, the other stars in its catalogue within 500 light years of the Sun; the
+  system map is a small model of the current
   system with planets moving on their orbits.
 - [~] Picking a destination: the Navigation panel lists the places on the map showing,
   `[` and `]` step through them, and the pick gets a marker. `J` or the panel's button
