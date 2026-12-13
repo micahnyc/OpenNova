@@ -4,10 +4,10 @@
 import type { GameData, GameState, ShipMotion, Situation, Station } from '@freestartrader/shared';
 import { cargoUsed, priceFor, raceById, shipFor, speedOf } from '@freestartrader/shared';
 
-/** Where an undocking ship appears, metres from the station. */
-export const UndockDistance = 5000;
+/** An undocking ship appears this far outside docking range, metres. */
+export const UndockMargin = 1000;
 /** Where a jumping ship arrives, metres from the destination station. */
-export const ArrivalDistance = 100_000;
+export const ArrivalDistance = 30_000;
 
 export type RuleResult = { ok: true; state: GameState } | { ok: false; error: string };
 
@@ -92,7 +92,7 @@ export function undock(state: GameState, data: GameData): RuleResult {
   const station = stationById(data, state.docked)!;
   return {
     ok: true,
-    state: { ...state, docked: null, ship: nearStation(station, UndockDistance, Math.PI / 4) },
+    state: { ...state, docked: null, ship: nearStation(station, data.dockingRange + UndockMargin, Math.PI / 4) },
   };
 }
 

@@ -63,6 +63,19 @@ export interface CameraPose {
   target: Vec3;
 }
 
+/**
+ * Where a camera flown in from afar (at the end of a jump) should stop: where the chase
+ * camera would sit with the player's view and zoom, but looking at the ship itself, as a
+ * flight to a node does. The chase camera then takes over and eases its look-ahead in.
+ */
+export function arrivalPose(heading: number, overhead: boolean, zoom = 1): CameraPose {
+  const camera = new ChaseCamera();
+  camera.overhead = overhead;
+  camera.zoom = zoom;
+  camera.lookAhead = 0;
+  return camera.step(0, heading);
+}
+
 export class ChaseCamera {
   /** Where the player has put the camera: degrees, degrees, a multiplier, a view. */
   orbit = 0;
@@ -74,11 +87,16 @@ export class ChaseCamera {
   private idle = 0;
   /** Swinging back behind the ship after a drag, more gently. */
   private returning = false;
+  /** How far ahead of the ship to look, metres; changes ease in, as in GameEngine. */
+  lookAhead: number;
   private eased: {
     heading: number; orbit: number; tilt: number; zoom: number; overhead: number;
+    lookAhead: number;
   } | null = null;
 
-  constructor(private readonly framing = ChaseFraming) {}
+  constructor(private readonly framing = ChaseFraming) {
+    this.lookAhead = framing.lookAhead;
+  }
 
   /** Puts the camera where it is heading at once; for after the ship jumps or docks. */
   snap(): void {
@@ -134,6 +152,7 @@ export class ChaseCamera {
       tilt: this.tilt * Deg,
       zoom: this.zoom,
       overhead: this.overhead ? 1 : 0,
+      lookAhead: this.lookAhead,
     };
     let s = this.eased;
     if (!s || dt > MaxEaseStep) {
@@ -152,6 +171,7 @@ export class ChaseCamera {
       }
       s.zoom += (want.zoom - s.zoom) * k;
       s.overhead += (want.overhead - s.overhead) * k;
+      s.lookAhead += (want.lookAhead - s.lookAhead) * k;
     }
     this.eased = s;
 
@@ -161,7 +181,7 @@ export class ChaseCamera {
     const elevation = Math.min(MaxElevation, Math.max(MinElevation,
       mix(Math.atan2(f.height, f.distance), f.overheadElevation * Deg, s.overhead) + s.tilt));
     const range = mix(Math.hypot(f.distance, f.height), f.overheadDistance, s.overhead) * s.zoom;
-    const ahead = f.lookAhead * (1 - s.overhead);
+    const ahead = s.lookAhead * (1 - s.overhead);
     return {
       eye: [
         range * Math.cos(elevation) * Math.cos(yaw),

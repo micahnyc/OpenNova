@@ -10,7 +10,7 @@
 
 import { type EngineConnection, firstReturn, type ModelLibrary } from '@common/backend';
 import type { GameData, Modelled, ShipMotion, ShipType, Station, Zone } from '@freestartrader/shared';
-import { ChaseFraming, MinAltitude } from '@freestartrader/shared';
+import { arrivalPose, ChaseFraming, MinAltitude } from '@freestartrader/shared';
 
 // Every node this game adds starts with this, so a resync can remove them all.
 const NodePrefix = 'StarTrader_';
@@ -44,6 +44,12 @@ const MarkerHideRadii = 2.5;
 /** Camera distance from the ship and height above its plane, metres. */
 const CameraDistance = 160;
 const CameraHeight = 50;
+/** After a jump's camera path should have ended, how long to wait for it, milliseconds. */
+const PathGraceMs = 2000;
+/** How long the chase camera looks at the ship after a jump before it looks ahead, ms. */
+const LookAheadDelayMs = 300;
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class SceneMirror {
   private ready = false;
@@ -51,6 +57,8 @@ export class SceneMirror {
   /** The player wants the overhead view; never used while docked. */
   private overhead = ChaseFraming.startOverhead;
   private viewingStation = false;
+  /** The camera is flying between zones; markers stay hidden. */
+  private travelling = false;
   /** The zone the ship is in. */
   private zoneId = '';
   /** The ship as the player's race flies it; used whenever the ship is added. */
@@ -153,14 +161,82 @@ export class SceneMirror {
     for (const s of this.data.stations) {
       this.set(
         `Scene.${NodePrefix}Marker_${s.id}.Renderable.Enabled`,
-        s.zone === this.zoneId && !this.viewingStation,
+        s.zone === this.zoneId && !this.viewingStation && !this.travelling,
       );
     }
   }
 
-  /** Moves the ship to another zone, for a jump. */
-  async moveShipTo(zone: string, ship: ShipMotion): Promise<void> {
+  /**
+   * A jump's flight: the ship moves to the other zone at once, and the camera follows it
+   * there along an OpenSpace camera path that takes `seconds`, looking back at the planet
+   * it leaves and then ahead to the ship. It stops where the chase camera would be, but looking at the ship
+   * itself; arrive() hands it back to the chase camera. Without GameEngine the ship just
+   * moves, and the camera with it.
+   */
+  async jumpTo(zone: string, ship: ShipMotion, seconds: number): Promise<void> {
     if (!this.ready) return;
+    if (!this.engineFlight) {
+      await this.moveShipTo(zone, ship);
+      return;
+    }
+    const m = 'Modules.GameEngine.';
+    const zoom = await this.engine
+      .call('openspace.propertyValue', [`${m}ChaseZoom`], { returnValue: true })
+      .then(firstReturn, () => 1);
+    // Let go of the ship before it goes: the camera stays put, held by the zone it is
+    // leaving, until the path takes it. A dragged camera comes back behind the ship.
+    this.set(`${m}ChaseNode`, '');
+    this.set(`${m}PlayerBody`, '');
+    this.set(`${m}ChaseOrbit`, 0);
+    this.set(`${m}ChaseTilt`, 0);
+    this.set('NavigationHandler.OrbitalNavigator.Anchor', this.zone(this.zoneId).anchorNode);
+    this.travelling = true;
+    await this.moveShipTo(zone, ship);
+    const { eye } = arrivalPose(
+      ship.heading, this.overhead, typeof zoom === 'number' && zoom > 0 ? zoom : 1,
+    );
+    // This path type turns to look at the planet being left (the camera's anchor when it
+    // starts), pans across to the ship, and ends in the pose given. Other types keep the
+    // starting view, which looks down on the flight plane and so sees neither planet.
+    await this.engine.call('openspace.pathnavigation.createPath', [{
+      TargetType: 'NavigationState',
+      NavigationState: {
+        Anchor: ShipNode,
+        // The zone's axes are the flight plane's; the ship's own turn with its heading.
+        ReferenceFrame: this.zone(zone).anchorNode,
+        Position: eye,
+        Up: [0, 0, 1],
+      },
+      Duration: seconds,
+      PathType: 'AvoidCollisionWithLookAt',
+    }]);
+  }
+
+  /**
+   * The end of a jump: once the camera path is over, the chase camera takes over from
+   * where it stopped, looking at the ship, and then eases round to look ahead of it.
+   */
+  async arrive(ship: ShipMotion): Promise<void> {
+    if (!this.travelling) {
+      this.followShip(ship);
+      return;
+    }
+    for (let waited = 0; waited < PathGraceMs; waited += 100) {
+      const flying = await this.engine
+        .call('openspace.navigation.isFlying', [], { returnValue: true })
+        .then(firstReturn, () => false);
+      if (flying !== true) break;
+      await sleep(100);
+    }
+    this.followShip(ship, 0);
+    await sleep(LookAheadDelayMs);
+    if (!this.viewingStation) {
+      this.set('Modules.GameEngine.ChaseLookAhead', ChaseFraming.lookAhead);
+    }
+  }
+
+  /** Moves the ship to another zone at once. */
+  private async moveShipTo(zone: string, ship: ShipMotion): Promise<void> {
     await this.engine.call('openspace.removeSceneGraphNode', [ShipNode]);
     await this.addShip(zone, ship);
     this.zoneId = zone;
@@ -240,13 +316,14 @@ export class SceneMirror {
    * every frame. Otherwise the camera is anchored to the ship from the side away from
    * the planet, looking back past the ship at the planet.
    */
-  followShip(ship: ShipMotion): void {
+  followShip(ship: ShipMotion, lookAhead = ChaseFraming.lookAhead): void {
     if (!this.ready) return;
     if (this.engineFlight) {
+      this.travelling = false;
       this.set('NavigationHandler.OrbitalNavigator.Anchor', ShipNode);
       this.set('Modules.GameEngine.PlayerBody', ShipNode);
       this.viewingStation = false;
-      this.chase(ShipNode, ChaseFraming.distance, ChaseFraming.height, ChaseFraming.lookAhead);
+      this.chase(ShipNode, ChaseFraming.distance, ChaseFraming.height, lookAhead);
       this.showMarkers();
       return;
     }

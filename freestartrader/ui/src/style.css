@@ -239,6 +239,7 @@ kbd {
 }
 #helm .where .value { color: var(--text); font-variant-numeric: tabular-nums; }
 #helm.docked .where { padding-bottom: 0; border-bottom: none; }
+#helm .jump { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; padding: 4px 0; }
 #helm .keys { grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: 13px; }
 #helm svg { display: block; width: 116px; height: 116px; }
 .dial-ring { fill: rgba(0, 0, 0, 0.3); stroke: var(--line); }

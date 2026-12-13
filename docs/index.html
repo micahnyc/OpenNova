@@ -32,12 +32,12 @@
       <div class="glance">
         <article>
           <h3>Current milestone</h3>
-          <p class="big">Milestone 1</p>
-          <p>One ship, one system, one trade. Six of its eight steps work; the jump transition and a fresh-clone build check are left.</p>
+          <p class="big">Milestone 2</p>
+          <p>Fighting and a real economy. Milestone 1 (one ship, one system, one trade) was finished on 12 Dec.</p>
         </article>
         <article>
           <h3>Next up</h3>
-          <p>The jump transition: spool up, fly across, arrive. Just finished: real ship and station models from a shared art folder, a credits screen, and a licence check on every model.</p>
+          <p>Weapons and AI pilots. Just finished: the jump transition, and a check that a fresh clone builds with one script.</p>
         </article>
         <article>
           <h3>Biggest open question</h3>
@@ -81,7 +81,7 @@
             <li><strong>Real stars and real planets.</strong> Solar System worlds plus real exoplanets; no invented planets. <span class="meta">Micah, 11 Dec</span></li>
             <li><strong>Exoplanet surfaces are generated offline</strong> from their measured size, mass and temperature, and ship as ordinary image files. A script of our own makes them. <span class="meta">Micah, 11 and 12 Dec</span></li>
             <li><strong>You fly around one planet or station at a time</strong> and jump to the next, so every world can be shown at true size. <span class="meta">Architecture notes</span></li>
-            <li><strong>The galaxy ticks once per jump.</strong> Long jumps cost more ticks; mission deadlines count jumps. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>The galaxy ticks once per jump</strong>, however long the jump; docking costs nothing. Mission deadlines count jumps. <span class="meta">Micah, 12 Dec</span></li>
             <li><strong>Go-to (G) plots a route of several jumps</strong>, stopping in every system on the way, where pirates can intercept. <span class="meta">Micah, 11 Dec</span></li>
           </ul>
         </div>
@@ -91,6 +91,7 @@
           <ul class="items">
             <li><strong>Arena-style flight in 3D.</strong> Ships steer on one flat plane; the camera can move around. <span class="meta">Micah, 11 Dec</span></li>
             <li><strong>Keyboard only, for either hand.</strong> WASD or arrows to fly; J K L or Z X C for guns, lasers and missiles. Both sets work at once. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>Each weapon has its own limit.</strong> Lasers build up heat; missiles run out, and you buy resupplies. <span class="meta">Micah, 12 Dec</span></li>
             <li><strong>Loose aim assist</strong> from one targeting-computer outfit bought in levels. It bends shots and locks missiles, and never steers the ship. <span class="meta">Micah, 11 Dec</span></li>
             <li><strong>Real-world ship sizes.</strong> Shuttles and fighters 15–40 m, freighters 100 m and up. The starting courier is a shuttle, about 27 m. Ships grow as you upgrade. <span class="meta">Micah, 12 Dec</span></li>
           </ul>
@@ -104,6 +105,7 @@
             <li><strong>A custom race</strong> by point-buy, up to four pluses and four minuses. <span class="meta">Micah, 11 Dec</span></li>
             <li><strong>Five factions</strong>: government, rebels, pirates, traders and researchers, each with a story arc, a signature weapon and a skill. Staying independent is a sixth path. <span class="meta">Micah, 11 Dec</span></li>
             <li><strong>You can betray a faction</strong> at set points, with a lasting cost and a partial way back. <span class="meta">Micah, 11 Dec</span></li>
+            <li><strong>Everyone starts at Earth, in the Sol system</strong>, which is too well defended for pirates. So the starting ship has no lasers or missiles. <span class="meta">Micah, 12 Dec</span></li>
             <li><strong>Every start is different</strong>: race, background and a random roll, balanced by total value rather than sameness. Everyone starts in a weak ship. <span class="meta">Micah, 11 Dec</span></li>
             <li><strong>A skill tree</strong>, learned through missions, trade and captured ships. Details open. <span class="meta">Micah, 11 Dec</span></li>
           </ul>
@@ -164,8 +166,7 @@
         <div class="group">
           <h3>Pacing and progress</h3>
           <ul class="items">
-            <li><strong>Ticks per jump.</strong> How many ticks for a long jump, and does docking cost one? (1)</li>
-            <li><strong>The weak start.</strong> How weak, for how long, what is the first way to escape a pirate, and is there a safe starting zone? (5d)</li>
+            <li><strong>Leaving Sol.</strong> When the player first goes where pirates are, what their first way to escape one is, and how they get their first weapon. (5d)</li>
             <li><strong>Win condition.</strong> A story ending, a score, or open-ended play? (5)</li>
             <li><strong>Race peaks.</strong> How the game splits into early, mid and late, and how many milestone steps a fade has. (5a)</li>
             <li><strong>Skill tree.</strong> What learning a skill costs, how many branches and tiers, and how a captured ship teaches one. (5e)</li>
@@ -175,7 +176,7 @@
         <div class="group">
           <h3>Flying and fighting</h3>
           <ul class="items">
-            <li><strong>Weapons.</strong> Do guns, lasers and missiles have different limits, such as ammo or heat? (4)</li>
+            <li><strong>Guns.</strong> Lasers have heat and missiles run out. Do guns have a limit too? (4)</li>
             <li><strong>Aim assist numbers.</strong> How many levels, the cone and range at each, price, and whether you can still pick a target by hand. (4)</li>
             <li><strong>Other keys.</strong> Target, map, hail or dock, pause, camera; remapping and gamepads. (4)</li>
             <li><strong>Go-to routes.</strong> How the chance of an intercept is worked out, whether you can pay your way past, and whether you can cancel a route. (4)</li>
@@ -203,7 +204,8 @@
           <ul class="items status">
             <li class="done">Fly the courier around Earth with the keyboard, with dust streaking past as you speed up.</li>
             <li class="done">Dock at Meridian Station; buy and sell water; credits and cargo update.</li>
-            <li class="done">Jump between Earth orbit and lunar orbit (Highland Depot). The jump is instant for now.</li>
+            <li class="done">Jump between Earth orbit and lunar orbit (Highland Depot): the drive charges, the camera flies across, and you arrive 30 km from the station (12 Dec).</li>
+            <li class="done">Docking range of 8 km (12 Dec).</li>
             <li class="done">Six races on the start screen: Ledgerfolk, Caravan Kin, Tollwrights, Lumen Scholars, Skyhawk Clans, Reaver Kin.</li>
             <li class="done">Five factions with a standing for each: The Concord, The Free Reach, the Corsair Syndicate, the Merchant League, the Survey Order.</li>
             <li class="done">Two stories: the mission "Thirsty Highlands" and the event "Stray Signal". Missions appear on a station's mission board.</li>
@@ -220,7 +222,7 @@
           <ul class="items status">
             <li class="done">Story editor: write missions and events without touching files, see problems as you type, play-test in place, and try them in the running game.</li>
             <li class="done">Browser preview: the real game interface with a simple 3D view, so stories can be written and played on a Mac.</li>
-            <li class="done">One-command build of OpenSpace with our module on Windows, and one-command run of either game.</li>
+            <li class="done">One-command build of OpenSpace with our module on Windows, and one-command run of either game. Checked on a fresh clone (12 Dec).</li>
             <li class="done">Model converter: turns a downloaded model (FBX, OBJ, glTF, Blender) into the game's format with Blender, finding its textures, keeping its animation and shrinking big textures.</li>
             <li class="done">Credits and licence check: credits are written from each model's saved licence, the game won't load a model without one, and the tests fail if one is missing.</li>
           </ul>
@@ -247,14 +249,7 @@
       <h2>To build</h2>
       <ol class="roadmap">
         <li class="current">
-          <h3>Finish milestone 1 <span class="tag progress">Now</span></h3>
-          <ul class="items status">
-            <li class="todo">Jump transition: spool up, fly the camera across, arrive.</li>
-            <li class="todo">Check that a fresh clone builds with one script, and pin the OpenSpace version.</li>
-          </ul>
-        </li>
-        <li>
-          <h3>Milestone 2: fighting and a real economy <span class="tag todo">Next</span></h3>
+          <h3>Milestone 2: fighting and a real economy <span class="tag progress">Next</span></h3>
           <ul class="items status">
             <li class="todo">Guns, lasers and missiles; hits and collisions.</li>
             <li class="todo">AI pilots: pirates, traders and patrols, defined in data.</li>
@@ -268,6 +263,7 @@
         <li>
           <h3>Later <span class="tag todo">Then</span></h3>
           <ul class="items status">
+            <li class="todo">Our own jump camera in <code>GameEngine</code>, so the planet you leave shrinks behind the ship and the next one grows ahead. OpenSpace's camera paths can't aim the shot that way, so today's flight shows mostly stars.</li>
             <li class="todo">Galaxy map, go-to routes and jumps between real stars.</li>
             <li class="todo">Exoplanet zones with generated surfaces.</li>
             <li class="todo">Skill tree, backgrounds and the varied starts.</li>

@@ -13,6 +13,7 @@ import {
   GameSocketPath,
   type GameState,
   type Intent,
+  type JumpProgress,
   type MessageStep,
   nameOf,
   priceFor,
@@ -61,6 +62,7 @@ let state: GameState | null = null;
 let situation: Situation | null = null;
 let stories: Story[] = [];
 let engineConnected = false;
+let jumping: JumpProgress | null = null;
 /** The player asked for a new game and is picking a race again. */
 let picking = false;
 /** The Credits screen is open, over the start screen or the game. */
@@ -110,10 +112,12 @@ function handle(message: ServerMessage): void {
       situation = message.situation;
       if (engineConnected !== message.engineConnected) panelsDirty = true;
       engineConnected = message.engineConnected;
+      if (jumping?.phase !== message.jump?.phase) panelsDirty = true;
+      jumping = message.jump;
       // Redraw the panels only when something they show changed: all but the motion.
       const shown = (s: GameState) => JSON.stringify({ ...s, time: null, ship: null });
       if (!before || shown(before) !== shown(state)) panelsDirty = true;
-      if (data) preview?.update(data, state, message.clock.paused);
+      if (data) preview?.update(data, state, message.clock.paused, jumping);
       break;
     }
     case 'saves':
@@ -248,6 +252,15 @@ function renderHelm(s: GameState, sit: Situation): void {
     el('span', { className: 'value' }, new Date(s.time).toISOString().slice(0, 16).replace('T', ' ')));
   if (s.docked) {
     helm.replaceChildren(where);
+    return;
+  }
+  if (jumping) {
+    const done = jumping.length > 0 ? 1 - jumping.left / jumping.length : 1;
+    helm.replaceChildren(where, el('div', { className: 'jump' },
+      el('div', { className: 'label' }, jumping.phase === 'spool'
+        ? `Jump drive charging: ${zoneName(jumping.to)}`
+        : `In transit to ${zoneName(jumping.to)}`),
+      gauge(done, 30)));
     return;
   }
   const near = sit.nearest;
@@ -438,10 +451,12 @@ function flightPanel(s: GameState): HTMLElement {
     el('div', { className: 'actions' },
       el('button', {
         textContent: 'Dock',
+        disabled: jumping !== null,
         onclick: () => send({ type: 'dock' }),
       }),
       ...others.map((z) => el('button', {
         textContent: `Jump to ${z.name}`,
+        disabled: jumping !== null,
         onclick: () => send({ type: 'jump', zone: z.id }),
       }))));
 }

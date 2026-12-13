@@ -2,7 +2,7 @@
   "startTime": "2026-12-20T12:00:00Z",
   "startingCredits": 1000,
   "startStation": "meridian",
-  "dockingRange": 4000,
+  "dockingRange": 8000,
   "dockingSpeed": 300,
   "ship": {
     "id": "courier",
@@ -85,5 +85,9 @@
     "pointSize": 3,
     "streakTime": 0.015,
     "opacity": 0.6
+  },
+  "jumpDrive": {
+    "spoolSeconds": 3,
+    "flightSeconds": 6
   }
 }

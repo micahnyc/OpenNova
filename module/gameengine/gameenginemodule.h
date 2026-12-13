@@ -109,6 +109,7 @@ private:
         double tilt = 0.0;    // radians
         double zoom = 1.0;
         double overhead = 0.0; // 0 behind the node, 1 overhead
+        double lookAhead = 0.0; // meters
         bool snap = true;
         /// Swinging back behind the node after a drag, more gently
         bool returning = false;

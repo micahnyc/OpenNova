@@ -150,6 +150,28 @@ export interface GameData {
     /** 0 to 1. */
     opacity: number;
   };
+  /** How long a jump takes, seconds; DefaultJumpDrive when left out. */
+  jumpDrive?: JumpDrive;
+}
+
+export interface JumpDrive {
+  /** Charging before the jump; the controls are locked. */
+  spoolSeconds: number;
+  /** The camera's flight from one zone to the other. */
+  flightSeconds: number;
+}
+
+export const DefaultJumpDrive: JumpDrive = { spoolSeconds: 3, flightSeconds: 6 };
+
+/** A jump under way. Not saved: a save or load cancels it. */
+export interface JumpProgress {
+  /** The zone being jumped to. */
+  to: string;
+  /** Charging the drive, then flying across. */
+  phase: 'spool' | 'flight';
+  /** Seconds left in this phase, and its whole length. */
+  left: number;
+  length: number;
 }
 
 // ---- Game state ----
@@ -236,6 +258,7 @@ export type ServerMessage =
       situation: Situation;
       clock: ClockStatus;
       engineConnected: boolean;
+      jump: JumpProgress | null;
     }
   | { type: 'saves'; slots: string[] }
   | { type: 'notice'; message: string }

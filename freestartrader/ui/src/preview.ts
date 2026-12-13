@@ -10,8 +10,8 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
-  ChaseCamera, type Controls, type GameData, type GameState, type Modelled, NoControls, shipFor,
-  type ShipMotion, stepFlight,
+  arrivalPose, ChaseCamera, ChaseFraming, type Controls, type GameData, type GameState,
+  type JumpProgress, type Modelled, NoControls, shipFor, type ShipMotion, stepFlight,
 } from '@freestartrader/shared';
 
 /** The backend serves models from the shared asset folder or the game's own. */
@@ -26,6 +26,13 @@ const MarkerMargin = 48;
 const DustCount = 1500;
 const DustBox = 6000;
 const StarDistance = 5e8;
+/**
+ * A jump's flight, as OpenSpace's camera path flies it: out from the ship until the
+ * planet is small, then the next zone, and in from as far to the ship. Metres.
+ */
+const JumpFarDistance = 6e7;
+/** How far above the flight plane the camera leaves and arrives, as a slope. */
+const JumpRise = 0.6;
 
 /** Deterministic noise, so a planet looks the same every time. */
 function random(seed: number): () => number {
@@ -107,6 +114,16 @@ export class Preview {
   /** What is drawn: follows the target smoothly. */
   private shown: ShipMotion | null = null;
   private last = performance.now();
+  /** A jump's phase, and when it ends on this page's clock. */
+  private jump: { phase: JumpProgress['phase']; ends: number; length: number } | null = null;
+  /** Flying out of the zone being left: its ship, until the zone changes halfway. */
+  private leaving: ShipMotion | null = null;
+  /** The next zone, built halfway through the flight. */
+  private nextZone = '';
+  /** Where the camera was when the flight began, relative to the ship. */
+  private startEye = new Vector3();
+  /** The chase camera has just taken over from a jump: let it look ahead again. */
+  private arriving = false;
 
   constructor(parent: HTMLElement) {
     // Logarithmic depth: an 18 m ship and a 12,000 km planet in one picture.
@@ -188,12 +205,35 @@ export class Preview {
     this.chase.overhead = overhead;
   }
 
-  update(data: GameData, state: GameState, paused: boolean): void {
+  update(data: GameData, state: GameState, paused: boolean, jump: JumpProgress | null = null): void {
     if (this.data !== data) {
       this.data = data;
       this.zone = '';
       this.ship.clear();
       this.addModel(this.ship, data.ship);
+    }
+    const flying = jump?.phase === 'flight';
+    if (flying && this.jump?.phase !== 'flight' && this.zone && this.zone !== state.zone && this.shown) {
+      // The flight has begun: keep showing the zone being left until halfway.
+      this.leaving = { ...this.shown, vx: 0, vy: 0 };
+      this.nextZone = state.zone;
+      this.startEye.copy(this.camera.position);
+    }
+    if (!flying && this.jump?.phase === 'flight') {
+      // Arrived: the chase camera takes over, looking at the ship, then looks ahead.
+      this.leaving = null;
+      this.chase.lookAhead = 0;
+      this.chase.snap();
+      this.arriving = true;
+    }
+    this.jump = jump && {
+      phase: jump.phase, ends: performance.now() + jump.left * 1000, length: jump.length,
+    };
+    if (this.leaving) {
+      this.state = state;
+      this.paused = paused;
+      this.target = { ...state.ship };
+      return;
     }
     const jumped = this.zone !== state.zone;
     const teleported = jumped || this.state?.docked !== state.docked;
@@ -262,6 +302,11 @@ export class Preview {
     const { data, state } = this;
     if (data && state && this.target && this.shown) {
       const radius = data.zones.find((z) => z.id === state.zone)?.bodyRadius ?? 0;
+      if (this.jump?.phase === 'flight') {
+        this.flyJump(state);
+        this.renderer.render(this.scene, this.camera);
+        return;
+      }
       if (!state.docked && !this.paused) {
         // Updates come ten times a second: fly on between them, and close any gap gently.
         const stats = shipFor(data, state.race);
@@ -330,6 +375,49 @@ export class Preview {
     this.marker.style.rotate = onScreen ? '' : `${angle}rad`;
   }
 
+  /**
+   * The camera's flight between zones. Out along a line from the planet through the ship
+   * and up, so the planet sits behind the ship and shrinks; then the same in reverse at
+   * the next zone, ending where the chase camera takes over.
+   */
+  private flyJump(state: GameState): void {
+    const jump = this.jump!;
+    const p = jump.length > 0 ? Math.min(1, 1 - (jump.ends - performance.now()) / (jump.length * 1000)) : 1;
+    if (p >= 0.5 && this.leaving) {
+      this.leaving = null;
+      this.buildZone(this.nextZone);
+      this.shown = { ...state.ship };
+      this.target = { ...state.ship };
+    }
+    const m = this.leaving ?? this.shown!;
+    const outward = new Vector3(m.x, m.y, 0).normalize();
+    outward.z = JumpRise;
+    outward.normalize();
+    const smooth = (t: number) => t * t * (3 - 2 * t);
+    let from: Vector3;
+    let t: number;
+    if (this.leaving) {
+      from = this.startEye.clone();
+      t = smooth(p / 0.5);
+    }
+    else {
+      from = new Vector3(...arrivalPose(m.heading, this.chase.overhead, this.chase.zoom).eye);
+      t = smooth((1 - p) / 0.5);
+    }
+    // Turn towards the outward line early, while still close, then go out along it.
+    const near = from.length();
+    const direction = from.clone().normalize().lerp(outward, Math.min(1, t * 3)).normalize();
+    const distance = near * (JumpFarDistance / near) ** t;
+    this.zoneGroup.position.set(-m.x, -m.y, 0);
+    this.ship.rotation.z = m.heading;
+    this.ship.visible = true;
+    this.camera.position.copy(direction.multiplyScalar(distance));
+    this.camera.lookAt(0, 0, 0);
+    this.stars.position.copy(this.camera.position);
+    this.dust.visible = false;
+    this.marker.hidden = true;
+  }
+
   private place(m: ShipMotion, docked: boolean, seconds: number, dt: number): void {
     this.zoneGroup.position.set(-m.x, -m.y, 0);
     this.ship.rotation.z = m.heading;
@@ -343,6 +431,10 @@ export class Preview {
     else {
       const steering = this.controls.left || this.controls.right;
       const { eye, target } = this.chase.step(dt, m.heading, Math.hypot(m.vx, m.vy), steering);
+      if (this.arriving) {
+        this.arriving = false;
+        this.chase.lookAhead = ChaseFraming.lookAhead;
+      }
       this.camera.position.set(...eye);
       this.camera.lookAt(...target);
     }

@@ -3,11 +3,12 @@
 
 import type { EngineConnection, GameClock, SaveStore } from '@common/backend';
 import type {
-  Controls, GameData, GameState, Intent, ServerMessage, Story, StoryEvent, StoryResult,
+  Controls, GameData, GameState, Intent, JumpProgress, ServerMessage, Story, StoryEvent,
+  StoryResult,
 } from '@freestartrader/shared';
 import {
-  abandonStory, boardStories, checkGoals, choose, findStory, NoControls, pruneStories, shipFor,
-  startStory, stepFlight, storyEvent,
+  abandonStory, boardStories, checkGoals, choose, DefaultJumpDrive, findStory, NoControls,
+  pruneStories, shipFor, startStory, stepFlight, storyEvent,
 } from '@freestartrader/shared';
 import { buy, dock, jump, newGame, sell, situation, undock } from './game/rules.js';
 import type { RuleResult } from './game/rules.js';
@@ -33,6 +34,11 @@ export class GameSession {
   private reading = false;
   private stories: Story[] = [];
   private readonly listeners = new Set<Send>();
+  /** A jump under way: its zone, phase, and when the phase ends (ms since the epoch). */
+  private jumping: {
+    to: string; phase: JumpProgress['phase']; ends: number; length: number;
+    timer: NodeJS.Timeout | null;
+  } | null = null;
 
   constructor(
     private readonly data: GameData,
@@ -60,6 +66,7 @@ export class GameSession {
     this.clock.stop();
     if (this.flightTimer) clearInterval(this.flightTimer);
     if (this.sceneRetry) clearTimeout(this.sceneRetry);
+    this.cancelJump();
   }
 
   addClient(send: Send): () => void {
@@ -122,6 +129,14 @@ export class GameSession {
       return;
     }
 
+    const busy = ['controls', 'dock', 'jump', 'save'];
+    if (this.jumping && busy.includes(intent.type)) {
+      if (intent.type !== 'controls') {
+        reply({ type: 'error', message: 'Wait until the jump is over' });
+      }
+      return;
+    }
+
     switch (intent.type) {
       case 'cameraView':
         this.scene.setOverhead(intent.overhead);
@@ -154,15 +169,15 @@ export class GameSession {
       case 'sell':
         apply(sell(this.state, this.data, intent.commodity, intent.tonnes));
         break;
-      case 'jump':
-        if (apply(jump(this.state, this.data, intent.zone))) {
-          this.controls = NoControls;
-          await this.scene.moveShipTo(this.state.zone, this.state.ship);
-          this.scene.followShip(this.state.ship);
-          this.scene.setControlsEnabled(true);
-          this.storyEvent('jump');
-        }
+      case 'jump': {
+        // Checked now, so a jump that can't happen says so at once; done after the spool.
+        const check = jump(this.state, this.data, intent.zone);
+        if (!check.ok) return reply({ type: 'error', message: check.error });
+        this.controls = NoControls;
+        this.scene.setControlsEnabled(false);
+        this.startJumpPhase(intent.zone, 'spool');
         break;
+      }
       case 'takeStory':
         if (!boardStories(this.state, this.stories).some((s) => s.id === intent.story)) {
           return reply({ type: 'error', message: 'That mission is no longer available' });
@@ -184,6 +199,7 @@ export class GameSession {
         if (!this.data.races.some((r) => r.id === intent.race)) {
           return reply({ type: 'error', message: 'Pick a race' });
         }
+        this.cancelJump();
         this.state = newGame(this.data, this.clock.time, intent.race);
         this.controls = NoControls;
         this.storyEvent('newGame');
@@ -196,6 +212,7 @@ export class GameSession {
         return;
       case 'load':
         this.state = pruneStories(await this.saves.load(intent.slot), this.stories);
+        this.cancelJump();
         this.controls = NoControls;
         this.syncScene();
         reply({ type: 'notice', message: `Loaded "${intent.slot}"` });
@@ -205,6 +222,53 @@ export class GameSession {
         return;
     }
     this.broadcast(true);
+  }
+
+  /**
+   * A jump in two phases. While the drive spools up the controls are locked and the ship
+   * coasts. Then the ship moves to the other zone and the camera flies after it; once
+   * it's there the player has the controls back, and stories hear of the jump.
+   */
+  private startJumpPhase(to: string, phase: JumpProgress['phase']): void {
+    const drive = this.data.jumpDrive ?? DefaultJumpDrive;
+    const seconds = phase === 'spool' ? drive.spoolSeconds : drive.flightSeconds;
+    const timer = setTimeout(() => {
+      if (this.jumping?.timer !== timer) return;
+      if (phase === 'spool') this.startJumpPhase(to, 'flight');
+      else void this.arrive();
+    }, seconds * 1000);
+    this.jumping = { to, phase, ends: Date.now() + seconds * 1000, length: seconds, timer };
+    if (phase === 'flight') {
+      const result = jump(this.state, this.data, to);
+      if (!result.ok) {
+        this.cancelJump();
+        this.scene.setControlsEnabled(true);
+        for (const send of this.listeners) send({ type: 'error', message: result.error });
+      }
+      else {
+        this.state = result.state;
+        this.scene.jumpTo(to, this.state.ship, seconds)
+          .catch((e: Error) => console.warn(`Jump: ${e.message}`));
+      }
+    }
+    this.broadcast(true);
+  }
+
+  private async arrive(): Promise<void> {
+    if (!this.jumping) return;
+    this.jumping.timer = null;
+    await this.scene.arrive(this.state.ship).catch((e: Error) => console.warn(`Jump: ${e.message}`));
+    // A load or new game while the camera settled has taken over.
+    if (this.jumping?.timer !== null) return;
+    this.jumping = null;
+    this.scene.setControlsEnabled(true);
+    this.storyEvent('jump');
+    this.broadcast(true);
+  }
+
+  private cancelJump(): void {
+    if (this.jumping?.timer) clearTimeout(this.jumping.timer);
+    this.jumping = null;
   }
 
   /**
@@ -269,6 +333,12 @@ export class GameSession {
       situation: situation(this.state, this.data),
       clock: this.clock.status(),
       engineConnected: this.engine.connected,
+      jump: this.jumping && {
+        to: this.jumping.to,
+        phase: this.jumping.phase,
+        left: Math.max(0, (this.jumping.ends - Date.now()) / 1000),
+        length: this.jumping.length,
+      },
     };
   }
 

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import type { GameState } from '@freestartrader/shared';
 import { cargoUsed } from '@freestartrader/shared';
 import {
-  ArrivalDistance, buy, dock, jump, newGame, sell, situation, undock, UndockDistance,
+  ArrivalDistance, buy, dock, jump, newGame, sell, situation, undock,
 } from '../src/game/rules.ts';
 import { data, Start } from './data.ts';
 
@@ -51,8 +51,8 @@ test('trading needs a docked ship', () => {
 test('undocking leaves the ship outside docking range, at rest', () => {
   const s = ok(undock(newGame(data, Start), data));
   assert.equal(s.docked, null);
-  assert.ok(UndockDistance > data.dockingRange);
   assert.equal(situation(s, data).dockable, null);
+  assert.ok(situation(s, data).nearest!.distance > data.dockingRange);
 });
 
 test('docking needs the ship close and slow', () => {

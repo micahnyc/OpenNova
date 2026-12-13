@@ -106,7 +106,9 @@ namespace {
         .identifier = "ChaseLookAhead",
         .name = "Chase look-ahead",
         .description = "How far ahead of the chased node the camera looks, along the "
-            "node's x axis, in meters.",
+            "node's x axis, in meters. Changes ease in, like the other settings, so a "
+            "camera brought in looking at the node itself can snap with 0 here and then "
+            "turn smoothly to look ahead.",
         .visibility = Visibility::User,
         .defaults = { .value = 60.0, .minMax = { -1e9, 1e9 } }
     };
@@ -467,6 +469,7 @@ void GameEngineModule::updateChaseCamera() {
     const double tilt = glm::radians(_chaseTilt.value());
     const double zoom = _chaseZoom.value();
     const double overhead = _chaseOverhead ? 1.0 : 0.0;
+    const double lookAheadWanted = _chaseLookAhead.value();
 
     ChaseState& s = _chase;
     if (s.snap || s.node != node || s.parent != parent || dt > MaxEaseStep) {
@@ -479,6 +482,7 @@ void GameEngineModule::updateChaseCamera() {
             .tilt = tilt,
             .zoom = zoom,
             .overhead = overhead,
+            .lookAhead = lookAheadWanted,
             .snap = false,
             .returning = false
         };
@@ -498,6 +502,7 @@ void GameEngineModule::updateChaseCamera() {
         }
         s.zoom += (zoom - s.zoom) * k;
         s.overhead += (overhead - s.overhead) * k;
+        s.lookAhead += (lookAheadWanted - s.lookAhead) * k;
     }
 
     // Behind the node, or south of it looking north so +y is at the top of the screen
@@ -515,7 +520,7 @@ void GameEngineModule::updateChaseCamera() {
     const double chaseRange = std::hypot(_chaseDistance.value(), _chaseHeight.value());
     const double range =
         glm::mix(chaseRange, _overheadDistance.value(), s.overhead) * s.zoom;
-    const double lookAhead = _chaseLookAhead.value() * (1.0 - s.overhead);
+    const double lookAhead = s.lookAhead * (1.0 - s.overhead);
 
     const auto onPlane = [&](double x, double y, double z) {
         return planeX * x + planeY * y + planeUp * z;
