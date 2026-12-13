@@ -105,7 +105,7 @@ The game starts full screen on the main monitor. `-Windows` picks another window
 |---|---|
 | `fullscreen` | The game full screen on the main monitor, its panels over the view (the default) |
 | `window` | The same in a 1280×720 window |
-| `two-monitors` | The view full screen on the main monitor, and the ship's computer (the game's UI) on the second |
+| `two-monitors` | The ship's computer (the game's UI) full screen on the main monitor, and the view on the second |
 | `two-windows` | The view and the ship's computer side by side on one screen |
 
 Free Star Trader's Options also pick the layout. Players restart the game to use it; `run.ps1` reads it from `%APPDATA%\freestartrader\display.json`. With the ship's computer in a window of its own, a "HUD" button on each panel shows that panel over the view as well.

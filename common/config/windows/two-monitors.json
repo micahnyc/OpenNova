@@ -9,7 +9,7 @@
         {
           "name": "View",
           "fullscreen": true,
-          "monitor": 0,
+          "monitor": 1,
           "autoiconify": false,
           "draw2d": false,
           "stereo": "none",
@@ -45,7 +45,7 @@
             "GUI"
           ],
           "fullscreen": true,
-          "monitor": 1,
+          "monitor": 0,
           "autoiconify": false,
           "draw3d": false,
           "stereo": "none",
@@ -77,7 +77,7 @@
   ],
   "meta": {
     "author": "OpenNova contributors",
-    "description": "The view fills the main monitor, and the ship's computer, with all the panels, fills the second. Panels can also go on the HUD over the view.",
+    "description": "The ship's computer, with all the panels, fills the main monitor, and the view fills the second. Panels can also go on the HUD over the view.",
     "license": "MIT License",
     "name": "Two monitors",
     "version": "1.0"
