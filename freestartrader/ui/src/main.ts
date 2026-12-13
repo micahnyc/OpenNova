@@ -672,16 +672,9 @@ function renderStart(s: GameState): void {
           textContent: 'Quit Game',
           title: 'Shut down OpenSpace.',
           onclick: () => {
-            // OpenSpace exposes its scripting API to the CEF overlay. Browser preview
-            // does not, so keep the action safe and explain why it cannot close there.
-            const host = (window as Window & {
-              openspace?: { toggleShutdown?: () => void };
-            }).openspace;
-            if (typeof host?.toggleShutdown === 'function') {
-              host.toggleShutdown();
-            } else {
-              showToast('Quit Game is only available inside OpenSpace.', true);
-            }
+            // The backend asks OpenSpace to close. The browser preview has no OpenSpace.
+            if (engineConnected) send({ type: 'quit' });
+            else showToast('Quit Game is only available inside OpenSpace.', true);
           },
         })),
       el('div', { className: 'menu-footer' },

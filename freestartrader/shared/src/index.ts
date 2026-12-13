@@ -331,7 +331,9 @@ export type Intent =
   /** Shows the station markers in the view, or hides them. */
   | { type: 'markersInView'; shown: boolean }
   /** Picks the window layout to start with next time. */
-  | { type: 'windowLayout'; layout: string };
+  | { type: 'windowLayout'; layout: string }
+  /** Closes OpenSpace, and with it the game. */
+  | { type: 'quit' };
 
 /** Things the UI shows that follow from state but aren't saved. */
 export interface Situation {

@@ -71,8 +71,9 @@ exoplanets, as well as between zones within a system.
   window of its own, and each panel's "HUD" button shows it over the view too. HUD and
   marker settings are OpenSpace user properties. Tried with two windows on 13 Dec 2026;
   not yet on two monitors or a cluster. See ADR 0003.
-- [ ] Check Quit Game closes OpenSpace. It calls `openspace.toggleShutdown`, which hasn't
-  been tried in the game window; the browser preview says it can't quit there.
+- [~] Quit Game closes OpenSpace: the backend calls `openspace.toggleShutdown(0)` (the
+  page has no `openspace` object of its own). Closed OpenSpace when tried on 13 Dec 2026;
+  the browser preview says it can't quit there.
 - [x] UI artwork from the shared folder: originals in `<game>/ui-source/`, small WebP
   copies made by `npm run ui-images` (13 Dec 2026). See `notes/freestartrader-ui-assets.md`.
 

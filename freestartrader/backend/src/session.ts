@@ -162,6 +162,13 @@ export class GameSession {
       return;
     }
 
+    if (intent.type === 'quit') {
+      // At once: the player chose Quit Game. In a cluster, every computer closes.
+      if (this.engine.connected) await this.engine.call('openspace.toggleShutdown', [0]);
+      else reply({ type: 'error', message: 'Quit Game closes OpenSpace, which isn\'t connected' });
+      return;
+    }
+
     if (!this.state.started && !['newGame', 'load', 'listSaves'].includes(intent.type)) {
       if (intent.type === 'cameraView') this.scene.setOverhead(intent.overhead);
       else if (intent.type !== 'controls') reply({ type: 'error', message: 'Start a game first' });
