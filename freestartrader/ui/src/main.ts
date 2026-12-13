@@ -635,7 +635,7 @@ function renderStart(s: GameState): void {
       el('div', { className: 'start-content menu-panel' },
         el('div', { className: 'menu-kicker' }, 'SYSTEM CONFIGURATION'),
         el('h1', {}, 'Options'),
-        el('p', { className: 'menu-empty' }, 'Options are not available yet.'),
+        el('div', { className: 'menu-options' }, ...displayOptions(false)),
         el('div', { className: 'menu-footer' }, backButton(), creditsButton())));
     return;
   }
@@ -813,6 +813,37 @@ function hudToggle(panel: HudPanel): HTMLElement[] {
   })];
 }
 
+/**
+ * The display options: the window layout to start with next time, and the station
+ * markers. Only with OpenSpace: the browser preview has neither. `compact` for the narrow
+ * Game panel, which shows the layouts' descriptions only on hover.
+ */
+function displayOptions(compact: boolean): HTMLElement[] {
+  if (!display || !engineConnected) {
+    return [el('p', { className: 'menu-empty' }, 'Display options are only available in OpenSpace.')];
+  }
+  const d = display;
+  return [
+    el('div', { className: 'option-label' }, 'Windows'),
+    el('div', { className: `layout-list${compact ? ' compact' : ''}` }, ...d.layouts.map((l) => el('button', {
+      className: `layout${l.id === d.chosenLayout ? ' picked' : ''}`,
+      title: l.description,
+      ariaPressed: String(l.id === d.chosenLayout),
+      onclick: () => send({ type: 'windowLayout', layout: l.id }),
+    }, el('strong', {}, l.name), ...(compact ? [] : [el('span', {}, l.description)])))),
+    ...(d.chosenLayout !== d.runningLayout
+      ? [el('p', { className: 'restart-note' }, 'Restart Free Star Trader to use this layout.')]
+      : []),
+    el('div', { className: 'row' },
+      el('span', {}, 'Station markers in view'),
+      el('button', {
+        textContent: d.markersInView ? 'On' : 'Off',
+        ariaPressed: String(d.markersInView),
+        onclick: () => send({ type: 'markersInView', shown: !d.markersInView }),
+      })),
+  ];
+}
+
 /** A side panel that can go on the HUD, with its HUD button. */
 function hudSection(panel: HudPanel, ...children: (Node | string)[]): HTMLElement {
   const section = el('section', { className: 'panel' }, ...hudToggle(panel), ...children);
@@ -842,13 +873,7 @@ function gamePanel(): HTMLElement {
     row('View', preview ? 'Browser preview'
       : el('span', {}, el('span', { className: `dot${engineConnected ? ' on' : ''}` }),
         engineConnected ? 'OpenSpace' : 'No engine')),
-    ...(display && engineConnected ? [el('div', { className: 'row' },
-      el('span', {}, 'Station markers in view'),
-      el('button', {
-        textContent: display.markersInView ? 'On' : 'Off',
-        ariaPressed: String(display.markersInView),
-        onclick: () => send({ type: 'markersInView', shown: !display!.markersInView }),
-      }))] : []),
+    ...displayOptions(true),
     el('div', { className: 'saves' }, name,
       el('button', { textContent: 'Save', onclick: () => send({ type: 'save', slot: saveName.trim() }) })),
     el('div', { className: 'slot-list' },

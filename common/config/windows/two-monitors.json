@@ -77,9 +77,9 @@
   ],
   "meta": {
     "author": "OpenNova contributors",
-    "description": "Two monitors: the view from the ship full screen on the main monitor, and the ship's computer (the game's UI) full screen on the second. Neither window minimizes when the other one has focus.",
+    "description": "The view fills the main monitor, and the ship's computer, with all the panels, fills the second. Panels can also go on the HUD over the view.",
     "license": "MIT License",
-    "name": "Two monitors: view and ship's computer",
+    "name": "Two monitors",
     "version": "1.0"
   }
 }

@@ -91,9 +91,9 @@
   ],
   "meta": {
     "author": "OpenNova contributors",
-    "description": "Two windows side by side on one screen: the view from the ship, and the ship's computer (the game's UI). For trying the two-monitor layout without a second monitor.",
+    "description": "The view and the ship's computer, with all the panels, in two windows side by side. Panels can also go on the HUD over the view.",
     "license": "MIT License",
-    "name": "Two windows: view and ship's computer",
+    "name": "Two windows",
     "version": "1.0"
   }
 }

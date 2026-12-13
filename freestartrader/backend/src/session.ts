@@ -153,10 +153,12 @@ export class GameSession {
     };
 
     // How the game is shown, in or out of a game.
-    if (intent.type === 'hudPanel' || intent.type === 'markersInView') {
+    if (intent.type === 'hudPanel' || intent.type === 'markersInView'
+      || intent.type === 'windowLayout') {
       // The HUD tells everyone through onChange, once OpenSpace has the change.
       if (intent.type === 'hudPanel') this.hud?.setPanel(intent.panel, intent.shown);
-      else this.hud?.setMarkers(intent.shown);
+      else if (intent.type === 'markersInView') this.hud?.setMarkers(intent.shown);
+      else this.hud?.setLayout(intent.layout);
       return;
     }
 

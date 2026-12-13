@@ -7,8 +7,10 @@
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { type EngineConnection, firstReturn, type WindowLayout } from '@common/backend';
-import type { DisplaySettings, HudPanel } from '@freestartrader/shared';
+import {
+  DefaultWindowLayout, type EngineConnection, firstReturn, type WindowLayout,
+} from '@common/backend';
+import type { DisplaySettings, HudPanel, WindowLayoutChoice } from '@freestartrader/shared';
 import { HudPanels } from '@freestartrader/shared';
 
 const Prefix = 'StarTraderHud_';
@@ -57,7 +59,16 @@ export function placePanel(place: PanelPlace): { position: [number, number, numb
   return { position: [x, y, -2], scale: halfW };
 }
 
-const Defaults: DisplaySettings = { separateComputer: false, hudPanels: [], markersInView: true };
+
+/**
+ * display.json. common/scripts/run.ps1 and run-mac.sh read `windows`, the layout to start
+ * OpenSpace with, unless told another.
+ */
+interface SavedSettings {
+  windows?: string;
+  hudPanels?: HudPanel[];
+  markersInView?: boolean;
+}
 
 /** A display setting kept in an OpenSpace user property: a HUD panel, or the markers. */
 type Setting = HudPanel | 'markers';
@@ -94,10 +105,19 @@ export class Hud {
     private readonly layout: WindowLayout,
     /** Where the UI is served: http://<host>:<port>/<game>/ */
     private readonly uiUrl: string,
-    /** The display settings file. */
+    /** The display settings file. The start scripts read its `windows`. */
     private readonly file: string,
+    /** The window layouts to pick from, and the id of the one running, if it's one. */
+    layouts: { choices: WindowLayoutChoice[]; running: string | null },
   ) {
-    this.settings = { ...Defaults, separateComputer: layout.separateGui };
+    this.settings = {
+      separateComputer: layout.separateGui,
+      hudPanels: [],
+      markersInView: true,
+      layouts: layouts.choices,
+      runningLayout: layouts.running,
+      chosenLayout: layouts.running ?? DefaultWindowLayout,
+    };
   }
 
   get display(): DisplaySettings {
@@ -107,11 +127,15 @@ export class Hud {
   /** Reads the settings saved last time, if any. */
   async load(): Promise<void> {
     try {
-      const saved = JSON.parse(await readFile(this.file, 'utf8')) as Partial<DisplaySettings>;
+      // Without a byte order mark, which Notepad and PowerShell can add.
+      const text = (await readFile(this.file, 'utf8')).replace(/^\uFEFF/, '');
+      const saved = JSON.parse(text) as SavedSettings;
+      const windows = this.settings.layouts.find((l) => l.id === saved.windows)?.id;
       this.settings = {
         ...this.settings,
         hudPanels: (saved.hudPanels ?? []).filter((p) => HudPanels.includes(p)),
         markersInView: saved.markersInView ?? true,
+        chosenLayout: windows ?? this.settings.chosenLayout,
       };
     }
     catch (e) {
@@ -129,6 +153,17 @@ export class Hud {
   /** Shows the station markers in the view, or hides them. */
   setMarkers(shown: boolean): void {
     this.request('markers', shown);
+  }
+
+  /**
+   * Picks the window layout to start with next time: OpenSpace can't change its windows
+   * while it runs, so the player restarts the game.
+   */
+  setLayout(id: string): void {
+    if (!this.settings.layouts.some((l) => l.id === id) || id === this.settings.chosenLayout) return;
+    this.settings = { ...this.settings, chosenLayout: id };
+    this.save();
+    this.onChange?.(this.settings);
   }
 
   /**
@@ -223,9 +258,10 @@ export class Hud {
   }
 
   private save(): void {
-    const { hudPanels, markersInView } = this.settings;
+    const { hudPanels, markersInView, chosenLayout } = this.settings;
+    const saved: SavedSettings = { windows: chosenLayout, hudPanels, markersInView };
     mkdir(path.dirname(this.file), { recursive: true })
-      .then(() => writeFile(this.file, `${JSON.stringify({ hudPanels, markersInView }, null, 2)}\n`))
+      .then(() => writeFile(this.file, `${JSON.stringify(saved, null, 2)}\n`))
       .catch((e: Error) => console.warn(`Display settings: ${e.message}`));
   }
 }

@@ -6,10 +6,11 @@
 # -OpenSpace runs another OpenSpace install, such as a nightly, instead of our build.
 # That install won't have the GameEngine module.
 #
-# -Windows picks a window layout: the name of one in common/config/windows, such as
-# two-monitors or two-windows, or the path of any SGCT configuration file, such as a
-# cluster's. Without it, OpenSpace opens its usual single window. In a cluster, run this
-# on every computer with the same layout file; the game runs on the master.
+# -Windows picks a window layout: the name of one in common/config/windows (fullscreen,
+# window, two-monitors, two-windows), or the path of any SGCT configuration file, such
+# as a cluster's. Without it, the game starts with the layout picked in its Options
+# (windows in %APPDATA%\<game>\display.json), or full screen. In a cluster, run this on
+# every computer with the same layout file; the game runs on the master.
 
 param(
     [string]$Game = 'freelunarbase',
@@ -62,26 +63,36 @@ $Cfg = Join-Path $Root 'common/config/games.cfg'
 # --profile as well as the cfg, so a profile remembered in the user's settings can't win.
 $Arguments = @('--file', $Cfg, '--profile', $Profile, '--bypassLauncher')
 
-# The game's backend reads the layout too (GAMES_WINDOWS): OpenSpace starts it, and it
-# inherits this environment.
-$env:GAMES_WINDOWS = $null
-if ($Windows) {
-    $Layout = if (Test-Path $Windows -PathType Leaf) { (Resolve-Path $Windows).Path }
-        else { Join-Path $Root "common/config/windows/$Windows.json" }
-    if (-not (Test-Path $Layout -PathType Leaf)) {
-        $Names = (Get-ChildItem (Join-Path $Root 'common/config/windows') -Filter *.json).BaseName -join ', '
-        throw "No window layout '$Windows'. Use one of: $Names, or the path of a layout file."
-    }
-    if ($Windows -eq 'two-monitors') {
-        Add-Type -AssemblyName System.Windows.Forms
-        if ([System.Windows.Forms.Screen]::AllScreens.Count -lt 2) {
-            Write-Warning 'Only one monitor found: both windows will open on it. Try -Windows two-windows.'
+# The window layout: as asked, or as picked in the game's Options, or full screen (the
+# default is also in common/backend/src/windows.ts).
+$WindowsDir = Join-Path $Root 'common/config/windows'
+if (-not $Windows) {
+    $Windows = 'fullscreen'
+    $Saved = Join-Path $env:APPDATA "$Game/display.json"
+    if (Test-Path $Saved) {
+        try {
+            $Picked = (Get-Content $Saved -Raw | ConvertFrom-Json).windows
+            if ($Picked -and (Test-Path (Join-Path $WindowsDir "$Picked.json"))) { $Windows = $Picked }
         }
+        catch { Write-Warning "Could not read $Saved; starting full screen." }
     }
-    $env:GAMES_WINDOWS = $Layout
-    $Arguments += @('--config', $Layout)
-    Write-Host "Window layout: $Layout"
 }
+$Layout = if (Test-Path $Windows -PathType Leaf) { (Resolve-Path $Windows).Path }
+    else { Join-Path $WindowsDir "$Windows.json" }
+if (-not (Test-Path $Layout -PathType Leaf)) {
+    $Names = (Get-ChildItem $WindowsDir -Filter *.json).BaseName -join ', '
+    throw "No window layout '$Windows'. Use one of: $Names, or the path of a layout file."
+}
+if ($Windows -eq 'two-monitors') {
+    Add-Type -AssemblyName System.Windows.Forms
+    if ([System.Windows.Forms.Screen]::AllScreens.Count -lt 2) {
+        Write-Warning 'Only one monitor found: both windows will open on it. Try -Windows two-windows.'
+    }
+}
+# The game's backend reads the layout too: OpenSpace starts it, and it inherits this.
+$env:GAMES_WINDOWS = $Layout
+$Arguments += @('--config', $Layout)
+Write-Host "Window layout: $Layout"
 
 Write-Host "Starting $Game with $Exe"
 & $Exe @Arguments

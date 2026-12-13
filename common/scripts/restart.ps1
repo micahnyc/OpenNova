@@ -3,6 +3,7 @@
 # three.
 #
 # Usage: ./common/scripts/restart.ps1 [-Game freestartrader] [-Config RelWithDebInfo|Debug|Release]
+#                                     [-Windows <layout>]   (see run.ps1)
 #
 # Only an OpenSpace started from this repository's engine/OpenSpace/bin is closed; other
 # installs, such as a nightly, are left alone.
@@ -10,7 +11,8 @@
 param(
     [string]$Game = 'freestartrader',
     [ValidateSet('Debug', 'RelWithDebInfo', 'Release')]
-    [string]$Config = 'RelWithDebInfo'
+    [string]$Config = 'RelWithDebInfo',
+    [string]$Windows
 )
 
 $ErrorActionPreference = 'Stop'
@@ -28,4 +30,4 @@ if ($running) {
 }
 
 & (Join-Path $PSScriptRoot 'build.ps1') -Config $Config
-& (Join-Path $PSScriptRoot 'run.ps1') -Game $Game -Config $Config
+& (Join-Path $PSScriptRoot 'run.ps1') -Game $Game -Config $Config -Windows $Windows

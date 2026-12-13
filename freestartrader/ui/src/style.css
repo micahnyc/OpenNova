@@ -618,3 +618,18 @@ html[data-panel] #app { padding: 0; width: 100%; max-width: none; box-sizing: bo
 html[data-panel='missions'] #app { align-items: stretch; }
 /* Above the helm's edge, clear of the date. */
 #helm .hud-toggle { top: -24px; }
+
+/* Display options: the window layout for next time, and the station markers. */
+.menu-options { display: grid; gap: 10px; width: 100%; text-align: left; }
+.option-label {
+  font: 600 12px var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.layout-list { display: grid; gap: 6px; }
+.layout-list.compact { grid-template-columns: 1fr 1fr; }
+.layout-list .layout { display: grid; gap: 2px; text-align: left; padding: 8px 10px; }
+.layout-list .layout span { color: var(--muted); font-size: 13px; }
+.layout-list .layout.picked { border-left-color: var(--accent); background: var(--fill-hover); }
+.restart-note { margin: 0; color: var(--amber); font-size: 13px; }

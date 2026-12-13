@@ -10,6 +10,8 @@ import {
   GameClock,
   ImageLibrary,
   ModelLibrary,
+  layoutIdIn,
+  listWindowLayouts,
   parseBackendArgs,
   readWindowLayout,
   SaveStore,
@@ -32,6 +34,7 @@ const dataDir = args.extra['data'] ?? path.join(gameRoot, 'data');
 const saveDir = args.extra['saves'] ?? defaultSaveDir(Game);
 // How OpenSpace shows the game: one window, the UI in a window of its own, or a cluster.
 const layout = readWindowLayout();
+const windowsDir = path.join(gameRoot, '..', 'common', 'config', 'windows');
 
 // Version 1 had no races or stories, and version 2 no visited star systems.
 const SaveVersion = 3;
@@ -69,6 +72,7 @@ async function main(): Promise<void> {
   const hud = new Hud(
     engine, layout, `http://${layout.clusterAddress ?? '127.0.0.1'}:${args.httpPort}/${Game}/`,
     path.join(path.dirname(saveDir), 'display.json'),
+    { choices: listWindowLayouts(windowsDir), running: layoutIdIn(windowsDir, layout.file) },
   );
   await hud.load();
   const session = new GameSession(

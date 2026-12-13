@@ -329,7 +329,9 @@ export type Intent =
   /** Shows a panel on the HUD in the view, or takes it off. */
   | { type: 'hudPanel'; panel: HudPanel; shown: boolean }
   /** Shows the station markers in the view, or hides them. */
-  | { type: 'markersInView'; shown: boolean };
+  | { type: 'markersInView'; shown: boolean }
+  /** Picks the window layout to start with next time. */
+  | { type: 'windowLayout'; layout: string };
 
 /** Things the UI shows that follow from state but aren't saved. */
 export interface Situation {
@@ -380,6 +382,23 @@ export interface DisplaySettings {
   hudPanels: HudPanel[];
   /** Station markers show in the view. */
   markersInView: boolean;
+  /** The window layouts to pick from (common/config/windows). */
+  layouts: WindowLayoutChoice[];
+  /**
+   * The layout OpenSpace started with, or null for one that isn't in the list, such as a
+   * cluster's.
+   */
+  runningLayout: string | null;
+  /** The layout to start with next time. OpenSpace can't change it while it runs. */
+  chosenLayout: string;
+}
+
+/** A window layout to start the game with. */
+export interface WindowLayoutChoice {
+  /** Its file's name, without .json. */
+  id: string;
+  name: string;
+  description: string;
 }
 
 /** The maps beside the ship: the system the ship is in, the stars around it, or none. */
