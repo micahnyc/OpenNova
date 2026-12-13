@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Project documentation
+    url: https://github.com/Micahnyc/OpenNova/blob/main/README.md
+    about: Check the project overview, roadmap and contributor guidance before opening a general question.
