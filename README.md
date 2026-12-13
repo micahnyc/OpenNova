@@ -10,7 +10,7 @@ Website and project status: https://micahnyc.github.io/OpenNova/
 | [Free Lunar Base](freelunarbase/) | Scaffold of a prototype: build and run a base on the real Moon |
 | [Free Star Trader](freestartrader/) | Milestone 2 next (travel between the stars): space trading and combat among the real stars |
 
-See [notes/architecture-proposal.md](notes/architecture-proposal.md) for the design.
+See [notes/roadmap.md](notes/roadmap.md) for current priorities, [notes/dev-log.md](notes/dev-log.md) for meaningful project progress, and [notes/architecture-proposal.md](notes/architecture-proposal.md) for the design.
 
 ## Layout
 
@@ -22,8 +22,8 @@ See [notes/architecture-proposal.md](notes/architecture-proposal.md) for the des
 | `module/gameengine/` | Generic C++ `GameEngine` OpenSpace module, free of game concepts |
 | `common/` | Shared by the games: backend library (`@common/backend`), blank base and Kepler solar system assets, OpenSpace config, build and run scripts |
 | `freelunarbase/` | Free Lunar Base: `shared/`, `backend/`, `ui/`, `data/`, `assets/`, `scripts/` |
-| `freestartrader/` | Free Star Trader (not started) |
-| `notes/` | Design notes |
+| `freestartrader/` | Free Star Trader: space trading and combat among the real stars |
+| `notes/` | Roadmap, development log and design notes |
 | `docs/` | The [project website](https://micahnyc.github.io/OpenNova/), published with GitHub Pages |
 | `LICENSES/` | Full texts of every license used ([REUSE](https://reuse.software/) layout) |
 
