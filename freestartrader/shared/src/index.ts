@@ -2,7 +2,8 @@
 // backend; the UI renders it and sends intents.
 
 import type { ClockStatus } from '@common/backend/types';
-import type { GalaxySettings } from './galaxy.js';
+import type { GalaxySettings, GalaxyView, StarSystem } from './galaxy.js';
+import { generatedZone, planetOrbit, planetZoneId, starZoneId } from './galaxy.js';
 import type { Story, StoryProgress } from './story.js';
 
 export type { ClockStatus };
@@ -91,11 +92,67 @@ export interface Zone {
   bodyRadius: number;
   /** Star system the zone is in (see galaxy.ts); "sol" when left out. */
   system?: string;
+  /** The body the zone is round, by name, as the system map knows it. */
+  body?: string;
 }
 
 /** The star system a zone is in. */
 export function systemOfZone(data: GameData, zone: string): string {
-  return data.zones.find((z) => z.id === zone)?.system ?? 'sol';
+  return generatedZone(zone)?.system ?? data.zones.find((z) => z.id === zone)?.system ?? 'sol';
+}
+
+/** Scene graph node of the deep-space zone of the system the ship is in. */
+export const DeepSpaceNode = 'StarTrader_DeepSpace';
+/** Scene graph nodes of a planet, and of its zone (on the ecliptic axes). */
+export const planetNode = (letter: string) => `StarTrader_Planet_${letter}`;
+export const planetZoneNode = (letter: string) => `StarTrader_PlanetZone_${letter}`;
+
+const EarthRadius = 6.371e6;
+
+/**
+ * A zone by id: one from data/game.json, or one of the zones of systems other than
+ * Sol (see galaxy.ts), which needs `system` for its name and size.
+ */
+export function zoneById(data: GameData, id: string, system?: StarSystem): Zone | undefined {
+  const made = generatedZone(id);
+  if (!made) return data.zones.find((z) => z.id === id);
+  const systemName = system?.name ?? made.system;
+  if (made.planet === null) {
+    return {
+      id, name: `Deep space, ${systemName}`, anchorNode: DeepSpaceNode, bodyRadius: 0,
+      system: made.system, body: systemName,
+    };
+  }
+  const planet = system?.planets.find((p) => p.letter === made.planet);
+  return {
+    id,
+    name: planet ? `${planet.name} orbit` : id,
+    anchorNode: planetZoneNode(made.planet),
+    // Unknown sizes are drawn as Earth's.
+    bodyRadius: (planet?.radius ?? 1) * EarthRadius,
+    system: made.system,
+    body: planet?.name,
+  };
+}
+
+/**
+ * The zones of a system: those in data/game.json, and for systems other than Sol, deep
+ * space and one round each planet with a known orbit.
+ */
+export function zonesOfSystem(data: GameData, system: StarSystem): Zone[] {
+  const own = data.zones.filter((z) => (z.system ?? 'sol') === system.id);
+  if (system.id === 'sol') return own;
+  const made = [
+    starZoneId(system.id),
+    ...system.planets.filter((p) => planetOrbit(p)).map((p) => planetZoneId(system.id, p.letter)),
+  ];
+  return [...own, ...made.map((id) => zoneById(data, id, system)!)];
+}
+
+/** Where a jump to a system arrives: its first zone with a station, else deep space. */
+export function arrivalZone(data: GameData, system: string): string {
+  return data.zones.find((z) => (z.system ?? 'sol') === system
+    && data.stations.some((s) => s.zone === z.id))?.id ?? starZoneId(system);
 }
 
 /** A playable race: who the player is. Chosen once, at the start of a game. */
@@ -174,10 +231,19 @@ export interface JumpDrive {
 
 export const DefaultJumpDrive: JumpDrive = { spoolSeconds: 3, flightSeconds: 6 };
 
+/**
+ * A jump to another star system flashes the screen white as it starts: this long to
+ * white, then it holds and fades out over the rest of the flight. The backend swaps
+ * one system for the other while the screen is white.
+ */
+export const JumpFlashSeconds = 0.4;
+
 /** A jump under way. Not saved: a save or load cancels it. */
 export interface JumpProgress {
   /** The zone being jumped to. */
   to: string;
+  /** For a jump to another star system, its id. */
+  system: string | null;
   /** Charging the drive, then flying across. */
   phase: 'spool' | 'flight';
   /** Seconds left in this phase, and its whole length. */
@@ -237,13 +303,20 @@ export type Intent =
   | { type: 'controls'; controls: Controls }
   /** Chase camera behind the ship, or overhead with north at the top. */
   | { type: 'cameraView'; overhead: boolean }
-  /** Opens or closes the galaxy map around the ship. */
-  | { type: 'galaxyMap'; open: boolean }
+  /** Shows the system map or the galaxy map beside the ship, or neither. */
+  | { type: 'map'; map: MapView }
   | { type: 'dock' }
   | { type: 'undock' }
   | { type: 'buy'; commodity: string; tonnes: number }
   | { type: 'sell'; commodity: string; tonnes: number }
+  /** Jumps to another zone in the same star system. */
   | { type: 'jump'; zone: string }
+  /** Picks a system on the galaxy map, or none. */
+  | { type: 'selectSystem'; system: string | null }
+  /** Picks a zone on the system map, or none. */
+  | { type: 'selectZone'; zone: string | null }
+  /** Jumps to another star system, in jump range. */
+  | { type: 'jumpSystem'; system: string }
   /** Takes a story from the mission board of the station the ship is docked at. */
   | { type: 'takeStory'; story: string }
   /** Answers the message a story is showing. */
@@ -274,12 +347,17 @@ export type ServerMessage =
       clock: ClockStatus;
       engineConnected: boolean;
       jump: JumpProgress | null;
-      /** The galaxy map is open. */
-      galaxyMap: boolean;
+      /** The map showing beside the ship. */
+      map: MapView;
     }
+  /** Sent on connecting, and again when the ship's system or the pick on the map changes. */
+  | { type: 'galaxy'; galaxy: GalaxyView }
   | { type: 'saves'; slots: string[] }
   | { type: 'notice'; message: string }
   | { type: 'error'; message: string };
+
+/** The maps beside the ship: the system the ship is in, the stars around it, or none. */
+export type MapView = 'off' | 'system' | 'galaxy';
 
 /** Path of the backend's WebSocket endpoint for the UI, on the backend's HTTP port. */
 export const GameSocketPath = '/game';

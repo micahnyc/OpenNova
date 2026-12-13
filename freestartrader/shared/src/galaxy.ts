@@ -32,8 +32,24 @@ export interface StarSystem {
   absoluteMagnitude: number;
   /** Colour index, from the temperature; what OpenSpace's star colours go by. */
   bv: number;
-  /** Planet names, in catalogue order. */
-  planets: string[];
+  /** The star's radius in Suns, if known. */
+  radius: number | null;
+  /** In catalogue order. */
+  planets: Planet[];
+}
+
+/** A known planet, as the exoplanet archive has it; null where it doesn't know. */
+export interface Planet {
+  name: string;
+  /** "b", "c" and so on: the planet's id within its system. */
+  letter: string;
+  /** Earth radii. */
+  radius: number | null;
+  /** Orbit: days, astronomical units, and degrees from the plane of the sky. */
+  period: number | null;
+  semiMajorAxis: number | null;
+  eccentricity: number | null;
+  inclination: number | null;
 }
 
 /** data/game.json "galaxy". */
@@ -44,10 +60,20 @@ export interface GalaxySettings {
   mapScale: number;
   /** Galaxy map: drawn size of a Sun-like star, metres. */
   mapStarSize: number;
+  /** Both maps, overhead: metres from the ship to their centre, east (right on screen). */
+  mapOffset?: number;
+  /** Both maps, behind the ship: metres ahead of the ship and off its right side. */
+  mapChaseOffset?: [number, number];
+  /** System map: metres from the star to the farthest place to jump to. */
+  systemMapRadius?: number;
+  /** System map: drawn size of a planet, metres (stars twice that). */
+  systemMapBodySize?: number;
 }
 
-export const DefaultGalaxy: GalaxySettings = {
-  jumpRange: 25, mapScale: 4, mapStarSize: 10,
+export const DefaultGalaxy: Required<GalaxySettings> = {
+  jumpRange: 25, mapScale: 4, mapStarSize: 10, mapOffset: 150, mapChaseOffset: [90, 70],
+  systemMapRadius: 60,
+  systemMapBodySize: 3,
 };
 
 export function systemId(name: string): string {
@@ -125,7 +151,13 @@ const Sol: StarSystem = {
   temperature: Sun.temperature,
   absoluteMagnitude: Sun.absoluteMagnitude,
   bv: bvFromTemperature(Sun.temperature),
-  planets: ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'],
+  radius: 1,
+  // The Sol system's planets are OpenSpace's own; only their names are needed here.
+  planets: ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune']
+    .map((name) => ({
+      name, letter: name.toLowerCase(), radius: null, period: null, semiMajorAxis: null,
+      eccentricity: null, inclination: null,
+    })),
 };
 
 /**
@@ -145,6 +177,8 @@ export function systemsFromExoplanetCsv(text: string): StarSystem[] {
     host: column('hostname'), ra: column('ra'), dec: column('dec'), dist: column('sy_dist'),
     spec: column('st_spectype'), teff: column('st_teff'), rad: column('st_rad'),
     lum: column('st_lum'), vmag: column('sy_vmag'), planet: column('pl_name'),
+    letter: column('pl_letter'), period: column('pl_orbper'), smax: column('pl_orbsmax'), ecc: column('pl_orbeccen'),
+    incl: column('pl_orbincl'), prad: column('pl_rade'),
   };
   const num = (row: string[], i: number): number | null => {
     const v = row[i];
@@ -158,11 +192,20 @@ export function systemsFromExoplanetCsv(text: string): StarSystem[] {
     const name = row[c.host]!;
     const id = systemId(name);
     const existing = systems.get(id);
+    const planet: Planet = {
+      name: row[c.planet]!,
+      letter: row[c.letter]!,
+      radius: num(row, c.prad),
+      period: num(row, c.period),
+      semiMajorAxis: num(row, c.smax),
+      eccentricity: num(row, c.ecc),
+      inclination: num(row, c.incl),
+    };
     if (existing) {
       if (existing.name !== name) {
         throw new Error(`"${name}" and "${existing.name}" would share the id "${id}"`);
       }
-      existing.planets.push(row[c.planet]!);
+      existing.planets.push(planet);
       continue;
     }
     const ra = num(row, c.ra);
@@ -182,7 +225,8 @@ export function systemsFromExoplanetCsv(text: string): StarSystem[] {
         num(row, c.lum), num(row, c.rad), temperature, num(row, c.vmag), parsecs,
       ),
       bv: bvFromTemperature(temperature ?? Sun.temperature),
-      planets: [row[c.planet]!],
+      radius: num(row, c.rad),
+      planets: [planet],
     });
   }
   return [...systems.values()].sort((a, b) => a.distance - b.distance);
@@ -231,4 +275,137 @@ export function revealedSystems(
   const seen = systems.filter((s) => visited.includes(s.id));
   return systems.filter((s) =>
     seen.some((v) => v === s || lightYearsBetween(v, s) <= range));
+}
+
+// ---- Travel between systems ----
+
+/** Metres in a light year (IAU), and in an astronomical unit. */
+export const MetresPerLightYear = 9.4607304725808e15;
+export const MetresPerAu = 1.495978707e11;
+
+/**
+ * J2000 ecliptic to galactic, row by row: OpenSpace's world frame is galactic. The same
+ * matrix as EclipticToGalactic in common/assets/solarsystem/frames.asset, which lists
+ * it column by column.
+ */
+export const EclipticToGalactic: readonly (readonly [number, number, number])[] = [
+  [-0.05487554, -0.9938214, -0.09647644],
+  [0.4941095, -0.1109906, 0.8622859],
+  [-0.8676661, -0.0003515167, 0.4971472],
+];
+
+/** A system's position in OpenSpace's world frame (galactic), metres from the Sun. */
+export function galacticMetres(system: StarSystem): [number, number, number] {
+  const p = system.position.map((v) => v * MetresPerLightYear);
+  const [r0, r1, r2] = EclipticToGalactic as [number, number, number][];
+  const dot = (r: [number, number, number]) => r[0] * p[0]! + r[1] * p[1]! + r[2] * p[2]!;
+  return [dot(r0!), dot(r1!), dot(r2!)];
+}
+
+/** The star's luminosity, in Suns, from its absolute magnitude. */
+export function luminosity(system: StarSystem): number {
+  return 10 ** ((Sun.absoluteMagnitude - system.absoluteMagnitude) / 2.5);
+}
+
+/**
+ * Systems other than Sol get zones of their own, besides any in data/game.json: one in
+ * deep space near the star ("star:" and the system's id), and one round each planet
+ * with a known orbit ("planet:", the system's id, ":" and the planet's letter).
+ */
+export const StarZonePrefix = 'star:';
+export const PlanetZonePrefix = 'planet:';
+
+export function starZoneId(system: string): string {
+  return `${StarZonePrefix}${system}`;
+}
+
+export function planetZoneId(system: string, letter: string): string {
+  return `${PlanetZonePrefix}${system}:${letter}`;
+}
+
+/** The system, and planet if any, of a zone of the kind above; null for other zones. */
+export function generatedZone(zone: string): { system: string; planet: string | null } | null {
+  if (zone.startsWith(StarZonePrefix)) return { system: zone.slice(StarZonePrefix.length), planet: null };
+  if (!zone.startsWith(PlanetZonePrefix)) return null;
+  const rest = zone.slice(PlanetZonePrefix.length);
+  const colon = rest.lastIndexOf(':');
+  return colon > 0 ? { system: rest.slice(0, colon), planet: rest.slice(colon + 1) } : null;
+}
+
+/** Kepler elements, as OpenSpace's KeplerTranslation takes them (but in AU and days). */
+export interface Orbit {
+  semiMajorAxis: number;
+  eccentricity: number;
+  /** Degrees. */
+  inclination: number;
+  ascendingNode: number;
+  argumentOfPeriapsis: number;
+  meanAnomaly: number;
+  /** ISO 8601. */
+  epoch: string;
+  period: number;
+}
+
+/**
+ * A planet's orbit, in the frame of the plane of the sky (see orbitFrame in the
+ * backend), or null without its size and period. Where the archive doesn't say, the
+ * values OpenSpace's exoplanets module uses.
+ */
+export function planetOrbit(p: Planet): Orbit | null {
+  if (p.semiMajorAxis === null || p.period === null) return null;
+  const angle = (deg: number) => ((deg % 360) + 360) % 360;
+  return {
+    semiMajorAxis: p.semiMajorAxis,
+    eccentricity: p.eccentricity ?? 0,
+    inclination: angle(p.inclination ?? 90),
+    ascendingNode: 180,
+    argumentOfPeriapsis: 90,
+    meanAnomaly: 0,
+    epoch: '2009-05-19T07:11:34.080',
+    period: p.period,
+  };
+}
+
+/**
+ * How far from its star a deep-space zone is, metres: where the star looks about as
+ * bright as the Sun does from Earth (1 AU for a Sun-like star), but never closer than
+ * 0.05 AU.
+ */
+export function deepSpaceDistance(system: StarSystem): number {
+  return MetresPerAu * Math.max(0.05, Math.sqrt(luminosity(system)));
+}
+
+/** A star system as the UI lists it. */
+export interface SystemSummary {
+  id: string;
+  name: string;
+  /** Light years from the system the ship is in. */
+  distance: number;
+  spectralType: string | null;
+  planets: number;
+}
+
+/** What the UI is told about the galaxy around the ship. */
+export interface GalaxyView {
+  /** The system the ship is in. */
+  system: SystemSummary;
+  /** Systems in jump range, nearest first. */
+  inRange: SystemSummary[];
+  /** The system picked on the galaxy map, or null. */
+  selected: string | null;
+  jumpRange: number;
+  /** The zones in the ship's system, to jump between on the system map. */
+  zones: { id: string; name: string }[];
+  /** The zone picked on the system map, or null. */
+  selectedZone: string | null;
+}
+
+export function systemSummary(system: StarSystem, from: StarSystem): SystemSummary {
+  return {
+    id: system.id,
+    name: system.name,
+    distance: lightYearsBetween(system, from),
+    spectralType: system.spectralType,
+    planets: system.planets.length,
+  };
 }

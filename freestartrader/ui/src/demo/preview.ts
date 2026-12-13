@@ -13,7 +13,7 @@ import { EventEmitter } from './events.js';
 const engine = Object.assign(new EventEmitter(), { connected: false }) as unknown as EngineConnection;
 
 /** The preview draws its own scene, so whatever the session asks of OpenSpace's is ignored. */
-const scene = new Proxy({ flightInEngine: false, galaxyMapOpen: false } as Record<string | symbol, unknown>, {
+const scene = new Proxy({ flightInEngine: false, map: 'off' } as Record<string | symbol, unknown>, {
   get: (target, key) => (key in target ? target[key] : async () => {}),
   set: (target, key, value) => {
     target[key] = value;

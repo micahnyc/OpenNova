@@ -3,14 +3,17 @@
 
 import { type EngineConnection, type GameClock, oneAtATime, type SaveStore } from '@common/backend';
 import type {
-  Controls, GameData, GameState, Intent, JumpProgress, ServerMessage, Story, StoryEvent,
-  StoryResult,
+  Controls, GalaxyView, GameData, GameState, Intent, JumpProgress, ServerMessage, StarSystem,
+  Story, StoryEvent, StoryResult,
 } from '@freestartrader/shared';
 import {
-  abandonStory, boardStories, checkGoals, choose, DefaultJumpDrive, findStory, NoControls,
-  pruneStories, shipFor, startStory, stepFlight, storyEvent,
+  abandonStory, arrivalZone, boardStories, checkGoals, choose, DefaultGalaxy, DefaultJumpDrive,
+  findStory, JumpFlashSeconds, NoControls, pruneStories, shipFor, startStory, stepFlight,
+  storyEvent, systemOfZone, systemsInRange, systemSummary, zoneById, zonesOfSystem,
 } from '@freestartrader/shared';
-import { buy, dock, jump, newGame, sell, situation, undock } from './game/rules.js';
+import {
+  buy, dock, jump, jumpToSystem, newGame, sell, situation, undock,
+} from './game/rules.js';
 import type { RuleResult } from './game/rules.js';
 import type { SceneMirror } from './scene.js';
 
@@ -36,11 +39,19 @@ export class GameSession {
   private reading = false;
   private stories: Story[] = [];
   private readonly listeners = new Set<Send>();
-  /** A jump under way: its zone, phase, and when the phase ends (ms since the epoch). */
+  /**
+   * A jump under way: its zone (and star system, going to another), phase, and when the
+   * phase ends (ms since the epoch).
+   */
   private jumping: {
-    to: string; phase: JumpProgress['phase']; ends: number; length: number;
-    timer: NodeJS.Timeout | null;
+    to: string; system: string | null; phase: JumpProgress['phase']; ends: number;
+    length: number; timer: NodeJS.Timeout | null;
   } | null = null;
+  /** The system picked on the galaxy map, and the zone on the system map. Not saved. */
+  private selected: string | null = null;
+  private selectedZone: string | null = null;
+  /** The galaxy view last sent to the UI, as JSON, to send it only when it changes. */
+  private sentGalaxy = '';
 
   constructor(
     private readonly data: GameData,
@@ -48,6 +59,8 @@ export class GameSession {
     private readonly clock: GameClock,
     private readonly saves: SaveStore<GameState>,
     private readonly scene: SceneMirror,
+    /** The star systems (see galaxy.ts); none in the online demo. */
+    private readonly systems: readonly StarSystem[] = [],
   ) {
     this.state = newGame(data, clock.time);
     engine.on('connected', () => {
@@ -76,6 +89,8 @@ export class GameSession {
     send({ type: 'data', data: this.data });
     send({ type: 'stories', stories: this.stories });
     send(this.stateMessage());
+    const galaxy = this.galaxyView();
+    if (galaxy) send({ type: 'galaxy', galaxy });
     return () => this.listeners.delete(send);
   }
 
@@ -131,7 +146,7 @@ export class GameSession {
       return;
     }
 
-    const busy = ['controls', 'dock', 'jump', 'save'];
+    const busy = ['controls', 'dock', 'jump', 'jumpSystem', 'selectSystem', 'selectZone', 'save'];
     if (this.jumping && busy.includes(intent.type)) {
       if (intent.type !== 'controls') {
         reply({ type: 'error', message: 'Wait until the jump is over' });
@@ -143,8 +158,8 @@ export class GameSession {
       case 'cameraView':
         this.scene.setOverhead(intent.overhead);
         return;
-      case 'galaxyMap':
-        this.scene.setGalaxyMapOpen(intent.open);
+      case 'map':
+        this.scene.setMap(intent.map);
         break;
       case 'controls':
         // With GameEngine the keyboard flies the ship inside OpenSpace.
@@ -176,11 +191,35 @@ export class GameSession {
         break;
       case 'jump': {
         // Checked now, so a jump that can't happen says so at once; done after the spool.
-        const check = jump(this.state, this.data, intent.zone);
+        const check = jump(this.state, this.data, this.systems, intent.zone);
         if (!check.ok) return reply({ type: 'error', message: check.error });
         this.controls = NoControls;
         this.scene.setControlsEnabled(false);
-        this.startJumpPhase(intent.zone, 'spool');
+        this.startJumpPhase(intent.zone, null, 'spool');
+        break;
+      }
+      case 'jumpSystem': {
+        const check = jumpToSystem(this.state, this.data, this.systems, intent.system);
+        if (!check.ok) return reply({ type: 'error', message: check.error });
+        this.controls = NoControls;
+        this.scene.setControlsEnabled(false);
+        this.startJumpPhase(arrivalZone(this.data, intent.system), intent.system, 'spool');
+        break;
+      }
+      case 'selectSystem': {
+        const view = this.galaxyView();
+        if (intent.system !== null && !view?.inRange.some((s) => s.id === intent.system)) {
+          return reply({ type: 'error', message: 'That system is out of jump range' });
+        }
+        this.select(intent.system);
+        break;
+      }
+      case 'selectZone': {
+        const view = this.galaxyView();
+        if (intent.zone !== null && !view?.zones.some((z) => z.id === intent.zone)) {
+          return reply({ type: 'error', message: 'There is no such place in this system' });
+        }
+        this.selectZone(intent.zone);
         break;
       }
       case 'takeStory':
@@ -205,6 +244,8 @@ export class GameSession {
           return reply({ type: 'error', message: 'Pick a race' });
         }
         this.cancelJump();
+        this.select(null);
+        this.selectZone(null);
         this.state = newGame(this.data, this.clock.time, intent.race);
         this.controls = NoControls;
         this.storyEvent('newGame');
@@ -218,6 +259,8 @@ export class GameSession {
       case 'load':
         this.state = pruneStories(await this.saves.load(intent.slot), this.stories);
         this.cancelJump();
+        this.select(null);
+        this.selectZone(null);
         this.controls = NoControls;
         this.syncScene();
         reply({ type: 'notice', message: `Loaded "${intent.slot}"` });
@@ -229,31 +272,64 @@ export class GameSession {
     this.broadcast(true);
   }
 
+  /** Picks a system on the galaxy map, or none, and marks it there. */
+  private select(system: string | null): void {
+    this.selected = system;
+    this.scene.selectSystem(system);
+  }
+
+  /** Picks a zone on the system map, or none, and marks it there. */
+  private selectZone(zone: string | null): void {
+    this.selectedZone = zone;
+    this.scene.selectZone(zone);
+  }
+
   /**
    * A jump in two phases. While the drive spools up the controls are locked and the ship
    * coasts. Then the ship moves to the other zone and the camera flies after it; once
    * it's there the player has the controls back, and stories hear of the jump.
+   *
+   * Going to another star system, the screen flashes white instead (see
+   * JumpFlashSeconds); under it the old system goes and the new one comes, and the
+   * flash fades out on the ship in the new system.
    */
-  private startJumpPhase(to: string, phase: JumpProgress['phase']): void {
+  private startJumpPhase(to: string, system: string | null, phase: JumpProgress['phase']): void {
     const drive = this.data.jumpDrive ?? DefaultJumpDrive;
     const seconds = phase === 'spool' ? drive.spoolSeconds : drive.flightSeconds;
     const timer = setTimeout(() => {
       if (this.jumping?.timer !== timer) return;
-      if (phase === 'spool') this.startJumpPhase(to, 'flight');
+      if (phase === 'spool') this.startJumpPhase(to, system, 'flight');
       else void this.arrive();
     }, seconds * 1000);
-    this.jumping = { to, phase, ends: Date.now() + seconds * 1000, length: seconds, timer };
+    this.jumping = {
+      to, system, phase, ends: Date.now() + seconds * 1000, length: seconds, timer,
+    };
     if (phase === 'flight') {
-      const result = jump(this.state, this.data, to);
+      const result = system === null
+        ? jump(this.state, this.data, this.systems, to)
+        : jumpToSystem(this.state, this.data, this.systems, system);
       if (!result.ok) {
         this.cancelJump();
         this.scene.setControlsEnabled(true);
         for (const send of this.listeners) send({ type: 'error', message: result.error });
       }
-      else {
+      else if (system === null) {
         this.state = result.state;
+        this.selectZone(null);
         this.scene.jumpTo(to, this.state.ship, seconds)
           .catch((e: Error) => console.warn(`Jump: ${e.message}`));
+      }
+      else {
+        this.state = result.state;
+        this.select(null);
+        this.selectZone(null);
+        this.scene.visitedSystems = this.state.visitedSystems;
+        const ship = this.state.ship;
+        setTimeout(() => {
+          if (this.jumping?.timer !== timer) return;
+          this.scene.jumpToSystem(to, ship)
+            .catch((e: Error) => console.warn(`Jump: ${e.message}`));
+        }, JumpFlashSeconds * 1000 + 100);
       }
     }
     this.broadcast(true);
@@ -291,7 +367,11 @@ export class GameSession {
       return;
     }
     if (this.scene.flightInEngine) {
-      if (this.reading) return;
+      // In a jump's flight the ship's node is taken down and put back: nothing to read.
+      if (this.reading || this.jumping?.phase === 'flight') {
+        this.broadcast();
+        return;
+      }
       this.reading = true;
       this.scene.readShip()
         .then((ship) => {
@@ -302,7 +382,9 @@ export class GameSession {
         .finally(() => { this.reading = false; });
       return;
     }
-    const zone = this.data.zones.find((z) => z.id === this.state.zone)!;
+    const zone = zoneById(
+      this.data, this.state.zone, this.systems.find((s) => s.id === systemOfZone(this.data, this.state.zone)),
+    )!;
     this.state = {
       ...this.state,
       ship: stepFlight(
@@ -339,9 +421,10 @@ export class GameSession {
       situation: situation(this.state, this.data),
       clock: this.clock.status(),
       engineConnected: this.engine.connected,
-      galaxyMap: this.scene.galaxyMapOpen,
+      map: this.scene.map,
       jump: this.jumping && {
         to: this.jumping.to,
+        system: this.jumping.system,
         phase: this.jumping.phase,
         left: Math.max(0, (this.jumping.ends - Date.now()) / 1000),
         length: this.jumping.length,
@@ -349,7 +432,29 @@ export class GameSession {
     };
   }
 
+  /** What the UI lists about the galaxy around the ship; null without star systems. */
+  private galaxyView(): GalaxyView | null {
+    const here = this.systems.find((s) => s.id === systemOfZone(this.data, this.state.zone));
+    if (!here) return null;
+    const jumpRange = this.data.galaxy?.jumpRange ?? DefaultGalaxy.jumpRange;
+    return {
+      system: systemSummary(here, here),
+      inRange: systemsInRange(this.systems, here, jumpRange).map((s) => systemSummary(s, here)),
+      selected: this.selected,
+      jumpRange,
+      zones: zonesOfSystem(this.data, here).map((z) => ({ id: z.id, name: z.name })),
+      selectedZone: this.selectedZone,
+    };
+  }
+
   private broadcast(now = false): void {
+    // Only intents and jumps change it, and those broadcast at once.
+    const galaxy = now ? this.galaxyView() : null;
+    const json = JSON.stringify(galaxy);
+    if (galaxy && json !== this.sentGalaxy) {
+      this.sentGalaxy = json;
+      for (const send of this.listeners) send({ type: 'galaxy', galaxy });
+    }
     const t = Date.now();
     if (!now && t - this.lastBroadcast < 1000 / BroadcastHz) return;
     this.lastBroadcast = t;

@@ -67,9 +67,9 @@ test('docking needs the ship close and slow', () => {
 
 test('a full trade run: buy at Earth, jump to the Moon, sell for a profit', () => {
   let s = ok(buy(newGame(data, Start), data, 'water', 8));
-  assert.equal(jump(s, data, 'lunar-orbit').ok, false, 'cannot jump while docked');
+  assert.equal(jump(s, data, [], 'lunar-orbit').ok, false, 'cannot jump while docked');
   s = ok(undock(s, data));
-  s = ok(jump(s, data, 'lunar-orbit'));
+  s = ok(jump(s, data, [], 'lunar-orbit'));
   assert.equal(s.zone, 'lunar-orbit');
   const near = situation(s, data).nearest!;
   assert.equal(near.station, 'highland');
