@@ -54,7 +54,7 @@ index 0000000000..0000000000 100644
      };
  
      struct VelocityVBOLayout {
-@@ -170,6 +173,15 @@ namespace {
+@@ -280,6 +283,15 @@ namespace {
          }
      };
  
@@ -208,7 +208,7 @@ index 0000000000..0000000000 100644
 --- a/modules/space/shaders/star_fs.glsl
 +++ b/modules/space/shaders/star_fs.glsl
 @@ -32,6 +32,7 @@ in Data {
-   flat float velocity;
+   flat vec3 velocity;
    flat float speed;
    flat float otherData;
 +  flat float starOpacity;
