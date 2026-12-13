@@ -1,98 +1,113 @@
 # OpenNova roadmap
 
-This is the shared, high-level plan for OpenNova. It tracks milestones and meaningful
-priorities, not every small task. The code and tests are the authority on what is
-implemented; verify them before changing a status here.
+The main development roadmap: milestones and their tasks, in as much detail as is
+useful. The [status page](https://micahnyc.github.io/OpenNova/) (`docs/index.html`)
+shows a summary of it for players and visitors. The code and tests are the authority on
+what is built: check them before changing a status here.
 
-For project rules and collaboration, see [`../AGENTS.md`](../AGENTS.md). For technical
-design, see [`architecture-proposal.md`](architecture-proposal.md). For the current
-implementation and setup, see [`../README.md`](../README.md) and the relevant game's
-README.
+Statuses: **Done**, **In progress**, **Next**, **Later**. Tasks are checklists:
+`[x]` built, `[~]` in progress, `[ ]` to do.
+
+Free Lunar Base keeps its own to-do list in
+[`../freelunarbase/NOTES.md`](../freelunarbase/NOTES.md), with a summary
+[below](#free-lunar-base).
 
 ## Current focus
 
-**Free Star Trader: Milestone 2 — travel between the stars.**
-
-The repository README and Free Star Trader README identify Milestone 2 as the next
-step. The repository layout table now describes the game rather than incorrectly saying
-it is not started.
+**Free Star Trader, Milestone 2: travel between the stars.** The maps, jumps between
+stars and other systems' zones run in OpenSpace but aren't finished (12 Dec 2026).
 
 ## Free Star Trader
 
-### Milestone 1 — one ship, one system, one trade
+### Milestone 1: one ship, one system, one trade
 
-<badge>Reported complete</badge>
+**Status:** Done (12 Dec 2026)
 
-The game's README reports this milestone complete. Its original acceptance slice, as
-recorded in [the architecture proposal](architecture-proposal.md#first-milestone-and-next-steps),
-was:
+- [x] Build a pinned OpenSpace with the generic `GameEngine` module: one flyable ship,
+  keyboard input, chase camera, the game's WebSocket topic.
+- [x] Node backend and browser UI.
+- [x] Fly the courier around Earth, dock at Meridian Station, buy and sell water, and
+  see credits and cargo change.
+- [x] Jump between Earth orbit and lunar orbit (Highland Depot) and back.
+- [x] Save and load.
 
-- Build a pinned OpenSpace release.
-- Provide the generic GameEngine capabilities needed for one flyable body, input, camera
-  and the game WebSocket topic.
-- Run the Node backend and browser UI.
-- Fly one ship in a local zone, dock at a station, buy and sell one commodity, and update
-  credits.
-- Jump between two local planetary zones and return.
-- Save and load the game state.
+### Milestone 2: travel between the stars
 
-The milestone's completion status is taken from the game's README, not independently
-re-tested as part of creating this roadmap.
+**Status:** In progress
 
-### Milestone 2 — travel between the stars
+**Goal:** travel between real star systems, using OpenSpace's real stars and the known
+exoplanets, as well as between zones within a system.
 
-<badge color="info">Next</badge>
+- [~] Two maps beside the ship, to its right on screen. `M` cycles the system map, the
+  galaxy map and neither. The galaxy map shows known exoplanet systems within 25 light
+  years of where the player has been; the system map is a small model of the current
+  system with planets moving on their orbits.
+- [~] Picking a destination: the Navigation panel lists the places on the map showing,
+  `[` and `]` step through them, and the pick gets a marker. `J` or the panel's button
+  jumps there.
+- [~] Jumps between real stars, behind a white flash, and to their planets. Arrival is in
+  deep space near the star; each planet with a known orbit is a zone. The current system
+  sits at the scene's origin and the Sun and star field shift instead.
+  - [ ] Check the white flash on screen in OpenSpace.
+- [ ] Our own jump camera in `GameEngine`, so the planet left behind shrinks and the next
+  one grows ahead. OpenSpace's camera paths can't aim the shot that way.
+- [ ] Go-to routes: several jumps to a star beyond range, drawn on the map.
+- [ ] Exoplanet zones with generated surfaces.
 
-**Goal:** extend travel beyond local planetary zones so the player can travel between
-real star systems, using OpenSpace's real star and planet data.
+### Milestone 3: fighting
 
-Before implementation, turn this goal into a reviewed, testable milestone plan. Confirm
-the travel model, system selection/map experience, jump requirements, loading/transition
-behavior, persistence, and any required engine or data work against the current code and
-the architecture proposal. Do not assume these details are already decided or implemented.
+**Status:** Next
 
-### Later Free Star Trader work
+- [ ] Guns, lasers and missiles; hits and collisions.
+- [ ] AI pilots (pirates, traders, patrols) defined in data.
 
-These are ideas or longer-term directions from the architecture proposal, not committed
-milestones or promises. Revisit and prioritize them when Milestone 2 is better defined:
+### Milestone 4: economy, ships and factions
 
-- Expand ships, equipment, commodities, stations, factions, missions and original story
-  content.
-- Develop combat and AI behavior beyond the current prototype.
-- Improve the content-authoring workflow and tools.
-- Consider spectator or multiplayer features as a separate future milestone.
+**Status:** Later
+
+- [ ] More commodities, with prices that differ by station.
+- [ ] Shipyard and outfitter; more hulls, from shuttles (15–40 m) to freighters (100 m+).
+- [ ] More missions, and faction standing that changes how the player is treated.
+- [ ] The other nine races, which need weapons, hulls, research or fuel to exist first.
+
+### Milestone 5: your character and story
+
+**Status:** Later
+
+- [ ] Skill tree, backgrounds and the varied starts.
+- [ ] A home base: a personal place to keep things and come back to, not something to
+  grow or manage.
+- [ ] Faction story arcs, signature weapons and betrayal.
+
+### Later
+
+- [ ] The targeting-computer outfit and its levels.
+- [ ] Spectator mode, then multiplayer.
+- [ ] Fix an engine crash: OpenSpace can crash if a model is removed while it is still
+  loading, for example when a saved game is loaded twice in quick succession.
 
 ## Free Lunar Base
 
-<badge color="warning">Needs a current implementation review</badge>
-
-The root README describes Free Lunar Base as a prototype scaffold. The architecture
-proposal describes a possible first playable slice: place three module types near a real
-lunar landing site, simulate resources such as air and power, show them in the UI, and
-save/load the base. That proposal is not proof that this slice is implemented or still the
-right priority.
-
-Before adding detailed milestones, review `freelunarbase/CLAUDE.md`,
-`freelunarbase/NOTES.md` and the current source. Maintain Free Lunar Base's own
-priorities separately from Free Star Trader.
+**Status:** Prototype scaffold. Its rules, plans and detailed to-do list are in
+[`../freelunarbase/CLAUDE.md`](../freelunarbase/CLAUDE.md) and
+[`../freelunarbase/NOTES.md`](../freelunarbase/NOTES.md); summarise its milestones here
+when they are set.
 
 ## Shared engine and infrastructure
 
 - Keep the generic C++ `GameEngine` free of game-specific concepts.
-- Keep OpenSpace modifications as small, self-contained patches suitable for upstream
-  contribution; follow [the OpenSpace patch workflow](openspace-patches.md).
-- Keep the OpenSpace and macOS port pins aligned. Treat engine upgrades as deliberate
-  compatibility work and test the games on supported build environments.
-- Preserve the project's asset licensing, provenance and packaging rules.
+- Keep OpenSpace changes as small, self-contained patches suitable for upstream; follow
+  [the OpenSpace patch workflow](openspace-patches.md).
+- Keep the OpenSpace and macOS port pins aligned; treat engine upgrades as deliberate
+  compatibility work.
 
-## Roadmap maintenance
+## Keeping this roadmap
 
-- Keep this document to major milestones, priorities and meaningful dependencies.
-- Use GitHub issues or focused task notes for detailed implementation checklists when
-  those are useful; do not turn this file into a giant task dump.
-- Change a milestone's status only after checking the relevant code, tests and evidence.
-- Record significant decisions in the appropriate design/decision document. Record
-  completed work and useful findings in [`dev-log.md`](dev-log.md).
-- When priorities change, update the current focus and explain the reason briefly.
-- Do not let an AI independently redefine project priorities; ask the project owner when
-  the intended direction is unclear.
+- Add tasks here in whatever detail helps, under the milestone they belong to. Use
+  GitHub issues for bugs and for discussion of a single task, and link them here.
+- Tick a task or change a status only after checking the code, tests or the running game.
+- When a milestone's status or the current focus changes, update the "To build" summary
+  on the status page (`docs/index.html`) in the same commit, with its "updated" time.
+- Record durable decisions in [`decisions/`](decisions/README.md), and notable progress
+  or findings in [`dev-log.md`](dev-log.md).
+- The project owner sets priorities. Ask when the intended direction is unclear.

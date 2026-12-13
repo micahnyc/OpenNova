@@ -2,7 +2,10 @@
 
 Two open-source games built on the OpenSpace astrovisualization engine: Free Star Trader
 (`freestartrader/`, space trading and missions) and Free Lunar Base (`freelunarbase/`).
-`README.md` has the layout and `notes/architecture-proposal.md` the design decisions.
+`README.md` has the layout, `notes/roadmap.md` the roadmap and tasks, and
+`notes/architecture-proposal.md` the design decisions.
+
+@AGENTS.md
 
 Some people here write stories and game design rather than code. Find out which kind of
 help is wanted, and explain things without assuming programming knowledge.
@@ -70,10 +73,13 @@ no restart.
 - Changes to OpenSpace itself are patch files in `engine/patches`, one self-contained
   commit each that could become a pull request to OpenSpace. Never commit the
   `engine/OpenSpace` pointer to one of our own commits. See `notes/openspace-patches.md`.
+  Patch commits carry no AI co-author line (OpenSpace's AI code of conduct).
 - Never commit to or rewrite another person's branch without asking them.
 - Whenever you change `docs/index.html` (the status page), also set its "updated" line
   near the top to the current date and time in Eastern time (as `date` gives it), in
   the same commit. `npm test` checks this (`common/backend/test/statuspage.test.ts`).
+- `notes/roadmap.md` is the main roadmap; the status page's "To build" is a summary of
+  it. When a milestone's status or the current focus changes, update both together.
 - Before committing code, run `npm run typecheck` and `npm test`.
 
 ## Keeping token use down

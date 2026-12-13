@@ -3,7 +3,8 @@
 An original space trading and combat game on OpenSpace, set among the real stars: fly
 your ship around a planet or station, trade, take missions, and jump between real star
 systems. Milestone 1 ("one ship, one system, one trade") is done, and milestone 2
-(travel between the stars) is next. The roadmap is on the
+(travel between the stars) is in progress. The roadmap and its tasks are in
+[../notes/roadmap.md](../notes/roadmap.md), with a summary on the
 [project website](https://micahnyc.github.io/OpenNova/); the design is in
 [../notes/architecture-proposal.md](../notes/architecture-proposal.md).
 
