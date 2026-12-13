@@ -57,6 +57,8 @@ GitHub is the shared record. Chat and local notes don't replace committed docs.
 
 - **Use a feature branch** (for example `docs/...`, `startrader/...`) for every change,
   not `main`, unless the user asks otherwise. Merge to `main` when the work is ready.
+  A change only to Markdown files (`*.md`) or to `docs/` needs no branch: commit it on
+  `main`. The other rules still apply, such as asking before pushing.
 - When a task touches shared work (files someone else may be changing, a feature in
   progress, roadmap or decisions), check the branch, `git status` and the recent commits
   for those files first. For a small self-contained task, don't.
