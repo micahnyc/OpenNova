@@ -13,9 +13,9 @@ README.
 
 **Free Star Trader: Milestone 2 — travel between the stars.**
 
-The Free Star Trader README says Milestone 1 is complete and Milestone 2 is next. The
-root README still describes Free Star Trader as not started in its layout table; that
-description is stale and should be reconciled when the root README is next updated.
+The repository README and Free Star Trader README identify Milestone 2 as the next
+step. The repository layout table now describes the game rather than incorrectly saying
+it is not started.
 
 ## Free Star Trader
 
