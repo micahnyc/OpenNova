@@ -9,17 +9,22 @@
 // as a placeholder, setting its position many times a second.
 
 import { type EngineConnection, firstReturn, type ModelLibrary } from '@common/backend';
-import type { GameData, Modelled, ShipMotion, ShipType, Station, Zone } from '@freestartrader/shared';
-import { arrivalPose, ChaseFraming, MinAltitude } from '@freestartrader/shared';
+import type {
+  GameData, Modelled, ShipMotion, ShipType, StarSystem, Station, Zone,
+} from '@freestartrader/shared';
+import { arrivalPose, ChaseFraming, MinAltitude, systemOfZone } from '@freestartrader/shared';
+import { GalaxyMap } from './galaxyMap.js';
 
 // Every node this game adds starts with this, so a resync can remove them all.
 const NodePrefix = 'StarTrader_';
 export const ShipNode = `${NodePrefix}Ship`;
 const DustNode = `${NodePrefix}Dust`;
 
+// A node's children go with it, so some may be gone by the time the loop reaches them.
 const RemoveOurNodesScript = `
 for _, id in ipairs(openspace.sceneGraphNodes()) do
-  if string.sub(id, 1, ${NodePrefix.length}) == "${NodePrefix}" then
+  if string.sub(id, 1, ${NodePrefix.length}) == "${NodePrefix}"
+      and openspace.hasSceneGraphNode(id) then
     openspace.removeSceneGraphNode(id)
   end
 end`;
@@ -63,13 +68,33 @@ export class SceneMirror {
   private zoneId = '';
   /** The ship as the player's race flies it; used whenever the ship is added. */
   shipStats: ShipType;
+  /** Star systems the player has visited; the galaxy map shows what's near them. */
+  visitedSystems: readonly string[] = [];
+  private readonly galaxyMap: GalaxyMap;
 
   constructor(
     private readonly engine: EngineConnection,
     private readonly data: GameData,
     private readonly models: ModelLibrary,
+    systems: readonly StarSystem[],
   ) {
     this.shipStats = data.ship;
+    this.galaxyMap = new GalaxyMap(engine, systems, data.galaxy, NodePrefix);
+  }
+
+  get galaxyMapOpen(): boolean {
+    return this.galaxyMap.isOpen;
+  }
+
+  /** Opens or closes the galaxy map around the ship. */
+  setGalaxyMapOpen(open: boolean): void {
+    this.galaxyMap.setOpen(open);
+  }
+
+  /** After the player visits a new system: the map shows what's now in reach. */
+  async updateGalaxyMap(): Promise<void> {
+    if (!this.ready) return;
+    await this.galaxyMap.update(this.visitedSystems, systemOfZone(this.data, this.zoneId));
   }
 
   /** True once the zones' anchor nodes exist and our nodes are in place. */
@@ -278,6 +303,7 @@ export class SceneMirror {
     this.engine.call('openspace.setPropertyValueSingle', [
       `Scene.${ShipNode}.Rotation.Rotation`, [0, 0, ship.heading], seconds,
     ]).catch(() => {});
+    if (this.galaxyMap.isOpen) this.galaxyMap.updateHeading(ship.heading, seconds);
   }
 
   /**
@@ -409,6 +435,10 @@ export class SceneMirror {
       Renderable: this.model(this.data.ship),
       GUI: { Name: this.data.ship.name, Path: '/Free Star Trader' },
     }]);
+    // The map goes with the ship's node, so it comes back with it.
+    await this.galaxyMap.add(
+      ShipNode, this.engineFlight, ship.heading, this.visitedSystems, systemOfZone(this.data, zone),
+    ).catch((e: Error) => console.warn(`Galaxy map: ${e.message}`));
   }
 
   private set(uri: string, value: unknown): void {

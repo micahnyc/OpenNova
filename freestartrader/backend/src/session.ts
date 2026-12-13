@@ -143,6 +143,9 @@ export class GameSession {
       case 'cameraView':
         this.scene.setOverhead(intent.overhead);
         return;
+      case 'galaxyMap':
+        this.scene.setGalaxyMapOpen(intent.open);
+        break;
       case 'controls':
         // With GameEngine the keyboard flies the ship inside OpenSpace.
         this.controls = { ...NoControls, ...intent.controls };
@@ -314,6 +317,7 @@ export class GameSession {
     if (this.sceneRetry) clearTimeout(this.sceneRetry);
     this.sceneRetry = null;
     this.scene.shipStats = shipFor(this.data, this.state.race);
+    this.scene.visitedSystems = this.state.visitedSystems;
     if (!this.engine.connected) return;
     await this.scene.resync(this.state.zone, this.state.ship)
       .then((synced) => {
@@ -335,6 +339,7 @@ export class GameSession {
       situation: situation(this.state, this.data),
       clock: this.clock.status(),
       engineConnected: this.engine.connected,
+      galaxyMap: this.scene.galaxyMapOpen,
       jump: this.jumping && {
         to: this.jumping.to,
         phase: this.jumping.phase,

@@ -63,6 +63,8 @@ let situation: Situation | null = null;
 let stories: Story[] = [];
 let engineConnected = false;
 let jumping: JumpProgress | null = null;
+/** The galaxy map is open around the ship (in OpenSpace). */
+let galaxyMap = false;
 /** The player asked for a new game and is picking a race again. */
 let picking = false;
 /** The Credits screen is open, over the start screen or the game. */
@@ -114,6 +116,8 @@ function handle(message: ServerMessage): void {
       engineConnected = message.engineConnected;
       if (jumping?.phase !== message.jump?.phase) panelsDirty = true;
       jumping = message.jump;
+      if (galaxyMap !== message.galaxyMap) panelsDirty = true;
+      galaxyMap = message.galaxyMap;
       // Redraw the panels only when something they show changed: all but the motion.
       const shown = (s: GameState) => JSON.stringify({ ...s, time: null, ship: null });
       if (!before || shown(before) !== shown(state)) panelsDirty = true;
@@ -155,9 +159,15 @@ const controls: Controls = { thrust: false, left: false, right: false, brake: fa
 /** V switches the camera between behind the ship and overhead. */
 const ViewKeyCode = 86;
 let overhead = ChaseFraming.startOverhead;
+/** M opens and closes the galaxy map. */
+const MapKeyCode = 77;
 
 function setKey(e: KeyboardEvent, down: boolean): void {
   if (e.target instanceof HTMLInputElement) return;
+  if (e.keyCode === MapKeyCode || e.code === 'KeyM') {
+    if (down && !e.repeat && state?.started) send({ type: 'galaxyMap', open: !galaxyMap });
+    return;
+  }
   if (e.keyCode === ViewKeyCode || e.code === 'KeyV') {
     if (down && !e.repeat) {
       overhead = !overhead;
@@ -287,7 +297,8 @@ function renderHelm(s: GameState, sit: Situation): void {
       ] : [el('div', { className: 'label' }, 'No station near')])),
     el('div', { className: 'keys' },
       el('kbd', {}, 'W'), ' thrust  ', el('kbd', {}, 'A'), ' ', el('kbd', {}, 'D'), ' turn  ',
-      el('kbd', {}, 'S'), ' brake  ', el('kbd', {}, 'V'), ' view  drag/wheel camera'));
+      el('kbd', {}, 'S'), ' brake  ', el('kbd', {}, 'V'), ' view  ', el('kbd', {}, 'M'), ' map  ',
+      'drag/wheel camera'));
 }
 
 function shipPanel(s: GameState): HTMLElement {
@@ -458,7 +469,11 @@ function flightPanel(s: GameState): HTMLElement {
         textContent: `Jump to ${z.name}`,
         disabled: jumping !== null,
         onclick: () => send({ type: 'jump', zone: z.id }),
-      }))));
+      })),
+      el('button', {
+        textContent: galaxyMap ? 'Close galaxy map' : 'Galaxy map',
+        onclick: () => send({ type: 'galaxyMap', open: !galaxyMap }),
+      })));
 }
 
 /** A gear outline: eight teeth around a ring. */

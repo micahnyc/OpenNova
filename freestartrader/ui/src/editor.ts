@@ -6,7 +6,8 @@
 import {
   checkGoals, checkStory, type Choice, choiceBlocked, choose, type Condition, describeGoal,
   type Effect, findStep, type GameData, type GameState, type Goal, isStoryShape, nameOf, nextSteps,
-  type Problem, raceById, startStory, type Step, type Story, storyEvent, type Trigger,
+  type Problem, raceById, startStory, type Step, type Story, storyEvent, systemOfZone,
+  type Trigger,
 } from '@freestartrader/shared';
 import './editor.css';
 
@@ -601,11 +602,12 @@ function startTest(s: Story): void {
   const race = raceById(data, testRace) ?? data.races[0];
   const station = (s.trigger.on === 'board' || s.trigger.on === 'dock') && s.trigger.station
     ? s.trigger.station : data.startStation;
+  const zone = data.stations.find((x) => x.id === station)?.zone ?? '';
   const state: GameState = {
     started: true, race: race?.id ?? null, time: data.startTime,
     reputation: { ...race?.modifiers.reputation }, flags: [], stories: { active: [], done: {} },
     credits: Math.max(0, data.startingCredits + (race?.modifiers.credits ?? 0)), cargo: {},
-    zone: data.stations.find((x) => x.id === station)?.zone ?? '', docked: station,
+    zone, visitedSystems: [systemOfZone(data, zone)], docked: station,
     ship: { x: 0, y: 0, vx: 0, vy: 0, heading: 0 },
   };
   test = { story: structuredClone(s), state, log: [] };

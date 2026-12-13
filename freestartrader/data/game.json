@@ -89,5 +89,10 @@
   "jumpDrive": {
     "spoolSeconds": 3,
     "flightSeconds": 6
+  },
+  "galaxy": {
+    "jumpRange": 25,
+    "mapScale": 4,
+    "mapStarSize": 10
   }
 }

@@ -15,7 +15,7 @@ import {
 } from '@common/backend';
 import type { GameState, Intent, ServerMessage } from '@freestartrader/shared';
 import { GameSocketPath } from '@freestartrader/shared';
-import { loadGameData, playable, StoryStore } from './content.js';
+import { loadGalaxy, loadGameData, playable, StoryStore } from './content.js';
 import { createEditorApi } from './editorApi.js';
 import { SceneMirror } from './scene.js';
 import { GameSession } from './session.js';
@@ -28,8 +28,8 @@ const args = parseBackendArgs();
 const dataDir = args.extra['data'] ?? path.join(gameRoot, 'data');
 const saveDir = args.extra['saves'] ?? defaultSaveDir(Game);
 
-// Version 1 had no races or stories.
-const SaveVersion = 2;
+// Version 1 had no races or stories, and version 2 no visited star systems.
+const SaveVersion = 3;
 function upgradeSave(state: unknown): GameState {
   return {
     started: true,
@@ -37,18 +37,22 @@ function upgradeSave(state: unknown): GameState {
     reputation: {},
     flags: [],
     stories: { active: [], done: {} },
-    ...(state as Omit<GameState, 'started' | 'race' | 'reputation' | 'flags' | 'stories'>),
+    visitedSystems: ['sol'],
+    ...(state as Omit<
+      GameState, 'started' | 'race' | 'reputation' | 'flags' | 'stories' | 'visitedSystems'
+    >),
   };
 }
 
 async function main(): Promise<void> {
   const data = await loadGameData(dataDir);
+  const systems = await loadGalaxy(dataDir);
 
   const engine = new EngineConnection(`ws://${args.wsAddress}:${args.wsPort}`);
   // Flight happens in real time: one simulated second per real second.
   const clock = new GameClock(engine, new Date(data.startTime), 1);
   const models = new ModelLibrary(gameRoot, data.credits ?? []);
-  const scene = new SceneMirror(engine, data, models);
+  const scene = new SceneMirror(engine, data, models, systems);
   const session = new GameSession(
     data, engine, clock, new SaveStore<GameState>(saveDir, SaveVersion, upgradeSave), scene,
   );

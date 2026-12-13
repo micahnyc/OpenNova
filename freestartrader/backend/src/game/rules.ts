@@ -2,7 +2,9 @@
 // they are easy to test and save.
 
 import type { GameData, GameState, ShipMotion, Situation, Station } from '@freestartrader/shared';
-import { cargoUsed, priceFor, raceById, shipFor, speedOf } from '@freestartrader/shared';
+import {
+  cargoUsed, priceFor, raceById, shipFor, speedOf, systemOfZone,
+} from '@freestartrader/shared';
 
 /** An undocking ship appears this far outside docking range, metres. */
 export const UndockMargin = 1000;
@@ -50,6 +52,7 @@ export function newGame(data: GameData, time: Date, race: string | null = null):
     credits: Math.max(0, data.startingCredits + (modifiers?.credits ?? 0)),
     cargo: {},
     zone: station.zone,
+    visitedSystems: [systemOfZone(data, station.zone)],
     docked: station.id,
     ship: nearStation(station, 0),
   };

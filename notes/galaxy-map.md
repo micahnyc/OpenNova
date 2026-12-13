@@ -63,6 +63,31 @@ Checked by reading OpenSpace's code, not yet tried in the engine:
 - `RenderableNodeLine` draws a line between two scene graph nodes, so each leg of the
   route is two nodes and one line.
 
+## How it is built
+
+First version, 12 Dec 2026 (steps 1 and 2 of the plan: data and the map in OpenSpace).
+
+- `freestartrader/shared/src/galaxy.ts` turns `exoplanets.csv` into star systems with
+  positions in light years along the J2000 ecliptic axes, the frame the zones' anchor
+  nodes use. It also has jump range (`systemsInRange`) and what the map shows
+  (`revealedSystems`). Tests are in `freestartrader/backend/test/galaxy.test.ts`.
+- `data/game.json` `galaxy`: `jumpRange` (light years), `mapScale` (metres on the map per
+  light year) and `mapStarSize` (metres for a Sun-like star). Tried in OpenSpace on
+  12 Dec 2026: at 2 m per light year the map was small in the overhead view; at 4 m per
+  light year the starting neighbourhood, 25 ly around Sol, is 200 m across and reads
+  well, with Sun-like stars 10 m across. Red dwarfs' colour is capped so OpenSpace's
+  colour map doesn't turn them purple.
+- Game state keeps `visitedSystems`. Zones have a `system`, "sol" when left out.
+- `freestartrader/backend/src/galaxyMap.ts` adds the map's nodes under the ship's node and
+  writes the star file to the computer's temporary folder, named by its contents since
+  OpenSpace caches files by name. Star colours come from each star's temperature, and
+  sizes from its absolute magnitude.
+- The map node uses GameEngine's `BodyRotation` with `Body` (the ship) and `Inverse`, which
+  undoes the ship's turn every frame, so the map keeps the zone's axes while it moves
+  with the ship. Without GameEngine it is turned to match from the backend.
+- **M**, or the Galaxy map button in the Navigation panel, opens and closes it. It is not
+  in the browser preview yet.
+
 ## Things that need care
 
 1. **Scale.** The Milky Way is about 100,000 ly across, and our map covers about 170 ly

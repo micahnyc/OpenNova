@@ -2,11 +2,13 @@
 // backend; the UI renders it and sends intents.
 
 import type { ClockStatus } from '@common/backend/types';
+import type { GalaxySettings } from './galaxy.js';
 import type { Story, StoryProgress } from './story.js';
 
 export type { ClockStatus };
 export * from './camera.js';
 export * from './flight.js';
+export * from './galaxy.js';
 export * from './races.js';
 export * from './story.js';
 
@@ -87,6 +89,13 @@ export interface Zone {
   anchorNode: string;
   /** Radius of the body, metres; ships can't fly inside it. */
   bodyRadius: number;
+  /** Star system the zone is in (see galaxy.ts); "sol" when left out. */
+  system?: string;
+}
+
+/** The star system a zone is in. */
+export function systemOfZone(data: GameData, zone: string): string {
+  return data.zones.find((z) => z.id === zone)?.system ?? 'sol';
 }
 
 /** A playable race: who the player is. Chosen once, at the start of a game. */
@@ -152,6 +161,8 @@ export interface GameData {
   };
   /** How long a jump takes, seconds; DefaultJumpDrive when left out. */
   jumpDrive?: JumpDrive;
+  /** Jump range and galaxy map settings; DefaultGalaxy when left out. */
+  galaxy?: GalaxySettings;
 }
 
 export interface JumpDrive {
@@ -204,6 +215,8 @@ export interface GameState {
   /** Tonnes held, by commodity id. */
   cargo: Record<string, number>;
   zone: string;
+  /** Star systems the player has been to, by id; the galaxy map shows what's near them. */
+  visitedSystems: string[];
   /** Station the ship is docked at, or null in flight. */
   docked: string | null;
   ship: ShipMotion;
@@ -224,6 +237,8 @@ export type Intent =
   | { type: 'controls'; controls: Controls }
   /** Chase camera behind the ship, or overhead with north at the top. */
   | { type: 'cameraView'; overhead: boolean }
+  /** Opens or closes the galaxy map around the ship. */
+  | { type: 'galaxyMap'; open: boolean }
   | { type: 'dock' }
   | { type: 'undock' }
   | { type: 'buy'; commodity: string; tonnes: number }
@@ -259,6 +274,8 @@ export type ServerMessage =
       clock: ClockStatus;
       engineConnected: boolean;
       jump: JumpProgress | null;
+      /** The galaxy map is open. */
+      galaxyMap: boolean;
     }
   | { type: 'saves'; slots: string[] }
   | { type: 'notice'; message: string }

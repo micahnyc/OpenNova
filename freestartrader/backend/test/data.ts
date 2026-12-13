@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { loadGameData, StoryStore } from '../src/content.ts';
 
-const dir = fileURLToPath(new URL('../../data', import.meta.url));
+export const dir = fileURLToPath(new URL('../../data', import.meta.url));
 
 /** The real game data and stories, so tests catch data mistakes too. */
 export const data = await loadGameData(dir);

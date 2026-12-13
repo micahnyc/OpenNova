@@ -5,7 +5,8 @@
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
-  checkStory, type GameData, isStoryShape, type Story, StoryIdPattern,
+  checkStory, type GameData, isStoryShape, type StarSystem, type Story, StoryIdPattern,
+  systemsFromExoplanetCsv,
 } from '@freestartrader/shared';
 
 async function readJson(...parts: string[]): Promise<unknown> {
@@ -28,6 +29,17 @@ export async function loadGameData(dataDir: string): Promise<GameData> {
   return {
     ...(game as object), races, factions, credits: (credits as { models: unknown[] }).models,
   } as GameData;
+}
+
+/** The star systems: Sol and the known exoplanet systems in data/exoplanets.csv. */
+export async function loadGalaxy(dataDir: string): Promise<StarSystem[]> {
+  const file = path.join(dataDir, 'exoplanets.csv');
+  try {
+    return systemsFromExoplanetCsv(await readFile(file, 'utf8'));
+  }
+  catch (e) {
+    throw new Error(`Could not read ${file}: ${(e as Error).message}`);
+  }
 }
 
 export class StoryStore {
