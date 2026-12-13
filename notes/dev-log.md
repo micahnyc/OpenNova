@@ -26,9 +26,9 @@ contributor rules, see [`../AGENTS.md`](../AGENTS.md).
   complete and Milestone 2 (travel between the stars) next.
 - Free Star Trader already has separate shared TypeScript, backend, UI, data, asset and
   script areas. This is a structural observation, not a fresh feature audit or test run.
-- The root README's layout table still labels Free Star Trader "not started", which
-  conflicts with the game's README. The roadmap records the game's README status and
-  flags the root README wording for reconciliation.
+- Corrected the root README's layout table, which had incorrectly labelled Free Star
+  Trader "not started" despite the game's Milestone 2 status. Added links to the roadmap
+  and development log from the repository overview.
 - The root README describes Free Lunar Base as a prototype scaffold. Its detailed
   implementation status has not been audited for this entry.
 - `notes/openspace-patches.md` lists two existing OpenSpace patches: a configurable
