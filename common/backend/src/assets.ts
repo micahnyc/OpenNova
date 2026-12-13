@@ -115,7 +115,7 @@ export class ImageLibrary {
     const extension = path.extname(name).toLowerCase();
     if (!ImageExtensions.has(extension)) return undefined;
     const relative = path.normalize(name);
-    if (path.isAbsolute(relative) || relative === '..' || relative.startsWith(`..${path.sep}')) {
+    if (path.isAbsolute(relative) || relative === '..' || relative.startsWith(`..${path.sep}`)) {
       return undefined;
     }
     for (const root of [this.shared, this.own]) {
