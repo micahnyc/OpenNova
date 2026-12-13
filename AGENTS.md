@@ -10,6 +10,7 @@ Before proposing or changing code, read the relevant project documentation and i
 - `notes/openspace-patches.md`: rules for patches to upstream OpenSpace.
 - `notes/roadmap.md`: shared high-level milestones and current priorities; consult when planning work.
 - `notes/dev-log.md`: concise record of meaningful progress and findings; consult when continuing related work.
+- `notes/decisions/README.md`: index and process for architecture decision records (ADRs); consult before proposing or changing durable architectural decisions.
 - `freestartrader/README.md`: Free Star Trader structure and story-authoring workflow.
 - `freelunarbase/CLAUDE.md` and `freelunarbase/NOTES.md`: Free Lunar Base-specific rules and plans.
 
@@ -99,8 +100,12 @@ rewriting project history unnecessarily:
   that will help future contributors. Avoid routine entries for trivial edits, and do not
   duplicate commit history.
 - Keep durable design decisions in the appropriate design/decision document, not only in
-  a roadmap or development log. Do not create new tracking documents unless the project
-  needs them or the user asks.
+  a roadmap or development log. Follow `notes/decisions/README.md` when creating or
+  superseding ADRs; proposed decisions remain Proposed until the project owner accepts
+  them. Do not create new tracking documents unless the project needs them or the user asks.
+- Use the GitHub issue templates for bugs, feature requests and engineering tasks. Search
+  existing issues first, keep reports reproducible and actionable, and do not treat a
+  feature proposal as an implementation commitment.
 - Make focused edits to shared documentation. Preserve other contributors' entries and
   verify the current version before updating a file that may have changed during the task.
 
