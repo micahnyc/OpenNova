@@ -40,6 +40,41 @@ Keep `module/gameengine/` generic: it must not contain concepts, rules, names or
 
 Do not treat the architecture proposal as an implementation specification without checking the current source. When implementation and documentation disagree, identify the discrepancy and determine whether the task is to change code or update documentation before proceeding.
 
+## Changes to upstream OpenSpace
+
+When a task requires changing OpenSpace itself, and the change will be carried as a patch in
+`engine/patches/`, follow OpenSpace's own contributor instructions and coding standards.
+These are in addition to OpenNova's patch workflow in `notes/openspace-patches.md`.
+
+Before editing:
+
+- Inspect the actual `engine/OpenSpace` checkout and identify the exact upstream revision
+  the patch is based on. Do not assume that upstream `master` and OpenNova's pinned
+  revision have identical files or conventions.
+- Read `engine/OpenSpace/AGENTS.md` and
+  `engine/OpenSpace/.github/AI_CODE_OF_CONDUCT.md` at that checkout, plus any nested
+  `AGENTS.md` files that apply to the files being changed.
+- Read and follow the relevant OpenSpace coding guidance and tooling, including
+  `engine/OpenSpace/.editorconfig`, `engine/OpenSpace/.clang_tidy`,
+  `engine/OpenSpace/support/coding/check_style_guide.py`, neighboring source files,
+  and applicable contribution/build/test instructions.
+- If an instruction file is not present in the checked-out revision, verify the guidance
+  against the corresponding OpenSpace upstream revision rather than silently assuming
+  the latest `master` rules apply.
+
+OpenSpace's rules govern the code that is intended to be contributed upstream. Match its
+existing conventions, naming, formatting, architecture and tests; run its applicable
+style checks and tests when the environment permits. Do not add dead code, unused
+dependencies, speculative abstractions or AI co-author/author attribution. AI is a tool,
+not the author: the human submitting the patch must understand and be able to explain
+every line and remains responsible for licensing and correctness.
+
+Keep the OpenNova-specific patch mechanics too: each engine change must remain one
+self-contained commit suitable for an upstream pull request, then be exported with
+`git format-patch` through the workflow documented in
+`notes/openspace-patches.md`. Do not commit the local `engine/OpenSpace` submodule
+pointer as one of our own commits.
+
 ## Project-wide content and asset rules
 
 - All game names, characters, factions, ships, stories, text, art and lore must be original. Other games may inspire broad genres or mechanics, but do not copy their protected expression, names, art, text or lore.
