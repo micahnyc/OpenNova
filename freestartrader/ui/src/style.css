@@ -633,3 +633,6 @@ html[data-panel='missions'] #app { align-items: stretch; }
 .layout-list .layout span { color: var(--muted); font-size: 13px; }
 .layout-list .layout.picked { border-left-color: var(--accent); background: var(--fill-hover); }
 .restart-note { margin: 0; color: var(--amber); font-size: 13px; }
+
+/* The Game panel's Quit: amber once it asks to be pressed again. */
+#settings .quit.confirming { color: var(--amber); border-left-color: var(--amber); }

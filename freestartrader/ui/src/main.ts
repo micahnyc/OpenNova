@@ -123,6 +123,8 @@ let saveName = 'pilot';
 /** Set when the side panels need redrawing; the HUD redraws on every update. */
 let panelsDirty = true;
 let settingsOpen = false;
+/** The Game panel's Quit was pressed once; pressing it again quits. */
+let confirmingQuit = false;
 /** How the game is shown: the UI in a window of its own, and what's on the HUD. */
 let display: DisplaySettings | null = null;
 
@@ -881,7 +883,23 @@ function gamePanel(): HTMLElement {
           render();
         },
       }),
-      el('button', { textContent: 'Credits', onclick: () => openCredits(true) })));
+      el('button', { textContent: 'Credits', onclick: () => openCredits(true) }),
+      el('button', {
+        className: confirmingQuit ? 'quit confirming' : 'quit',
+        textContent: confirmingQuit ? 'Quit without saving?' : 'Quit game',
+        title: 'Close the game. Save first to keep your progress.',
+        onclick: () => {
+          if (!engineConnected) {
+            showToast('Quit Game is only available inside OpenSpace.', true);
+          }
+          else if (confirmingQuit) send({ type: 'quit' });
+          else {
+            confirmingQuit = true;
+            panelsDirty = true;
+            render();
+          }
+        },
+      })));
 }
 
 function render(): void {
@@ -935,7 +953,12 @@ function renderGame(): void {
       title: settingsOpen ? 'Close the game menu' : 'Game menu: save, load, new game, credits',
       ariaLabel: 'Game menu',
       innerHTML: `<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${gearPath()}"/><circle r="3.4"/></svg>`,
-      onclick: () => { settingsOpen = !settingsOpen; panelsDirty = true; render(); },
+      onclick: () => {
+        settingsOpen = !settingsOpen;
+        confirmingQuit = false;
+        panelsDirty = true;
+        render();
+      },
     }));
 }
 
