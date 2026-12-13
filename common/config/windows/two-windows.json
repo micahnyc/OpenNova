@@ -1,0 +1,99 @@
+{
+  "version": 2,
+  "serveraddress": "localhost",
+  "nodes": [
+    {
+      "address": "localhost",
+      "port": 20401,
+      "windows": [
+        {
+          "name": "View",
+          "fullscreen": false,
+          "resizable": true,
+          "draw2d": false,
+          "stereo": "none",
+          "pos": {
+            "x": 10,
+            "y": 50
+          },
+          "size": {
+            "x": 1040,
+            "y": 585
+          },
+          "viewports": [
+            {
+              "tracked": true,
+              "pos": {
+                "x": 0,
+                "y": 0
+              },
+              "size": {
+                "x": 1,
+                "y": 1
+              },
+              "projection": {
+                "type": "PlanarProjection",
+                "fov": {
+                  "hfov": 80,
+                  "vfov": 50.534015846724
+                },
+                "orientation": {
+                  "yaw": 0,
+                  "pitch": 0,
+                  "roll": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ship's computer",
+          "tags": [
+            "GUI"
+          ],
+          "fullscreen": false,
+          "resizable": true,
+          "draw3d": false,
+          "stereo": "none",
+          "pos": {
+            "x": 1070,
+            "y": 50
+          },
+          "size": {
+            "x": 620,
+            "y": 585
+          },
+          "viewports": [
+            {
+              "pos": {
+                "x": 0,
+                "y": 0
+              },
+              "size": {
+                "x": 1,
+                "y": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "eyeseparation": 0.065,
+      "pos": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
+    }
+  ],
+  "meta": {
+    "author": "OpenNova contributors",
+    "description": "The view and the ship's computer, with all the panels, in two windows side by side. Panels can also go on the HUD over the view.",
+    "license": "MIT License",
+    "name": "Two windows",
+    "version": "1.0"
+  }
+}

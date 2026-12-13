@@ -10,7 +10,10 @@ import {
   GameClock,
   ImageLibrary,
   ModelLibrary,
+  layoutIdIn,
+  listWindowLayouts,
   parseBackendArgs,
+  readWindowLayout,
   SaveStore,
   startGameServer,
 } from '@common/backend';
@@ -18,6 +21,7 @@ import type { GameState, Intent, ServerMessage } from '@freestartrader/shared';
 import { GameSocketPath } from '@freestartrader/shared';
 import { loadGalaxy, loadGameData, loadSolOrbits, playable, StoryStore } from './content.js';
 import { createEditorApi } from './editorApi.js';
+import { Hud } from './hud.js';
 import { SceneMirror } from './scene.js';
 import { GameSession } from './session.js';
 
@@ -28,6 +32,9 @@ const gameRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const args = parseBackendArgs();
 const dataDir = args.extra['data'] ?? path.join(gameRoot, 'data');
 const saveDir = args.extra['saves'] ?? defaultSaveDir(Game);
+// How OpenSpace shows the game: one window, the UI in a window of its own, or a cluster.
+const layout = readWindowLayout();
+const windowsDir = path.join(gameRoot, '..', 'common', 'config', 'windows');
 
 // Version 1 had no races or stories, and version 2 no visited star systems.
 const SaveVersion = 3;
@@ -61,9 +68,16 @@ async function main(): Promise<void> {
     return null;
   });
   const scene = new SceneMirror(engine, data, models, systems, solOrbits);
+  // HUD panels load the UI from here; on a cluster's other computers, from the master.
+  const hud = new Hud(
+    engine, layout, `http://${layout.clusterAddress ?? '127.0.0.1'}:${args.httpPort}/${Game}/`,
+    path.join(path.dirname(saveDir), 'display.json'),
+    { choices: listWindowLayouts(windowsDir), running: layoutIdIn(windowsDir, layout.file) },
+  );
+  await hud.load();
   const session = new GameSession(
     data, engine, clock, new SaveStore<GameState>(saveDir, SaveVersion, upgradeSave), scene,
-    systems,
+    systems, hud,
   );
 
   const store = new StoryStore(path.join(dataDir, 'stories'));
@@ -99,7 +113,10 @@ async function main(): Promise<void> {
       data, store, onChange: reloadStories, play: (id) => session.playStory(id),
     }),
     onShutdown: () => session.stop(),
+    listenOnNetwork: layout.clusterAddress !== null,
   });
+  if (layout.separateGui) console.log('Ship\'s computer: the UI has a window of its own');
+  if (layout.clusterAddress) console.log(`Cluster: HUD pages load from ${layout.clusterAddress}`);
   const site = `http://localhost:${args.httpPort}/${Game}`;
   console.log(`Story editor: ${site}/editor.html`);
   console.log(`Game in a browser, without OpenSpace: ${site}/preview.html`);

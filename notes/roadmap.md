@@ -64,9 +64,16 @@ exoplanets, as well as between zones within a system.
   Credits as a smaller link. Runs in the browser preview; not yet tried in OpenSpace.
 - [~] New Game opens a prologue (the story so far, with artwork), then the race picker.
 - [~] Load Game lists the saved games, with a message when there are none.
-- [~] Options says options aren't available yet, until there are settings to show.
-- [ ] Check Quit Game closes OpenSpace. It calls `openspace.toggleShutdown`, which hasn't
-  been tried in the game window; the browser preview says it can't quit there.
+- [~] Options: the window layout to start with next time (full screen, a window, two
+  monitors, two windows), restart to apply, and the station markers. Tried in OpenSpace
+  on 13 Dec 2026; the Options screen itself hasn't been looked at there.
+- [~] The ship's computer: with `-Windows two-monitors` or `two-windows`, the UI gets a
+  window of its own, and each panel's "HUD" button shows it over the view too. HUD and
+  marker settings are OpenSpace user properties. Tried with two windows on 13 Dec 2026;
+  not yet on two monitors or a cluster. See ADR 0003.
+- [~] Quit Game closes OpenSpace: the backend calls `openspace.toggleShutdown(0)` (the
+  page has no `openspace` object of its own). Closed OpenSpace when tried on 13 Dec 2026;
+  the browser preview says it can't quit there.
 - [x] UI artwork from the shared folder: originals in `<game>/ui-source/`, small WebP
   copies made by `npm run ui-images` (13 Dec 2026). See `notes/freestartrader-ui-assets.md`.
 

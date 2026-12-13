@@ -41,6 +41,11 @@ export interface GameServerOptions<Intent, Message> {
   images?: ImageLibrary;
   /** Called before the process exits. */
   onShutdown?(): void;
+  /**
+   * Listen on every network interface even when OpenSpace asks for this computer only
+   * (--local): cluster nodes load pages from the master, where the backend runs.
+   */
+  listenOnNetwork?: boolean;
 }
 
 export function startGameServer<Intent, Message>(o: GameServerOptions<Intent, Message>): void {
@@ -95,7 +100,7 @@ export function startGameServer<Intent, Message>(o: GameServerOptions<Intent, Me
     socket.on('close', () => client.onClose());
   });
 
-  const host = o.args.local ? '127.0.0.1' : undefined;
+  const host = o.args.local && !o.listenOnNetwork ? '127.0.0.1' : undefined;
   http.listen(o.args.httpPort, host, () => {
     console.log(`${o.title} backend on http://${host ?? 'localhost'}:${o.args.httpPort}/${o.game}/`);
     for (const e of endpoints) console.log(`  /${e.name}/ -> ${e.dir}`);

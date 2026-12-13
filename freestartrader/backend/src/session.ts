@@ -15,6 +15,7 @@ import {
   buy, dock, jump, jumpToSystem, newGame, sell, situation, undock,
 } from './game/rules.js';
 import type { RuleResult } from './game/rules.js';
+import type { Hud } from './hud.js';
 import type { SceneMirror } from './scene.js';
 
 /** Flight steps per second, and how often the ship's node is moved. */
@@ -61,10 +62,20 @@ export class GameSession {
     private readonly scene: SceneMirror,
     /** The star systems (see galaxy.ts); none in the online demo. */
     private readonly systems: readonly StarSystem[] = [],
+    /** The HUD and display settings; none in the online demo. */
+    private readonly hud: Hud | null = null,
   ) {
     this.state = newGame(data, clock.time);
+    if (hud) {
+      scene.markersInView = hud.display.markersInView;
+      hud.onChange = (display) => {
+        this.scene.setMarkersInView(display.markersInView);
+        for (const send of this.listeners) send({ type: 'display', display });
+      };
+    }
     engine.on('connected', () => {
       this.syncScene();
+      this.hud?.sync().catch((e: Error) => console.warn(`HUD: ${e.message}`));
       this.broadcast(true);
     });
     engine.on('disconnected', () => this.broadcast(true));
@@ -91,6 +102,7 @@ export class GameSession {
     send(this.stateMessage());
     const galaxy = this.galaxyView();
     if (galaxy) send({ type: 'galaxy', galaxy });
+    if (this.hud) send({ type: 'display', display: this.hud.display });
     return () => this.listeners.delete(send);
   }
 
@@ -139,6 +151,23 @@ export class GameSession {
       this.state = result.state;
       return true;
     };
+
+    // How the game is shown, in or out of a game.
+    if (intent.type === 'hudPanel' || intent.type === 'markersInView'
+      || intent.type === 'windowLayout') {
+      // The HUD tells everyone through onChange, once OpenSpace has the change.
+      if (intent.type === 'hudPanel') this.hud?.setPanel(intent.panel, intent.shown);
+      else if (intent.type === 'markersInView') this.hud?.setMarkers(intent.shown);
+      else this.hud?.setLayout(intent.layout);
+      return;
+    }
+
+    if (intent.type === 'quit') {
+      // At once: the player chose Quit Game. In a cluster, every computer closes.
+      if (this.engine.connected) await this.engine.call('openspace.toggleShutdown', [0]);
+      else reply({ type: 'error', message: 'Quit Game closes OpenSpace, which isn\'t connected' });
+      return;
+    }
 
     if (!this.state.started && !['newGame', 'load', 'listSaves'].includes(intent.type)) {
       if (intent.type === 'cameraView') this.scene.setOverhead(intent.overhead);

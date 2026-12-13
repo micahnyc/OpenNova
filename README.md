@@ -97,6 +97,23 @@ This builds the game's backend and UI, then starts OpenSpace with [common/config
 
 After changing engine code, `./common/scripts/restart.ps1 -Game freestartrader` closes our OpenSpace if it's running, rebuilds what changed, and starts the game again.
 
+### Windows, monitors and clusters
+
+The game starts full screen on the main monitor. `-Windows` picks another window layout from [common/config/windows](common/config/windows):
+
+| Layout | What it opens |
+|---|---|
+| `fullscreen` | The game full screen on the main monitor, its panels over the view (the default) |
+| `window` | The same in a 1280×720 window |
+| `two-monitors` | The ship's computer (the game's UI) full screen on the main monitor, and the view on the second |
+| `two-windows` | The view and the ship's computer side by side on one screen |
+
+Free Star Trader's Options also pick the layout. Players restart the game to use it; `run.ps1` reads it from `%APPDATA%\freestartrader\display.json`. With the ship's computer in a window of its own, a "HUD" button on each panel shows that panel over the view as well.
+
+`-Windows` also takes the path of any SGCT configuration file, such as a cluster's. In a cluster, run `run.ps1` with the same file on every computer. The game runs on the master, the computer named by the file's `serveraddress`. The other computers load the HUD panels from the master, so its firewall must allow the game's port (4680). Anyone on that network can then send the game commands. See [ADR 0003](notes/decisions/0003-separate-computer-and-hud.md).
+
+`run-mac.sh` takes `--windows <layout>` the same way. On a Mac it keeps OpenSpace's own window unless a layout is picked, because full screen hasn't been tried there yet.
+
 For UI, rules and story work without the engine, on Windows, macOS or Linux:
 
 ```powershell

@@ -10,6 +10,7 @@ do not replace it.
 | --- | --- | --- |
 | [0001 — Hybrid game architecture](0001-hybrid-game-architecture.md) | Separate generic engine capabilities, game rules/state and player-facing UI. | Accepted |
 | [0002 — Real astronomical geography](0002-real-astronomical-geography.md) | Use real stars and planets as game geography, with local flight and jumps between locations. | Accepted |
+| [0003 — Ship's computer and HUD](0003-separate-computer-and-hud.md) | The UI in a window of its own (or a cluster's master), with chosen panels drawn over the view as screen-space browsers. | Proposed |
 
 ## Writing an ADR
 

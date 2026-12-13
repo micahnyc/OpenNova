@@ -7,10 +7,13 @@ import {
   choiceBlocked,
   type Controls,
   describeGoal,
+  type DisplaySettings,
   findStep,
   findStory,
   type GalaxyView,
   generatedZone,
+  type HudPanel,
+  HudPanels,
   type MapView,
   type GameData,
   GameSocketPath,
@@ -33,17 +36,46 @@ import { uiImage } from './images.js';
 import { prologueParagraphs } from './prologue.js';
 import './style.css';
 
+/**
+ * Set when this page is one panel on the HUD (?panel=<name>), which OpenSpace draws over
+ * the view (see the backend's hud.ts). It only shows: no keys, and it sends nothing.
+ */
+const hudPanel = ((): HudPanel | null => {
+  const params = new URLSearchParams(location.search);
+  const panel = params.get('panel') as HudPanel | null;
+  if (!panel || !HudPanels.includes(panel)) return null;
+  document.documentElement.dataset['panel'] = panel;
+  // The page is drawn at a fixed size; scale it so the panel fills it at `width` pixels.
+  const width = Number(params.get('width'));
+  if (width > 0) {
+    const fit = () => { document.documentElement.style.zoom = String(window.innerWidth / width); };
+    fit();
+    window.addEventListener('resize', fit);
+  }
+  return panel;
+})();
+
 const app = document.querySelector<HTMLElement>('#app')!;
 /** Where and when along the bottom, and the flight instruments while undocked. */
 const helm = document.createElement('section');
 helm.id = 'helm';
 helm.className = 'panel';
+helm.dataset['hud'] = 'helm';
 helm.hidden = true;
+/**
+ * What the helm shows, redrawn on every update. Its HUD button stays outside it, so a
+ * click isn't lost to a redraw.
+ */
+const helmBody = document.createElement('div');
+helmBody.className = 'helm-body';
+const helmHud = document.createElement('div');
+helm.append(helmHud, helmBody);
 const toasts = document.createElement('div');
 toasts.id = 'toasts';
 /** Messages from stories, over the ship view. */
 const comms = document.createElement('section');
 comms.id = 'comms';
+comms.dataset['hud'] = 'comms';
 /** The race picker, and the Credits screen. */
 const startScreen = document.createElement('section');
 startScreen.id = 'start';
@@ -91,8 +123,13 @@ let saveName = 'pilot';
 /** Set when the side panels need redrawing; the HUD redraws on every update. */
 let panelsDirty = true;
 let settingsOpen = false;
+/** The Game panel's Quit was pressed once; pressing it again quits. */
+let confirmingQuit = false;
+/** How the game is shown: the UI in a window of its own, and what's on the HUD. */
+let display: DisplaySettings | null = null;
 
 function send(intent: Intent): void {
+  if (hudPanel) return;
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(intent));
 }
 
@@ -101,6 +138,7 @@ function connect(): void {
   const ws = new WebSocket(`${scheme}://${location.host}${GameSocketPath}`);
   socket = ws;
   ws.addEventListener('open', () => {
+    if (hudPanel) return;
     send({ type: 'listSaves' });
     // The game keeps the view across reloads of this page; say which one this page shows.
     send({ type: 'cameraView', overhead });
@@ -150,6 +188,12 @@ function handle(message: ServerMessage): void {
       break;
     case 'saves':
       saveSlots = message.slots;
+      panelsDirty = true;
+      break;
+    case 'display':
+      display = message.display;
+      document.documentElement.classList.toggle(
+        'computer', display.separateComputer && !hudPanel);
       panelsDirty = true;
       break;
     case 'notice':
@@ -270,12 +314,14 @@ function sendControls(): void {
   send({ type: 'controls', controls: { ...controls } });
   preview?.setControls({ ...controls });
 }
-window.addEventListener('keydown', (e) => setKey(e, true));
-window.addEventListener('keyup', (e) => setKey(e, false));
-window.addEventListener('blur', () => {
-  for (const k of Object.keys(controls) as (keyof Controls)[]) controls[k] = false;
-  sendControls();
-});
+if (!hudPanel) {
+  window.addEventListener('keydown', (e) => setKey(e, true));
+  window.addEventListener('keyup', (e) => setKey(e, false));
+  window.addEventListener('blur', () => {
+    for (const k of Object.keys(controls) as (keyof Controls)[]) controls[k] = false;
+    sendControls();
+  });
+}
 
 // ---- Rendering ----
 
@@ -285,6 +331,7 @@ window.addEventListener('blur', () => {
  * the rest of the flight.
  */
 function startFlash(seconds: number): void {
+  if (hudPanel) return;
   const whiteBy = Math.min(1, JumpFlashSeconds / seconds);
   flash.getAnimations().forEach((a) => a.cancel());
   flash.animate([
@@ -296,6 +343,7 @@ function startFlash(seconds: number): void {
 }
 
 function showToast(text: string, error = false): void {
+  if (hudPanel) return;
   const toast = el('div', { className: `toast${error ? ' error' : ''}`, textContent: text });
   toasts.append(toast);
   // Long enough to read: mission endings can be a couple of sentences.
@@ -356,17 +404,18 @@ function renderHelm(s: GameState, sit: Situation): void {
   helm.hidden = !comms.hidden;
   if (helm.hidden) return;
   helm.classList.toggle('docked', s.docked !== null);
+  helmHud.replaceChildren(...hudToggle('helm'));
   const where = el('div', { className: 'where' },
     el('span', { className: 'label' }, zoneName(s.zone)),
     ...(s.docked ? [el('span', {}, `Docked at ${stationName(s.docked)}`)] : []),
     el('span', { className: 'value' }, new Date(s.time).toISOString().slice(0, 16).replace('T', ' ')));
   if (s.docked) {
-    helm.replaceChildren(where);
+    helmBody.replaceChildren(where);
     return;
   }
   if (jumping) {
     const done = jumping.length > 0 ? 1 - jumping.left / jumping.length : 1;
-    helm.replaceChildren(where, el('div', { className: 'jump' },
+    helmBody.replaceChildren(where, el('div', { className: 'jump' },
       el('div', { className: 'label' }, jumping.phase === 'spool'
         ? `Jump drive charging: ${zoneName(jumping.to)}`
         : `In transit to ${zoneName(jumping.to)}`),
@@ -381,7 +430,7 @@ function renderHelm(s: GameState, sit: Situation): void {
     <path class="dial-ship" d="M0-13L10 11L0 5L-10 11Z"/>
     ${near ? `<path class="dial-mark${sit.dockable ? ' dockable' : ''}" d="M0-50L8-32L0-36L-8-32Z"
       transform="rotate(${-(bearingToNearest(s, sit) ?? 0)})"/>` : ''}</svg>`;
-  helm.replaceChildren(
+  helmBody.replaceChildren(
     where,
     el('div', {},
       el('div', { className: 'label' }, 'Speed'),
@@ -409,7 +458,7 @@ function shipPanel(s: GameState): HTMLElement {
   const race = raceById(d, s.race);
   const capacity = shipFor(d, s.race).cargoCapacity;
   const standing = Object.entries(s.reputation).filter(([, n]) => n !== 0);
-  return el('section', { className: 'panel' },
+  return hudSection('ship',
     heading(d.ship.name),
     ...(race ? [row('Race', race.name)] : []),
     row('Credits', Math.floor(s.credits).toLocaleString()),
@@ -437,7 +486,7 @@ function missionsPanel(s: GameState): HTMLElement[] {
       }))];
   });
   return items.length
-    ? [el('section', { className: 'panel' }, heading('Missions'), ...items)] : [];
+    ? [hudSection('missions', heading('Missions'), ...items)] : [];
 }
 
 /** The message a story is showing, if any, with the player's answers. */
@@ -451,6 +500,7 @@ function renderComms(s: GameState): void {
   if (!showing) return;
   const { story, step } = showing;
   comms.append(
+    ...hudToggle('comms'),
     el('div', { className: 'comms-title' }, story.title),
     el('h3', {}, step.speaker || story.title),
     el('p', {}, step.text),
@@ -587,7 +637,7 @@ function renderStart(s: GameState): void {
       el('div', { className: 'start-content menu-panel' },
         el('div', { className: 'menu-kicker' }, 'SYSTEM CONFIGURATION'),
         el('h1', {}, 'Options'),
-        el('p', { className: 'menu-empty' }, 'Options are not available yet.'),
+        el('div', { className: 'menu-options' }, ...displayOptions(false)),
         el('div', { className: 'menu-footer' }, backButton(), creditsButton())));
     return;
   }
@@ -624,16 +674,9 @@ function renderStart(s: GameState): void {
           textContent: 'Quit Game',
           title: 'Shut down OpenSpace.',
           onclick: () => {
-            // OpenSpace exposes its scripting API to the CEF overlay. Browser preview
-            // does not, so keep the action safe and explain why it cannot close there.
-            const host = (window as Window & {
-              openspace?: { toggleShutdown?: () => void };
-            }).openspace;
-            if (typeof host?.toggleShutdown === 'function') {
-              host.toggleShutdown();
-            } else {
-              showToast('Quit Game is only available inside OpenSpace.', true);
-            }
+            // The backend asks OpenSpace to close. The browser preview has no OpenSpace.
+            if (engineConnected) send({ type: 'quit' });
+            else showToast('Quit Game is only available inside OpenSpace.', true);
           },
         })),
       el('div', { className: 'menu-footer' },
@@ -749,6 +792,60 @@ function starList(g: GalaxyView): HTMLElement[] {
   ];
 }
 
+/**
+ * The button in a panel's corner that puts it on the HUD, or takes it off. Only when the
+ * UI has a window of its own, the ship's computer: otherwise it's over the view already.
+ */
+function hudToggle(panel: HudPanel): HTMLElement[] {
+  if (hudPanel || !display?.separateComputer) return [];
+  const shown = display.hudPanels.includes(panel);
+  return [el('button', {
+    className: `hud-toggle${shown ? ' on' : ''}`,
+    textContent: 'HUD',
+    title: shown ? 'Take this off the HUD in the view' : 'Show this on the HUD in the view',
+    ariaPressed: String(shown),
+    onclick: () => send({ type: 'hudPanel', panel, shown: !shown }),
+  })];
+}
+
+/**
+ * The display options: the window layout to start with next time, and the station
+ * markers. Only with OpenSpace: the browser preview has neither. `compact` for the narrow
+ * Game panel, which shows the layouts' descriptions only on hover.
+ */
+function displayOptions(compact: boolean): HTMLElement[] {
+  if (!display || !engineConnected) {
+    return [el('p', { className: 'menu-empty' }, 'Display options are only available in OpenSpace.')];
+  }
+  const d = display;
+  return [
+    el('div', { className: 'option-label' }, 'Windows'),
+    el('div', { className: `layout-list${compact ? ' compact' : ''}` }, ...d.layouts.map((l) => el('button', {
+      className: `layout${l.id === d.chosenLayout ? ' picked' : ''}`,
+      title: l.description,
+      ariaPressed: String(l.id === d.chosenLayout),
+      onclick: () => send({ type: 'windowLayout', layout: l.id }),
+    }, el('strong', {}, l.name), ...(compact ? [] : [el('span', {}, l.description)])))),
+    ...(d.chosenLayout !== d.runningLayout
+      ? [el('p', { className: 'restart-note' }, 'Restart Free Star Trader to use this layout.')]
+      : []),
+    el('div', { className: 'row' },
+      el('span', {}, 'Station markers in view'),
+      el('button', {
+        textContent: d.markersInView ? 'On' : 'Off',
+        ariaPressed: String(d.markersInView),
+        onclick: () => send({ type: 'markersInView', shown: !d.markersInView }),
+      })),
+  ];
+}
+
+/** A side panel that can go on the HUD, with its HUD button. */
+function hudSection(panel: HudPanel, ...children: (Node | string)[]): HTMLElement {
+  const section = el('section', { className: 'panel' }, ...hudToggle(panel), ...children);
+  section.dataset['hud'] = panel;
+  return section;
+}
+
 /** A gear outline: eight teeth around a ring. */
 function gearPath(): string {
   const points: string[] = [];
@@ -771,6 +868,7 @@ function gamePanel(): HTMLElement {
     row('View', preview ? 'Browser preview'
       : el('span', {}, el('span', { className: `dot${engineConnected ? ' on' : ''}` }),
         engineConnected ? 'OpenSpace' : 'No engine')),
+    ...displayOptions(true),
     el('div', { className: 'saves' }, name,
       el('button', { textContent: 'Save', onclick: () => send({ type: 'save', slot: saveName.trim() }) })),
     el('div', { className: 'slot-list' },
@@ -785,10 +883,41 @@ function gamePanel(): HTMLElement {
           render();
         },
       }),
-      el('button', { textContent: 'Credits', onclick: () => openCredits(true) })));
+      el('button', { textContent: 'Credits', onclick: () => openCredits(true) }),
+      el('button', {
+        className: confirmingQuit ? 'quit confirming' : 'quit',
+        textContent: confirmingQuit ? 'Quit without saving?' : 'Quit game',
+        title: 'Close the game. Save first to keep your progress.',
+        onclick: () => {
+          if (!engineConnected) {
+            showToast('Quit Game is only available inside OpenSpace.', true);
+          }
+          else if (confirmingQuit) send({ type: 'quit' });
+          else {
+            confirmingQuit = true;
+            panelsDirty = true;
+            render();
+          }
+        },
+      })));
 }
 
 function render(): void {
+  renderGame();
+  if (hudPanel) showOnly(hudPanel);
+}
+
+/** A HUD page: hides all but its panel. */
+function showOnly(panel: HudPanel): void {
+  for (const node of [startScreen, settings, toasts, flash]) node.hidden = true;
+  if (panel !== 'helm') helm.hidden = true;
+  if (panel !== 'comms') comms.hidden = true;
+  for (const node of app.children) {
+    (node as HTMLElement).hidden = (node as HTMLElement).dataset['hud'] !== panel;
+  }
+}
+
+function renderGame(): void {
   if (!state || !situation || !data) {
     app.hidden = false;
     app.replaceChildren(el('section', { className: 'panel' }, 'Connecting to the game backend…'));
@@ -824,7 +953,12 @@ function render(): void {
       title: settingsOpen ? 'Close the game menu' : 'Game menu: save, load, new game, credits',
       ariaLabel: 'Game menu',
       innerHTML: `<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${gearPath()}"/><circle r="3.4"/></svg>`,
-      onclick: () => { settingsOpen = !settingsOpen; panelsDirty = true; render(); },
+      onclick: () => {
+        settingsOpen = !settingsOpen;
+        confirmingQuit = false;
+        panelsDirty = true;
+        render();
+      },
     }));
 }
 

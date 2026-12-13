@@ -18,6 +18,11 @@ local function useGameUi(gameDir, endpoint)
 
   -- Disable while changing settings, so the server process restarts only once.
   openspace.setPropertyValueSingle("Modules.WebGui.ServerProcessEnabled", false)
+  -- In a cluster the game runs on the master alone; the other computers show its scene,
+  -- and load HUD pages from it (see freestartrader/backend/src/hud.ts).
+  if not openspace.isMaster() then
+    return
+  end
   openspace.setPropertyValueSingle("Modules.WebGui.ServerProcessEntryPoint", backend)
   openspace.setPropertyValueSingle(
     "Modules.WebGui.Directories",

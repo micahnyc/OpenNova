@@ -580,3 +580,59 @@ canvas.preview { position: fixed; inset: 0; z-index: -1; }
 
 /* The flash of a jump to another star system, over everything. */
 #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 100; }
+
+/* ---- The ship's computer and the HUD ---- */
+
+/*
+ * The helm's contents, redrawn on every update, laid out in the helm's own grid; its
+ * HUD button stays outside, so a redraw doesn't swallow a click.
+ */
+.helm-body { display: contents; }
+
+/* A panel's HUD button: in the top right corner, lit while the panel is on the HUD. */
+.hud-toggle {
+  position: absolute;
+  top: -10px;
+  right: 10px;
+  z-index: 1;
+  padding: 1px 7px;
+  border-left-width: 1px;
+  font: 600 11px var(--display);
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+.hud-toggle.on { color: var(--accent); border-color: var(--accent); }
+
+/* With a window of its own, the UI has no view behind it: a screen of its own. */
+html.computer body {
+  min-height: 100vh;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 40%, #0b1622 0%, #05090e 75%);
+}
+
+/* A HUD page shows just its panel, and nothing to press: OpenSpace passes no input. */
+html[data-panel] #helm .keys,
+html[data-panel]:not([data-panel='comms']) button { display: none; }
+html[data-panel] #app { padding: 0; width: 100%; max-width: none; box-sizing: border-box; }
+html[data-panel='missions'] #app { align-items: stretch; }
+/* Above the helm's edge, clear of the date. */
+#helm .hud-toggle { top: -24px; }
+
+/* Display options: the window layout for next time, and the station markers. */
+.menu-options { display: grid; gap: 10px; width: 100%; text-align: left; }
+.option-label {
+  font: 600 12px var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.layout-list { display: grid; gap: 6px; }
+.layout-list.compact { grid-template-columns: 1fr 1fr; }
+.layout-list .layout { display: grid; gap: 2px; text-align: left; padding: 8px 10px; }
+.layout-list .layout span { color: var(--muted); font-size: 13px; }
+.layout-list .layout.picked { border-left-color: var(--accent); background: var(--fill-hover); }
+.restart-note { margin: 0; color: var(--amber); font-size: 13px; }
+
+/* The Game panel's Quit: amber once it asks to be pressed again. */
+#settings .quit.confirming { color: var(--amber); border-left-color: var(--amber); }

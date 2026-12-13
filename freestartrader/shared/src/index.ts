@@ -325,7 +325,15 @@ export type Intent =
   | { type: 'newGame'; race: string }
   | { type: 'save'; slot: string }
   | { type: 'load'; slot: string }
-  | { type: 'listSaves' };
+  | { type: 'listSaves' }
+  /** Shows a panel on the HUD in the view, or takes it off. */
+  | { type: 'hudPanel'; panel: HudPanel; shown: boolean }
+  /** Shows the station markers in the view, or hides them. */
+  | { type: 'markersInView'; shown: boolean }
+  /** Picks the window layout to start with next time. */
+  | { type: 'windowLayout'; layout: string }
+  /** Closes OpenSpace, and with it the game. */
+  | { type: 'quit' };
 
 /** Things the UI shows that follow from state but aren't saved. */
 export interface Situation {
@@ -353,8 +361,47 @@ export type ServerMessage =
   /** Sent on connecting, and again when the ship's system or the pick on the map changes. */
   | { type: 'galaxy'; galaxy: GalaxyView }
   | { type: 'saves'; slots: string[] }
+  /** Sent on connecting, and again when the display settings change. */
+  | { type: 'display'; display: DisplaySettings }
   | { type: 'notice'; message: string }
   | { type: 'error'; message: string };
+
+/**
+ * Panels that can be shown on the HUD: drawn over the view by OpenSpace, when the
+ * ship's computer (the UI) has a window of its own.
+ */
+export const HudPanels = ['helm', 'ship', 'missions', 'comms'] as const;
+export type HudPanel = (typeof HudPanels)[number];
+
+/** How the game is shown. Not part of a saved game. */
+export interface DisplaySettings {
+  /**
+   * The UI is in a window of its own, the ship's computer, and the view in others
+   * (common/config/windows). Panels can then be put on the HUD.
+   */
+  separateComputer: boolean;
+  /** Panels on the HUD. */
+  hudPanels: HudPanel[];
+  /** Station markers show in the view. */
+  markersInView: boolean;
+  /** The window layouts to pick from (common/config/windows). */
+  layouts: WindowLayoutChoice[];
+  /**
+   * The layout OpenSpace started with, or null for one that isn't in the list, such as a
+   * cluster's.
+   */
+  runningLayout: string | null;
+  /** The layout to start with next time. OpenSpace can't change it while it runs. */
+  chosenLayout: string;
+}
+
+/** A window layout to start the game with. */
+export interface WindowLayoutChoice {
+  /** Its file's name, without .json. */
+  id: string;
+  name: string;
+  description: string;
+}
 
 /** The maps beside the ship: the system the ship is in, the stars around it, or none. */
 export type MapView = 'off' | 'system' | 'galaxy';

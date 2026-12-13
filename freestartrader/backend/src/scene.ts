@@ -109,6 +109,8 @@ export class SceneMirror {
   private viewingStation = false;
   /** The camera is flying between zones; markers stay hidden. */
   private travelling = false;
+  /** The player wants the station markers in the view. */
+  markersInView = true;
   /** The zone the ship is in. */
   private zoneId = '';
   /** The ship as the player's race flies it; used whenever the ship is added. */
@@ -262,13 +264,22 @@ export class SceneMirror {
     }]);
   }
 
-  /** Markers show for the stations in the ship's zone, and not while docked. */
+  /** Shows the station markers in the view, or hides them. */
+  setMarkersInView(shown: boolean): void {
+    this.markersInView = shown;
+    this.showMarkers();
+  }
+
+  /**
+   * Markers show for the stations in the ship's zone, not while docked, and not when the
+   * player has turned them off.
+   */
   private showMarkers(): void {
     if (!this.flightInEngine) return;
     for (const s of this.data.stations) {
       this.set(
         `Scene.${NodePrefix}Marker_${s.id}.Renderable.Enabled`,
-        s.zone === this.zoneId && !this.viewingStation && !this.travelling,
+        this.markersInView && s.zone === this.zoneId && !this.viewingStation && !this.travelling,
       );
     }
   }
