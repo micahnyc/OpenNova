@@ -1,9 +1,12 @@
 // Free Star Trader rules: docking, trading and jumps. Pure functions over GameState so
 // they are easy to test and save.
 
-import type { GameData, GameState, ShipMotion, Situation, Station } from '@freestartrader/shared';
+import type {
+  GameData, GameState, ShipMotion, Situation, StarSystem, Station,
+} from '@freestartrader/shared';
 import {
-  cargoUsed, priceFor, raceById, shipFor, speedOf, systemOfZone,
+  arrivalZone, cargoUsed, DefaultGalaxy, keepOutRadius, lightYearsBetween, MinAltitude, priceFor,
+  raceById, shipFor, speedOf, systemOfZone, type Zone, zoneById, zonesOfSystem,
 } from '@freestartrader/shared';
 
 /** An undocking ship appears this far outside docking range, metres. */
@@ -133,15 +136,57 @@ export function sell(state: GameState, data: GameData, commodity: string, tonnes
   return { ok: true, state: { ...state, credits: state.credits + price.sell * tonnes, cargo } };
 }
 
-/** Jumps to another zone, arriving near its first station. */
-export function jump(state: GameState, data: GameData, zone: string): RuleResult {
+/**
+ * Where a ship arriving by jump appears: near the zone's first station; in deep space,
+ * at the zone's centre facing its star (on the -x side); round a planet without a
+ * station, clear of it on the +x side, facing it.
+ */
+function arrivalShip(data: GameData, zone: Zone): ShipMotion {
+  const station = data.stations.find((s) => s.zone === zone.id);
+  if (station) return nearStation(station, ArrivalDistance);
+  const x = zone.bodyRadius > 0 ? keepOutRadius(zone.bodyRadius) + MinAltitude : 0;
+  return { x, y: 0, vx: 0, vy: 0, heading: Math.PI };
+}
+
+/** Jumps to another zone in the same star system. */
+export function jump(
+  state: GameState, data: GameData, systems: readonly StarSystem[], zone: string,
+): RuleResult {
   if (state.docked) return fail('Undock before jumping');
   if (zone === state.zone) return fail('Already here');
-  if (!data.zones.some((z) => z.id === zone)) return fail('Unknown destination');
-  const station = data.stations.find((s) => s.zone === zone);
-  if (!station) return fail('Nothing to jump to there');
-  return {
-    ok: true,
-    state: { ...state, zone, ship: nearStation(station, ArrivalDistance) },
-  };
+  const here = systems.find((s) => s.id === systemOfZone(data, state.zone));
+  // Without the galaxy (the online demo), the zones in game.json.
+  const target = here
+    ? zonesOfSystem(data, here).find((z) => z.id === zone)
+    : data.zones.find((z) => z.id === zone && systemOfZone(data, z.id) === systemOfZone(data, state.zone));
+  if (!target) {
+    return fail(data.zones.some((z) => z.id === zone) ? 'That is in another star system' : 'Unknown destination');
+  }
+  return { ok: true, state: { ...state, zone, ship: arrivalShip(data, target) } };
+}
+
+/**
+ * Jumps to another star system within jump range. The ship arrives near the system's
+ * first station, or in deep space facing its star when it has no zones of its own (see
+ * arrivalZone). The system counts as visited.
+ */
+export function jumpToSystem(
+  state: GameState, data: GameData, systems: readonly StarSystem[], system: string,
+): RuleResult {
+  if (state.docked) return fail('Undock before jumping');
+  const from = systems.find((s) => s.id === systemOfZone(data, state.zone));
+  const to = systems.find((s) => s.id === system);
+  if (!from || !to) return fail('Unknown star system');
+  if (to === from) return fail('Already in this system');
+  const range = data.galaxy?.jumpRange ?? DefaultGalaxy.jumpRange;
+  const distance = lightYearsBetween(from, to);
+  if (distance > range) {
+    return fail(`${to.name} is ${distance.toFixed(1)} ly away; the drive reaches ${range} ly`);
+  }
+  const zone = arrivalZone(data, system);
+  const ship = arrivalShip(data, zoneById(data, zone, to)!);
+  const visitedSystems = state.visitedSystems.includes(system)
+    ? state.visitedSystems
+    : [...state.visitedSystems, system];
+  return { ok: true, state: { ...state, zone, ship, visitedSystems } };
 }

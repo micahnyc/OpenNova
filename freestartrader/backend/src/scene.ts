@@ -7,18 +7,61 @@
 // every frame from the keyboard, with GameEngine's chase camera; the backend reads its
 // motion back. Without it (for example on a stock nightly), the backend flies the ship
 // as a placeholder, setting its position many times a second.
+//
+// The star system the ship is in sits at the scene's origin, so flying in any system is
+// as precise as flying round Earth. Everything else moves instead: the Sol system and
+// OpenSpace's star field shift by minus the current system's position, so the sky looks
+// as it would from there. Another system's star, planets and deep-space zone are nodes
+// of ours, added on arriving and removed on leaving (see notes/galaxy-map.md).
 
 import { type EngineConnection, firstReturn, type ModelLibrary } from '@common/backend';
 import type {
   GameData, Modelled, ShipMotion, ShipType, StarSystem, Station, Zone,
 } from '@freestartrader/shared';
-import { arrivalPose, ChaseFraming, MinAltitude, systemOfZone } from '@freestartrader/shared';
+import {
+  arrivalPose, ChaseFraming, DeepSpaceNode, deepSpaceDistance, DefaultGalaxy, EclipticToGalactic,
+  galacticMetres, generatedZone, keepOutRadius, type MapView, systemOfZone, zoneById, zonesOfSystem,
+} from '@freestartrader/shared';
+import { readFile } from 'node:fs/promises';
 import { GalaxyMap } from './galaxyMap.js';
+import { planetNodes, starColour, starNodes } from './starSystemNodes.js';
+import { mapBodies, type SolOrbits, SystemMap } from './systemMap.js';
 
 // Every node this game adds starts with this, so a resync can remove them all.
 const NodePrefix = 'StarTrader_';
 export const ShipNode = `${NodePrefix}Ship`;
 const DustNode = `${NodePrefix}Dust`;
+/**
+ * Another star system's node, on the ecliptic axes. Its star and planets
+ * (starSystemNodes.ts) and DeepSpaceNode hang from it.
+ */
+const SystemNode = `${NodePrefix}System`;
+const StarNode = `${NodePrefix}Star`;
+/** Child of SystemNode in the frame the system's planets' orbits are given in. */
+const OrbitsNode = `${NodePrefix}Orbits`;
+/**
+ * The maps' place beside the ship, to the right on screen. Behind the ship, that's ahead
+ * and off its right side: ChaseOffset, in the ship's own frame, then ChaseFrame, which keeps the
+ * zone's axes as the ship turns. Overhead, with north at the top, it's east (+x):
+ * OverheadFrame keeps the zone's axes, then OverheadOffset. The maps hang from MapFrame,
+ * which moves between ChaseFrame and OverheadOffset with the view.
+ */
+const ChaseOffset = `${NodePrefix}MapChaseOffset`;
+const ChaseFrame = `${NodePrefix}MapChaseFrame`;
+const OverheadFrame = `${NodePrefix}MapOverheadFrame`;
+const OverheadOffset = `${NodePrefix}MapOverheadOffset`;
+const MapFrame = `${NodePrefix}MapFrame`;
+/**
+ * Nodes of OpenSpace's scene that stay put relative to the galaxy: the root of the Sol
+ * system (common/assets/solarsystem/frames.asset) and the star field. They shift when
+ * the ship is in another system.
+ */
+const GalaxyNodes = ['Kepler_Ecliptic', 'Stars'];
+
+/** Removes the nodes, children and all, that exist. */
+const removeNodesScript = (ids: string[]) => ids
+  .map((id) => `if openspace.hasSceneGraphNode("${id}") then openspace.removeSceneGraphNode("${id}") end`)
+  .join('\n');
 
 // A node's children go with it, so some may be gone by the time the loop reaches them.
 const RemoveOurNodesScript = `
@@ -36,8 +79,9 @@ local p = openspace.propertyValue(body .. "Position")
 local v = openspace.propertyValue(body .. "Velocity")
 return { p[1], p[2], v[1], v[2], openspace.propertyValue(body .. "Heading") }`;
 
-const SunLight = [{
-  Type: 'SceneGraphLightSource', Identifier: 'Sun', Node: 'Sun', Intensity: 1.0,
+/** Models are lit by their system's star. */
+const starLight = (node: string) => [{
+  Type: 'SceneGraphLightSource', Identifier: 'Star', Node: node, Intensity: 1.0,
 }];
 
 /** How far to the right of a station its planet appears while docked, radians. */
@@ -71,24 +115,48 @@ export class SceneMirror {
   /** Star systems the player has visited; the galaxy map shows what's near them. */
   visitedSystems: readonly string[] = [];
   private readonly galaxyMap: GalaxyMap;
+  private readonly systemMap: SystemMap;
+  /** The map showing beside the ship. */
+  private mapView: MapView = 'off';
+  /** The node that lights the ship: the star of the system it's in. */
+  private light = 'Sun';
+  /** The system the ship is in, the colour of its star, and its planets in the scene. */
+  private system: StarSystem | undefined;
+  private starColour: [number, number, number] = [1, 1, 1];
+  private readonly planets = new Set<string>();
 
   constructor(
     private readonly engine: EngineConnection,
     private readonly data: GameData,
     private readonly models: ModelLibrary,
-    systems: readonly StarSystem[],
+    private readonly systems: readonly StarSystem[],
+    /** Sol's orbits for its system map; without them it shows only the Sun. */
+    private readonly solOrbits: SolOrbits | null = null,
   ) {
     this.shipStats = data.ship;
     this.galaxyMap = new GalaxyMap(engine, systems, data.galaxy, NodePrefix);
+    this.systemMap = new SystemMap(engine, { ...DefaultGalaxy, ...data.galaxy }, NodePrefix);
   }
 
-  get galaxyMapOpen(): boolean {
-    return this.galaxyMap.isOpen;
+  get map(): MapView {
+    return this.mapView;
   }
 
-  /** Opens or closes the galaxy map around the ship. */
-  setGalaxyMapOpen(open: boolean): void {
-    this.galaxyMap.setOpen(open);
+  /** Shows the system map or the galaxy map beside the ship, or neither. */
+  setMap(view: MapView): void {
+    this.mapView = view;
+    this.systemMap.setOpen(view === 'system');
+    this.galaxyMap.setOpen(view === 'galaxy');
+  }
+
+  /** Marks a system on the galaxy map, or none. */
+  selectSystem(system: string | null): void {
+    this.galaxyMap.select(system).catch((e: Error) => console.warn(`Galaxy map: ${e.message}`));
+  }
+
+  /** Marks a zone on the system map, or none. */
+  selectZone(zone: string | null): void {
+    this.systemMap.select(zone).catch((e: Error) => console.warn(`System map: ${e.message}`));
   }
 
   /** After the player visits a new system: the map shows what's now in reach. */
@@ -129,6 +197,8 @@ export class SceneMirror {
       ? 'Flight: GameEngine module'
       : 'Flight: backend placeholder (no GameEngine module)');
     this.engine.runScript(RemoveOurNodesScript);
+    await this.enterSystem(systemOfZone(this.data, zone));
+    await this.addPlanet(zone);
     for (const s of this.data.stations) {
       const anchor = this.zone(s.zone).anchorNode;
       await this.engine.call('openspace.addSceneGraphNode', [{
@@ -143,7 +213,7 @@ export class SceneMirror {
             Rotation: [0, 0, Math.atan2(-s.position[1], -s.position[0]) + DockedViewAngle],
           },
         },
-        Renderable: this.model(s),
+        Renderable: this.model(s, 'Sun'),
         GUI: { Name: s.name, Path: '/Free Star Trader/Stations' },
       }]);
       if (this.engineFlight) await this.addMarker(s);
@@ -260,8 +330,87 @@ export class SceneMirror {
     }
   }
 
+  /**
+   * A jump to another star system, while the UI's flash hides the screen: the old
+   * system goes, the new one comes to the origin, and the ship appears in it with the
+   * camera behind it.
+   */
+  async jumpToSystem(zone: string, ship: ShipMotion): Promise<void> {
+    if (!this.ready) return;
+    if (this.engineFlight) {
+      this.set('Modules.GameEngine.ChaseNode', '');
+      this.set('Modules.GameEngine.PlayerBody', '');
+    }
+    this.set('NavigationHandler.OrbitalNavigator.Anchor', 'Root');
+    this.engine.runScript(removeNodesScript([ShipNode, DustNode, DeepSpaceNode, SystemNode]));
+    await this.enterSystem(systemOfZone(this.data, zone));
+    await this.addPlanet(zone);
+    await this.addShip(zone, ship);
+    this.zoneId = zone;
+    await this.addDust(zone);
+    this.followShip(ship, 0);
+  }
+
+  /**
+   * Puts a star system at the origin: shifts the galaxy (GalaxyNodes) by minus its
+   * position and, for a system other than Sol, adds its node, star and deep-space zone.
+   * Its old nodes must be gone first.
+   */
+  private async enterSystem(id: string): Promise<void> {
+    const system = this.systems.find((s) => s.id === id);
+    if (!system) throw new Error(`Unknown star system "${id}"`);
+    this.system = system;
+    this.planets.clear();
+    const look = await this.galaxyMap.starLook();
+    const cmap = look && await readFile(look.colorMap, 'utf8').catch(() => null);
+    this.starColour = cmap ? starColour(cmap, system.bv) : [1, 1, 1];
+    const shift = id === 'sol' ? [0, 0, 0] : galacticMetres(system).map((v) => -v);
+    for (const node of GalaxyNodes) this.set(`Scene.${node}.Translation.Position`, shift);
+    if (id === 'sol') {
+      this.light = 'Sun';
+      return;
+    }
+    this.light = StarNode;
+    // Children use the ecliptic axes, like the Sol system's zones. OpenSpace takes the
+    // matrix column by column.
+    const columns = [0, 1, 2].flatMap((c) => EclipticToGalactic.map((row) => row[c]!));
+    await this.engine.call('openspace.addSceneGraphNode', [{
+      Identifier: SystemNode,
+      Parent: 'Root',
+      Transform: { Rotation: { Type: 'StaticRotation', Rotation: columns } },
+      GUI: { Name: system.name, Path: '/Free Star Trader', Hidden: true },
+    }]);
+    const nodes = starNodes(system, SystemNode, StarNode, OrbitsNode, {
+      glareTexture: look?.glare ?? '', colour: this.starColour,
+    });
+    for (const node of nodes) await this.engine.call('openspace.addSceneGraphNode', [node]);
+    // The ship arrives at the zone's centre facing the star, on its -x side.
+    await this.engine.call('openspace.addSceneGraphNode', [{
+      Identifier: DeepSpaceNode,
+      Parent: SystemNode,
+      Transform: {
+        Translation: { Type: 'StaticTranslation', Position: [deepSpaceDistance(system), 0, 0] },
+      },
+      GUI: { Name: `Deep space, ${system.name}`, Path: '/Free Star Trader', Hidden: true },
+    }]);
+  }
+
+  /**
+   * For a zone round a planet of another system: adds the planet, the first time the
+   * ship goes there in this visit to the system.
+   */
+  private async addPlanet(zone: string): Promise<void> {
+    const letter = generatedZone(zone)?.planet;
+    if (!letter || !this.system || this.planets.has(letter)) return;
+    this.planets.add(letter);
+    for (const node of planetNodes(this.system, letter, OrbitsNode, StarNode)) {
+      await this.engine.call('openspace.addSceneGraphNode', [node]);
+    }
+  }
+
   /** Moves the ship to another zone at once. */
   private async moveShipTo(zone: string, ship: ShipMotion): Promise<void> {
+    await this.addPlanet(zone);
     await this.engine.call('openspace.removeSceneGraphNode', [ShipNode]);
     await this.addShip(zone, ship);
     this.zoneId = zone;
@@ -303,7 +452,12 @@ export class SceneMirror {
     this.engine.call('openspace.setPropertyValueSingle', [
       `Scene.${ShipNode}.Rotation.Rotation`, [0, 0, ship.heading], seconds,
     ]).catch(() => {});
-    if (this.galaxyMap.isOpen) this.galaxyMap.updateHeading(ship.heading, seconds);
+    // Keeps the maps on the zone's axes as the ship turns.
+    for (const frame of [ChaseFrame, OverheadFrame]) {
+      this.engine.call('openspace.setPropertyValueSingle', [
+        `Scene.${frame}.Rotation.Rotation`, [0, 0, -ship.heading], seconds,
+      ]).catch(() => {});
+    }
   }
 
   /**
@@ -381,6 +535,7 @@ export class SceneMirror {
   /** The player's choice of view: behind the ship, or overhead with north at the top. */
   setOverhead(overhead: boolean): void {
     this.overhead = overhead;
+    if (this.ready) this.placeMaps();
     if (this.flightInEngine) {
       this.set('Modules.GameEngine.ChaseOverhead', overhead && !this.viewingStation);
     }
@@ -420,7 +575,7 @@ export class SceneMirror {
             Acceleration: stats.thrust,
             TurnRate: stats.turnRate,
             MaxSpeed: stats.maxSpeed,
-            KeepOutRadius: z.bodyRadius + MinAltitude,
+            KeepOutRadius: keepOutRadius(z.bodyRadius),
           },
           Rotation: { Type: 'BodyRotation' },
         }
@@ -432,21 +587,65 @@ export class SceneMirror {
       Identifier: ShipNode,
       Parent: z.anchorNode,
       Transform: transform,
-      Renderable: this.model(this.data.ship),
+      Renderable: this.model(this.data.ship, this.light),
       GUI: { Name: this.data.ship.name, Path: '/Free Star Trader' },
     }]);
-    // The map goes with the ship's node, so it comes back with it.
-    await this.galaxyMap.add(
-      ShipNode, this.engineFlight, ship.heading, this.visitedSystems, systemOfZone(this.data, zone),
-    ).catch((e: Error) => console.warn(`Galaxy map: ${e.message}`));
+    await this.addMaps(zone, ship);
+  }
+
+  /**
+   * The maps beside the ship. They go with the ship's node, so they come back with it.
+   * With GameEngine the map frame undoes the ship's turn every frame; without it the
+   * frame is turned once, by the heading, and updateShip() keeps it turned.
+   */
+  /** Moves the maps to the right of the ship on screen, for the view. */
+  private placeMaps(): void {
+    this.engine.runScript(`if openspace.hasSceneGraphNode("${MapFrame}") then `
+      + `openspace.setParent("${MapFrame}", "${this.overhead ? OverheadOffset : ChaseFrame}") end`);
+  }
+
+  private async addMaps(zone: string, ship: ShipMotion): Promise<void> {
+    const offset = this.data.galaxy?.mapOffset ?? DefaultGalaxy.mapOffset;
+    const [ahead, right] = this.data.galaxy?.mapChaseOffset ?? DefaultGalaxy.mapChaseOffset;
+    const unturn = this.engineFlight
+      ? { Type: 'BodyRotation', Body: ShipNode, Inverse: true }
+      : { Type: 'StaticRotation', Rotation: [0, 0, -ship.heading] };
+    const gui = (name: string) => ({ Name: name, Path: '/Free Star Trader', Hidden: true });
+    const nodes = [
+      // The ship's nose is +x and its top +z, so its right side is -y.
+      { Identifier: ChaseOffset, Parent: ShipNode, Translation: [ahead, -right, 0] },
+      { Identifier: ChaseFrame, Parent: ChaseOffset, Rotation: unturn },
+      { Identifier: OverheadFrame, Parent: ShipNode, Rotation: unturn },
+      { Identifier: OverheadOffset, Parent: OverheadFrame, Translation: [offset, 0, 0] },
+      { Identifier: MapFrame, Parent: this.overhead ? OverheadOffset : ChaseFrame },
+    ];
+    for (const { Identifier, Parent, Translation, Rotation } of nodes) {
+      await this.engine.call('openspace.addSceneGraphNode', [{
+        Identifier,
+        Parent,
+        Transform: {
+          ...(Translation ? { Translation: { Type: 'StaticTranslation', Position: Translation } } : {}),
+          ...(Rotation ? { Rotation } : {}),
+        },
+        GUI: gui(Identifier.slice(NodePrefix.length)),
+      }]);
+    }
+    const system = this.system;
+    await this.galaxyMap.add(MapFrame, this.engineFlight, this.visitedSystems, systemOfZone(this.data, zone))
+      .catch((e: Error) => console.warn(`Galaxy map: ${e.message}`));
+    if (!system) return;
+    await this.systemMap.add(
+      MapFrame, system, mapBodies(system, this.starColour, this.solOrbits),
+      zonesOfSystem(this.data, system), zone, this.engineFlight,
+    ).catch((e: Error) => console.warn(`System map: ${e.message}`));
   }
 
   private set(uri: string, value: unknown): void {
     this.engine.call('openspace.setPropertyValueSingle', [uri, value]).catch(() => {});
   }
 
-  /** The thing's model, else its placeholder, else axes. */
-  private model(thing: Modelled): object {
+  /** The thing's model, lit by `light`, else its placeholder, else axes. */
+  private model(thing: Modelled, light: string): object {
     for (const m of [thing, thing.placeholder]) {
       if (!m?.model) continue;
       const found = this.models.find(m.model);
@@ -464,7 +663,7 @@ export class SceneMirror {
           Type: 'RenderableModel',
           GeometryFile: found,
           ModelScale: m.modelScale ?? 1,
-          LightSources: SunLight,
+          LightSources: starLight(light),
           ...animation,
         };
       }
@@ -473,7 +672,7 @@ export class SceneMirror {
   }
 
   private zone(id: string): Zone {
-    const zone = this.data.zones.find((z) => z.id === id);
+    const zone = zoneById(this.data, id, this.system);
     if (!zone) throw new Error(`Unknown zone "${id}"`);
     return zone;
   }

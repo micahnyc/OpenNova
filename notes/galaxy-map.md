@@ -49,6 +49,34 @@ Decisions are marked with who made them and when. Untested assumptions are marke
 - **Galaxy context** (Micah, 12 Dec 2026): local stars only. No zoomed-out Milky Way
   level. An arrow to the galactic centre was tried and taken out the same day.
 
+- **The current system sits at the origin** (Micah, 12 Dec 2026): at a star's real
+  distance (10¹⁷ m and more) OpenSpace's double-precision positions are only good to
+  tens of metres or worse, too coarse to fly a 20 m ship. So the system the ship is in is
+  always at the scene's origin, and the rest of the galaxy moves instead: the Sol system
+  and OpenSpace's star field shift by minus that system's position, so the sky looks as
+  it would from there. (First idea: park the other systems at the Milky Way's centre;
+  moving them to their true places costs nothing more and keeps the sky right.)
+- **Arriving in deep space** (Micah, 12 Dec 2026): a system with no station of its own in
+  `game.json` is arrived at in deep space near its star, with nothing to dock at.
+  Jumping to a system with stations, such as Sol, arrives at its first station. Systems
+  don't get a station each.
+- **Only what's needed is in the scene** (Micah, 12 Dec 2026): for another system, its
+  star and the arrival point; a planet only once the ship jumps to it (it stays until the
+  ship leaves the system). Nothing for the other 1,460 systems. The exoplanets module's
+  `addExoplanetSystem` was the model, but we copy only the parts we want (star, glare,
+  planet on its Kepler orbit), from our own data, without its habitable zones or orbit
+  uncertainty discs.
+- **Two maps** (Micah, 12 Dec 2026): a system map, a small model of the system the ship
+  is in with its planets on their orbits and their trails, for jumps within the system;
+  and the galaxy map, for jumps to other stars. **M** cycles: system map, galaxy map,
+  neither. Both sit to the right of the ship on screen, not round it.
+- **Picking** (Micah, 12 Dec 2026): from the list for the map showing in the Navigation
+  panel, or with **[** and **]**; **J** jumps to the pick. The pick gets a marker on the map.
+- **Flash transition** (Micah, 12 Dec 2026): a jump to another star flashes the screen
+  white; under it the old system is taken down and the new one set up. If systems ever
+  take long to load (models, generated surfaces), preload them at startup, or show a
+  loading screen.
+
 ## What OpenSpace already gives us
 
 Checked by reading OpenSpace's code, not yet tried in the engine:
@@ -87,6 +115,45 @@ First version, 12 Dec 2026 (steps 1 and 2 of the plan: data and the map in OpenS
   with the ship. Without GameEngine it is turned to match from the backend.
 - **M**, or the Galaxy map button in the Navigation panel, opens and closes it. It is not
   in the browser preview yet.
+
+### Two maps and travel between stars
+
+Built and tried in OpenSpace on 12 Dec 2026.
+
+- **Zones of other systems** (`galaxy.ts`, `zonesOfSystem` in `index.ts`): deep space,
+  `star:<system>`, and one round each planet with a known orbit,
+  `planet:<system>:<letter>`. Sol's zones are those in `game.json`, each naming its
+  `body` for the system map. `jump` in `game/rules.ts` goes between any zones of the
+  ship's system; `jumpToSystem` checks the range and adds to `visitedSystems`.
+- **The scene** (`scene.ts`, `starSystemNodes.ts`): `Kepler_Ecliptic` (the Sol system's
+  root) and `Stars` get a translation of minus the system's position in galactic metres.
+  Another system's `StarTrader_System` node sits at the origin on the ecliptic axes,
+  with the star (a plain-coloured globe and glare, coloured from the star field's B-V
+  colour map), the deep-space anchor √L AU out (at least 0.05 AU), and, under a node in
+  the frame the archive's orbits use (z towards the Sun, as the module has it), each
+  planet the ship has been to with its zone anchor. Models are lit by the current star.
+- **The maps** (`galaxyMap.ts`, `systemMap.ts`): both hang from `StarTrader_MapFrame`,
+  which keeps the zone's axes. Overhead it is `mapOffset` metres east of the ship (right
+  on screen, with north up); behind the ship it is `mapChaseOffset` metres ahead and to
+  the right. It moves between the two with `openspace.setParent` when the view changes.
+  The system map is scaled so the farthest place to jump to is `systemMapRadius` out, so
+  in Sol, Earth's orbit fills it and the outer planets reach beyond. Sol's orbits come
+  from `common/assets/solarsystem/orbits.asset`. Bodies are globes drawn
+  `systemMapBodySize` metres across; trails are `RenderableTrailOrbit`s. Markers: cyan for
+  where the ship is, amber for the pick.
+- **Jumping**: the drive spools as for an in-system jump; for another star the UI then
+  flashes white (`JumpFlashSeconds`), and once the screen is white the backend swaps
+  systems (`SceneMirror.jumpToSystem`).
+
+Still to do or check:
+
+1. The flash, on screen.
+2. The star seen up close in deep space: the deep-space point is far from a small star,
+   so it may show as little more than a point; the module's `sun.jpg` surface texture
+   isn't in our scene, so the globe is plain colour. A texture of our own may be wanted.
+3. Planets use the module's stand-in values for angles the archive leaves out (and our
+   `exoplanets.csv` doesn't fetch the argument of periapsis or transit times yet).
+4. In Sol the Moon sits on Earth at the system map's scale, so their markers overlap.
 
 ## Things that need care
 

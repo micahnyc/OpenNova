@@ -5,9 +5,10 @@
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
-  checkStory, type GameData, isStoryShape, type StarSystem, type Story, StoryIdPattern,
-  systemsFromExoplanetCsv,
+  checkStory, type GameData, isStoryShape, type Orbit, type StarSystem, type Story,
+  StoryIdPattern, systemsFromExoplanetCsv,
 } from '@freestartrader/shared';
+import type { SolOrbits } from './systemMap.js';
 
 async function readJson(...parts: string[]): Promise<unknown> {
   const file = path.join(...parts);
@@ -40,6 +41,47 @@ export async function loadGalaxy(dataDir: string): Promise<StarSystem[]> {
   catch (e) {
     throw new Error(`Could not read ${file}: ${(e as Error).message}`);
   }
+}
+
+/**
+ * Sol's planets and the Moon for the system map, from the Kepler elements in
+ * common/assets/solarsystem/orbits.asset, so the map and the scene agree.
+ */
+export async function loadSolOrbits(file: string): Promise<SolOrbits> {
+  const text = await readFile(file, 'utf8');
+  const field = (block: string, name: string): number => {
+    const m = new RegExp(`${name}\\s*=\\s*(-?[\\d.eE+-]+)`).exec(block);
+    if (!m) throw new Error(`${file}: no ${name} in "${block.slice(0, 40)}"`);
+    return Number(m[1]);
+  };
+  // OpenSpace's "2026 JAN 01 12:00:00" to ISO 8601, which KeplerTranslation also reads.
+  const epoch = (name: string): string => {
+    const m = new RegExp(`local ${name} = "(\\d{4}) (\\w{3}) (\\d{2}) ([\\d:]+)"`).exec(text);
+    if (!m) throw new Error(`${file}: no ${name}`);
+    const month = 'JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(m[2]!) / 3 + 1;
+    return `${m[1]}-${String(month).padStart(2, '0')}-${m[3]}T${m[4]}`;
+  };
+  const orbit = (block: string, au: number, at: string): Orbit => ({
+    semiMajorAxis: au,
+    eccentricity: field(block, 'Eccentricity'),
+    inclination: field(block, 'Inclination'),
+    ascendingNode: field(block, 'AscendingNode'),
+    argumentOfPeriapsis: field(block, 'ArgumentOfPeriapsis'),
+    meanAnomaly: field(block, 'MeanAnomaly'),
+    epoch: at,
+    period: field(block, 'PeriodDays'),
+  });
+  const planetEpoch = epoch('Epoch');
+  const planets = [...text.matchAll(/^\s+(\w+) = \{ (SemiMajorAxisAU[^}]*)\}/gm)]
+    .map(([, name, block]) => ({
+      name: name!, orbit: orbit(block!, field(block!, 'SemiMajorAxisAU'), planetEpoch),
+    }));
+  const moon = /local Moon = \{([^}]*)\}/.exec(text)?.[1];
+  if (planets.length !== 8 || !moon) throw new Error(`${file}: expected 8 planets and the Moon`);
+  return {
+    planets,
+    moon: orbit(moon, field(moon, 'SemiMajorAxisKm') / 149597870.7, epoch('MoonEpoch')),
+  };
 }
 
 export class StoryStore {

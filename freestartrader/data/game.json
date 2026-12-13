@@ -27,12 +27,14 @@
       "id": "earth-orbit",
       "name": "Earth orbit",
       "anchorNode": "Kepler_EarthPosition",
+      "body": "Earth",
       "bodyRadius": 6378137
     },
     {
       "id": "lunar-orbit",
       "name": "Lunar orbit",
       "anchorNode": "Kepler_MoonPosition",
+      "body": "Moon",
       "bodyRadius": 1738140
     }
   ],

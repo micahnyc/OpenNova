@@ -7,6 +7,11 @@ import type { Controls, ShipMotion, ShipType } from './index.js';
 /** Closest a ship may get to the body's surface, metres. */
 export const MinAltitude = 100_000;
 
+/** How close to a zone's centre ships may fly, metres: none in deep space, with no body. */
+export function keepOutRadius(bodyRadius: number): number {
+  return bodyRadius > 0 ? bodyRadius + MinAltitude : 0;
+}
+
 export const NoControls: Controls = { thrust: false, left: false, right: false, brake: false };
 
 export function speedOf(m: ShipMotion): number {
@@ -49,7 +54,7 @@ export function stepFlight(
   // Keep out of the planet: push back to the minimum altitude and drop the inward
   // part of the velocity.
   const r = Math.hypot(x, y);
-  const minR = bodyRadius + MinAltitude;
+  const minR = keepOutRadius(bodyRadius);
   if (r < minR && r > 0) {
     const nx = x / r;
     const ny = y / r;

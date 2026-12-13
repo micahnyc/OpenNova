@@ -9,10 +9,14 @@ import {
   describeGoal,
   findStep,
   findStory,
+  type GalaxyView,
+  generatedZone,
+  type MapView,
   type GameData,
   GameSocketPath,
   type GameState,
   type Intent,
+  JumpFlashSeconds,
   type JumpProgress,
   type MessageStep,
   nameOf,
@@ -22,6 +26,7 @@ import {
   shipFor,
   type Situation,
   type Story,
+  systemOfZone,
 } from '@freestartrader/shared';
 import type { Preview } from './preview.js';
 import './style.css';
@@ -43,7 +48,10 @@ startScreen.id = 'start';
 /** Bottom right: a gear button that opens the Game panel (saves, new game, credits). */
 const settings = document.createElement('div');
 settings.id = 'settings';
-document.body.append(helm, comms, startScreen, settings, toasts);
+/** The white flash of a jump to another star system. */
+const flash = document.createElement('div');
+flash.id = 'flash';
+document.body.append(helm, comms, startScreen, settings, toasts, flash);
 
 // preview.html asks for a 3D view of its own; inside OpenSpace the page stays clear.
 let preview: Preview | null = null;
@@ -63,8 +71,10 @@ let situation: Situation | null = null;
 let stories: Story[] = [];
 let engineConnected = false;
 let jumping: JumpProgress | null = null;
-/** The galaxy map is open around the ship (in OpenSpace). */
-let galaxyMap = false;
+/** The map showing beside the ship (in OpenSpace). */
+let mapView: MapView = 'off';
+/** The systems around the ship and the one picked on the map. */
+let galaxy: GalaxyView | null = null;
 /** The player asked for a new game and is picking a race again. */
 let picking = false;
 /** The Credits screen is open, over the start screen or the game. */
@@ -114,16 +124,23 @@ function handle(message: ServerMessage): void {
       situation = message.situation;
       if (engineConnected !== message.engineConnected) panelsDirty = true;
       engineConnected = message.engineConnected;
-      if (jumping?.phase !== message.jump?.phase) panelsDirty = true;
+      if (jumping?.phase !== message.jump?.phase) {
+        panelsDirty = true;
+        if (message.jump?.phase === 'flight' && message.jump.system) startFlash(message.jump.length);
+      }
       jumping = message.jump;
-      if (galaxyMap !== message.galaxyMap) panelsDirty = true;
-      galaxyMap = message.galaxyMap;
+      if (mapView !== message.map) panelsDirty = true;
+      mapView = message.map;
       // Redraw the panels only when something they show changed: all but the motion.
       const shown = (s: GameState) => JSON.stringify({ ...s, time: null, ship: null });
       if (!before || shown(before) !== shown(state)) panelsDirty = true;
       if (data) preview?.update(data, state, message.clock.paused, jumping);
       break;
     }
+    case 'galaxy':
+      galaxy = message.galaxy;
+      panelsDirty = true;
+      break;
     case 'saves':
       saveSlots = message.slots;
       panelsDirty = true;
@@ -159,17 +176,60 @@ const controls: Controls = { thrust: false, left: false, right: false, brake: fa
 /** V switches the camera between behind the ship and overhead. */
 const ViewKeyCode = 86;
 let overhead = ChaseFraming.startOverhead;
-/** M opens and closes the galaxy map. */
+/** M shows the system map, then the galaxy map, then neither. */
 const MapKeyCode = 77;
+const NextMap: Record<MapView, MapView> = { off: 'system', system: 'galaxy', galaxy: 'off' };
+/** With a map showing, [ and ] pick the previous and next place on it, J jumps there. */
+const PrevKeyCode = 219;
+const NextKeyCode = 221;
+const JumpKeyCode = 74;
+
+/** The places to pick on the map showing, and the one picked. */
+function pickable(): { ids: string[]; picked: string | null } {
+  if (!galaxy) return { ids: [], picked: null };
+  return mapView === 'galaxy'
+    ? { ids: galaxy.inRange.map((x) => x.id), picked: galaxy.selected }
+    : { ids: galaxy.zones.map((z) => z.id).filter((id) => id !== state?.zone), picked: galaxy.selectedZone };
+}
+
+function pick(id: string | null): void {
+  send(mapView === 'galaxy' ? { type: 'selectSystem', system: id } : { type: 'selectZone', zone: id });
+}
+
+/** Picks the place `step` along the map's list from the one picked. */
+function pickStep(step: number): void {
+  const { ids, picked } = pickable();
+  if (!ids.length) return;
+  const at = ids.indexOf(picked ?? '');
+  pick(ids[at < 0 ? (step > 0 ? 0 : ids.length - 1) : (at + step + ids.length) % ids.length]!);
+}
+
+function jumpToPicked(): void {
+  const { picked } = pickable();
+  if (!picked) return;
+  send(mapView === 'galaxy' ? { type: 'jumpSystem', system: picked } : { type: 'jump', zone: picked });
+}
 
 function setKey(e: KeyboardEvent, down: boolean): void {
   if (e.target instanceof HTMLInputElement) return;
   if (e.keyCode === MapKeyCode || e.code === 'KeyM') {
     // The map is drawn in OpenSpace's scene; the browser preview has none yet.
     if (down && !e.repeat && state?.started && engineConnected) {
-      send({ type: 'galaxyMap', open: !galaxyMap });
+      send({ type: 'map', map: NextMap[mapView] });
     }
     return;
+  }
+  if (mapView !== 'off' && engineConnected) {
+    const step = e.keyCode === PrevKeyCode || e.code === 'BracketLeft' ? -1
+      : e.keyCode === NextKeyCode || e.code === 'BracketRight' ? 1 : 0;
+    if (step) {
+      if (down) pickStep(step);
+      return;
+    }
+    if (e.keyCode === JumpKeyCode || e.code === 'KeyJ') {
+      if (down && !e.repeat) jumpToPicked();
+      return;
+    }
   }
   if (e.keyCode === ViewKeyCode || e.code === 'KeyV') {
     if (down && !e.repeat) {
@@ -205,6 +265,22 @@ window.addEventListener('blur', () => {
 });
 
 // ---- Rendering ----
+
+/**
+ * Flashes the screen white for a jump to another star system: white within
+ * JumpFlashSeconds (the backend swaps systems once it is), held, then fading out over
+ * the rest of the flight.
+ */
+function startFlash(seconds: number): void {
+  const whiteBy = Math.min(1, JumpFlashSeconds / seconds);
+  flash.getAnimations().forEach((a) => a.cancel());
+  flash.animate([
+    { opacity: 0 },
+    { opacity: 1, offset: whiteBy },
+    { opacity: 1, offset: Math.max(whiteBy, 0.35) },
+    { opacity: 0 },
+  ], { duration: seconds * 1000, easing: 'ease-in-out' });
+}
 
 function showToast(text: string, error = false): void {
   const toast = el('div', { className: `toast${error ? ' error' : ''}`, textContent: text });
@@ -244,7 +320,15 @@ function formatDistance(metres: number): string {
 }
 
 const stationName = (id: string) => data?.stations.find((s) => s.id === id)?.name ?? id;
-const zoneName = (id: string) => data?.zones.find((z) => z.id === id)?.name ?? id;
+const systemName = (id: string) => (galaxy?.system.id === id ? galaxy.system.name
+  : galaxy?.inRange.find((x) => x.id === id)?.name ?? id);
+/** A zone's name: in the ship's system, or in game.json, or deep space in another system. */
+function zoneName(id: string): string {
+  const named = galaxy?.zones.find((z) => z.id === id)?.name ?? data?.zones.find((z) => z.id === id)?.name;
+  if (named) return named;
+  const made = generatedZone(id);
+  return made && made.planet === null ? `Deep space, ${systemName(made.system)}` : id;
+}
 
 /** Angle from the ship's nose to the nearest station, in degrees; 0 is straight ahead. */
 function bearingToNearest(s: GameState, sit: Situation): number | null {
@@ -300,8 +384,11 @@ function renderHelm(s: GameState, sit: Situation): void {
       ] : [el('div', { className: 'label' }, 'No station near')])),
     el('div', { className: 'keys' },
       el('kbd', {}, 'W'), ' thrust  ', el('kbd', {}, 'A'), ' ', el('kbd', {}, 'D'), ' turn  ',
-      el('kbd', {}, 'S'), ' brake  ', el('kbd', {}, 'V'), ' view  ', el('kbd', {}, 'M'), ' map  ',
-      'drag/wheel camera'));
+      el('kbd', {}, 'S'), ' brake  ', el('kbd', {}, 'V'), ' view  ',
+      ...(engineConnected ? [el('kbd', {}, 'M'), ' map  '] : []),
+      ...(mapView !== 'off' && engineConnected
+        ? [el('kbd', {}, '['), el('kbd', {}, ']'), ' pick  ', el('kbd', {}, 'J'), ' jump']
+        : ['drag/wheel camera'])));
 }
 
 function shipPanel(s: GameState): HTMLElement {
@@ -459,7 +546,11 @@ function stationPanel(s: GameState): HTMLElement {
 }
 
 function flightPanel(s: GameState): HTMLElement {
-  const others = data!.zones.filter((z) => z.id !== s.zone);
+  const here = systemOfZone(data!, s.zone);
+  // With OpenSpace, jumps in the system are on the system map; the browser preview has
+  // no maps, so it gets buttons for the zones in game.json.
+  const others = engineConnected ? []
+    : data!.zones.filter((z) => z.id !== s.zone && systemOfZone(data!, z.id) === here);
   return el('section', { className: 'panel' },
     heading('Navigation'),
     el('div', { className: 'actions' },
@@ -474,9 +565,57 @@ function flightPanel(s: GameState): HTMLElement {
         onclick: () => send({ type: 'jump', zone: z.id }),
       })),
       ...(engineConnected ? [el('button', {
-        textContent: galaxyMap ? 'Close galaxy map' : 'Galaxy map',
-        onclick: () => send({ type: 'galaxyMap', open: !galaxyMap }),
-      })] : [])));
+        textContent: { off: 'System map', system: 'Galaxy map', galaxy: 'Close map' }[mapView],
+        onclick: () => send({ type: 'map', map: NextMap[mapView] }),
+      })] : [])),
+    ...(engineConnected && galaxy && mapView === 'galaxy' ? starList(galaxy) : []),
+    ...(engineConnected && galaxy && mapView === 'system' ? zoneList(galaxy, s) : []));
+}
+
+/** With the system map showing: the places in the system, to pick one and jump there. */
+function zoneList(g: GalaxyView, s: GameState): HTMLElement[] {
+  const picked = g.zones.find((z) => z.id === g.selectedZone);
+  return [
+    heading(`${g.system.name} system`),
+    el('div', { className: 'star-list' },
+      ...g.zones.map((z) => el('button', {
+        className: z.id === g.selectedZone ? 'star picked' : 'star',
+        disabled: jumping !== null || z.id === s.zone,
+        onclick: () => send({ type: 'selectZone', zone: z.id === g.selectedZone ? null : z.id }),
+      }, el('span', {}, z.name), el('span', { className: 'value' }, z.id === s.zone ? 'Here' : '')))),
+    ...(picked ? [el('div', { className: 'actions' }, el('button', {
+      textContent: `Jump to ${picked.name}`,
+      disabled: jumping !== null,
+      onclick: () => send({ type: 'jump', zone: picked.id }),
+    }))] : []),
+  ];
+}
+
+/** With the galaxy map open: the systems in jump range, to pick one and jump there. */
+function starList(g: GalaxyView): HTMLElement[] {
+  const picked = g.inRange.find((x) => x.id === g.selected);
+  const describe = (x: GalaxyView['inRange'][number]) => [
+    x.spectralType, `${x.planets} known planet${x.planets === 1 ? '' : 's'}`,
+  ].filter(Boolean).join(', ');
+  return [
+    heading(`Stars within ${g.jumpRange} ly of ${g.system.name}`),
+    ...(g.inRange.length ? [] : [el('div', { className: 'row' }, 'None in jump range')]),
+    el('div', { className: 'star-list' },
+      ...g.inRange.map((x) => el('button', {
+        className: x.id === g.selected ? 'star picked' : 'star',
+        disabled: jumping !== null,
+        title: describe(x),
+        onclick: () => send({ type: 'selectSystem', system: x.id === g.selected ? null : x.id }),
+      }, el('span', {}, x.name), el('span', { className: 'value' }, `${x.distance.toFixed(1)} ly`)))),
+    ...(picked ? [
+      el('div', { className: 'row' }, describe(picked)),
+      el('div', { className: 'actions' }, el('button', {
+        textContent: `Jump to ${picked.name}`,
+        disabled: jumping !== null,
+        onclick: () => send({ type: 'jumpSystem', system: picked.id }),
+      })),
+    ] : []),
+  ];
 }
 
 /** A gear outline: eight teeth around a ring. */

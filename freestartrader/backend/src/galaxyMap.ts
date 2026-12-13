@@ -1,10 +1,11 @@
 // The galaxy map: a small 3D map of the real stars around the player's ship, opened like
-// a hologram when plotting a jump (see notes/galaxy-map.md). It rides on the ship's node
-// but keeps the zone's ecliptic axes, so its directions match the sky around it. The
-// system the ship is in sits at the ship.
+// a hologram when plotting a jump (see notes/galaxy-map.md). It rides beside the ship
+// (scene.ts) but keeps the zone's ecliptic axes, so its directions match the sky around
+// it. The system the ship is in sits at the map's centre.
 //
 // Its stars are a RenderableStars node reading a star file the backend writes: the
-// systems within jump range of those visited.
+// systems within jump range of those visited. The system picked to jump to has a marker
+// (GameEngine's RenderableScreenMarker), which points the way when it's off screen.
 
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -15,16 +16,13 @@ import {
   DefaultGalaxy, type GalaxySettings, LightYearsPerParsec,
   revealedSystems, type StarSystem,
 } from '@freestartrader/shared';
+// The reddest colour index drawn: OpenSpace's colour map turns red dwarfs purple past it.
+import { MaxBv } from './starSystemNodes.js';
 
 /** OpenSpace's parsec, metres (its distanceconstants.h). */
 const ParsecMetres = 3.08567756e16;
 /** The Sun's absolute magnitude; OpenSpace's star shader uses the same value. */
 const SunAbsMagnitude = 4.83;
-/**
- * Reddest colour index the map uses. OpenSpace's star colour map turns magenta past
- * this, which would show the coolest red dwarfs as purple.
- */
-const MaxBv = 1.8;
 
 /** Where star files go. OpenSpace reads them from here, on the same computer. */
 const StarFileDir = path.join(os.tmpdir(), 'freestartrader', 'galaxymap');
@@ -33,10 +31,16 @@ export class GalaxyMap {
   private readonly settings: GalaxySettings;
   private open = false;
   /** Node ids; all start with the scene's prefix, so a resync removes them too. */
-  private readonly nodes: { map: string; stars: string };
+  private readonly nodes: { map: string; stars: string; marker: string };
   /** The star file the map shows, once written. */
   private file: string | null = null;
   private textures: { colorMap: string; glare: string; core: string } | null = null;
+  /** The system the map is centred on, and the one picked on it. */
+  private current = 'sol';
+  private selected: string | null = null;
+  /** The map's nodes are in the scene, and GameEngine's marker can be drawn. */
+  private added = false;
+  private markers = false;
 
   constructor(
     private readonly engine: EngineConnection,
@@ -48,6 +52,7 @@ export class GalaxyMap {
     this.nodes = {
       map: `${prefix}GalaxyMap`,
       stars: `${prefix}GalaxyMapStars`,
+      marker: `${prefix}GalaxyMapMarker`,
     };
   }
 
@@ -56,30 +61,27 @@ export class GalaxyMap {
   }
 
   /**
-   * Adds the map's nodes to the ship's node; they go when it does, so call this whenever
-   * the ship is added. With GameEngine the map undoes the ship's turn every frame;
-   * without it the map is turned once, by `heading`, and updateHeading() keeps it turned.
+   * Adds the map's nodes under `frame`, a node beside the ship on the zone's axes; they
+   * go when the ship does, so call this whenever the ship is added.
    */
   async add(
-    shipNode: string, engineFlight: boolean, heading: number,
-    visited: readonly string[], current: string,
+    frame: string, engineFlight: boolean, visited: readonly string[], current: string,
   ): Promise<void> {
+    this.added = false;
+    this.markers = engineFlight;
     this.textures ??= await this.starTextures();
     if (!this.textures) {
       console.warn('Galaxy map: no Stars node to borrow star textures from; no map');
       return;
     }
+    this.current = current;
     this.file = await this.writeStarFile(visited, current);
-    const rotation = engineFlight
-      ? { Type: 'BodyRotation', Body: shipNode, Inverse: true }
-      : { Type: 'StaticRotation', Rotation: [0, 0, -heading] };
     const { mapScale, mapStarSize } = this.settings;
     const hidden = { Path: '/Free Star Trader/Galaxy map', Hidden: true };
 
     await this.engine.call('openspace.addSceneGraphNode', [{
       Identifier: this.nodes.map,
-      Parent: shipNode,
-      Transform: { Rotation: rotation },
+      Parent: frame,
       GUI: { Name: 'Galaxy map', ...hidden },
     }]);
     await this.engine.call('openspace.addSceneGraphNode', [{
@@ -104,22 +106,69 @@ export class GalaxyMap {
       },
       GUI: { Name: 'Galaxy map stars', ...hidden },
     }]);
+    this.added = true;
+    await this.addMarker();
   }
 
   setOpen(open: boolean): void {
     this.open = open;
     this.set(`Scene.${this.nodes.stars}.Renderable.Enabled`, open);
+    if (this.selected) this.set(`Scene.${this.nodes.marker}.Renderable.Enabled`, open);
   }
 
-  /** Without GameEngine: keeps the map on the zone's axes as the ship turns. */
-  updateHeading(heading: number, seconds: number): void {
-    this.engine.call('openspace.setPropertyValueSingle', [
-      `Scene.${this.nodes.map}.Rotation.Rotation`, [0, 0, -heading], seconds,
-    ]).catch(() => {});
+  /** Marks a system on the map, or none. */
+  async select(system: string | null): Promise<void> {
+    if (system === this.selected) return;
+    this.selected = system;
+    if (!this.added) return;
+    if (this.markers) {
+      // Sent before the new marker, in order, on the same connection.
+      this.engine.runScript(
+        `if openspace.hasSceneGraphNode("${this.nodes.marker}") then `
+        + `openspace.removeSceneGraphNode("${this.nodes.marker}") end`,
+      );
+    }
+    await this.addMarker();
   }
+
+  /** The marker on the picked system, if any; GameEngine only. */
+  private async addMarker(): Promise<void> {
+    const centre = this.systems.find((s) => s.id === this.current);
+    const picked = this.systems.find((s) => s.id === this.selected);
+    if (!this.markers || !centre || !picked) return;
+    const { mapScale } = this.settings;
+    await this.engine.call('openspace.addSceneGraphNode', [{
+      Identifier: this.nodes.marker,
+      Parent: this.nodes.map,
+      Transform: {
+        Translation: {
+          Type: 'StaticTranslation',
+          Position: picked.position.map((v, i) => (v - centre.position[i]!) * mapScale),
+        },
+      },
+      Renderable: {
+        Type: 'RenderableScreenMarker',
+        Enabled: this.open,
+        // The interface's amber (--amber in style.css), as on the stations.
+        Color: [1, 0.671, 0.18],
+      },
+      GUI: { Name: 'Galaxy map marker', Path: '/Free Star Trader/Galaxy map', Hidden: true },
+    }]);
+  }
+
+  /**
+   * The star field's colour map and textures, borrowed from OpenSpace's own (the Stars
+   * node), or null without it.
+   */
+  async starLook(): Promise<GalaxyMap['textures']> {
+    this.textures ??= await this.starTextures();
+    return this.textures;
+  }
+
 
   /** Shows the systems revealed by `visited`, centred on `current`. */
   async update(visited: readonly string[], current: string): Promise<void> {
+    this.current = current;
     const file = await this.writeStarFile(visited, current);
     if (file === this.file) return;
     this.file = file;
@@ -140,9 +189,13 @@ export class GalaxyMap {
       const lum = 10 ** ((SunAbsMagnitude - s.absoluteMagnitude) / 2.5);
       lines.push([x, y, z, Math.min(s.bv, MaxBv), lum, s.absoluteMagnitude].map((v) => +v!.toFixed(5)).join(','));
     }
-    const text = `${lines.join('\n')}\n`;
+    return this.writeFile('map', `${lines.join('\n')}\n`);
+  }
+
+  /** Writes a star file named by its contents, since OpenSpace caches them by name. */
+  private async writeFile(kind: string, text: string): Promise<string> {
     const hash = createHash('sha1').update(text).digest('hex').slice(0, 12);
-    const file = path.join(StarFileDir, `map-${hash}.csv`);
+    const file = path.join(StarFileDir, `${kind}-${hash}.csv`);
     await mkdir(StarFileDir, { recursive: true });
     await writeFile(file, text);
     return file;

@@ -10,7 +10,7 @@
 <body>
   <header class="top">
     <div class="wrap">
-      <p class="eyebrow">Project status · updated 12 Dec 2026, 9:49 pm ET</p>
+      <p class="eyebrow">Project status · updated 12 Dec 2026, 11:48 pm ET</p>
       <h1>Free Star Trader</h1>
       <p class="lede">Where Micah and Jamie check in: what is decided, what is still open, what is built and what comes next.</p>
       <nav class="jump">
@@ -36,7 +36,7 @@
         </article>
         <article>
           <h3>Next up</h3>
-          <p>Our own jump camera, then the galaxy map. Just finished: the jump transition, and a check that a fresh clone builds with one script.</p>
+          <p>More work on the maps, the jumps and the star systems; they work in OpenSpace but aren't finished. Then multi-jump routes and our own jump camera.</p>
         </article>
         <article>
           <h3>Biggest open question</h3>
@@ -257,9 +257,10 @@
           <h3>Milestone 2: travel between the stars <span class="tag progress">Next</span></h3>
           <ul class="items status">
             <li class="todo">Our own jump camera in <code>GameEngine</code>, so the planet you leave shrinks behind the ship and the next one grows ahead. OpenSpace's camera paths can't aim the shot that way, so today's flight shows mostly stars.</li>
-            <li class="done">Galaxy map: press M for a 3D map of the real stars around your ship, showing the known exoplanet systems within 25 light years of where you have been.</li>
-            <li class="todo">Pick a star to go to on the galaxy map, from the systems in jump range, and mark it.</li>
-            <li class="todo">Go-to routes and jumps between real stars.</li>
+            <li class="progress">Two maps beside the ship, to its right on screen: <kbd>M</kbd> shows the system map, then the galaxy map, then neither. The galaxy map shows the known exoplanet systems within 25 light years of where you have been; the system map is a small model of the system you are in, with its planets moving on their orbits.</li>
+            <li class="progress">Picking where to go: the Navigation panel lists the places on the map showing, <kbd>[</kbd> and <kbd>]</kbd> step through them, and the one picked gets a marker on the map. <kbd>J</kbd> or the panel's button jumps there.</li>
+            <li class="progress">Jumps between real stars, behind a white flash, and to their planets. You arrive in deep space near the star; each planet with a known orbit is a place to jump to, and appears in the scene when you go there. The system you are in always sits at the scene's origin, and the Sun and the star field move instead, so flying stays precise and the sky stays right. Tried in OpenSpace on 12 Dec; the flash itself not yet checked on screen.</li>
+            <li class="todo">Go-to routes: several jumps to a star beyond range, drawn on the map.</li>
             <li class="todo">Exoplanet zones with generated surfaces.</li>
           </ul>
         </li>
@@ -300,8 +301,16 @@
 
     <section class="wrap" id="screenshots">
       <h2>Screenshots</h2>
-      <p class="note">Flight, docked and lunar views from 12 Dec, with the new ship and station models.</p>
+      <p class="note">Flight, docked and lunar views from 12 Dec, with the new ship and station models, and the two maps.</p>
       <div class="gallery">
+        <figure class="shot">
+          <img src="images/startrader-system-map.jpg" alt="The ship in deep space near Proxima Centauri, seen from above. To its right floats a small model of the system: a red star with the tilted orbits of two planets and a cyan marker on the ship's position. The Navigation panel lists Deep space, Proxima Cen b orbit and Proxima Cen d orbit." loading="lazy" width="1706" height="960">
+          <figcaption>The system map at Proxima Centauri: the star, its two planets' orbits, and where the ship is.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/startrader-galaxy-map.jpg" alt="The ship in Earth orbit, seen from above. To its right floats a cloud of small coloured stars, mostly red dwarfs, with an amber marker on one. The Navigation panel lists stars within 25 light years of Sol, with Proxima Cen at 4.2 light years picked." loading="lazy" width="1706" height="960">
+          <figcaption>The galaxy map from Earth orbit: the stars within 25 light years, with Proxima Centauri picked.</figcaption>
+        </figure>
         <figure class="shot wide">
           <img src="images/startrader-flight.jpg" alt="The player's grey fighter flying beside Meridian Station, a tall teal tower with a ring of docks, with South America in view on Earth behind. A console at the bottom shows speed, a dial pointing to the station, and the distance to it, 2.6 km." loading="lazy" width="1706" height="960">
           <figcaption>Flying in to Meridian Station, 2.6 km out, with South America below.</figcaption>

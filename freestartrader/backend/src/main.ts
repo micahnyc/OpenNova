@@ -15,7 +15,7 @@ import {
 } from '@common/backend';
 import type { GameState, Intent, ServerMessage } from '@freestartrader/shared';
 import { GameSocketPath } from '@freestartrader/shared';
-import { loadGalaxy, loadGameData, playable, StoryStore } from './content.js';
+import { loadGalaxy, loadGameData, loadSolOrbits, playable, StoryStore } from './content.js';
 import { createEditorApi } from './editorApi.js';
 import { SceneMirror } from './scene.js';
 import { GameSession } from './session.js';
@@ -52,9 +52,16 @@ async function main(): Promise<void> {
   // Flight happens in real time: one simulated second per real second.
   const clock = new GameClock(engine, new Date(data.startTime), 1);
   const models = new ModelLibrary(gameRoot, data.credits ?? []);
-  const scene = new SceneMirror(engine, data, models, systems);
+  const solOrbits = await loadSolOrbits(
+    path.join(gameRoot, '..', 'common', 'assets', 'solarsystem', 'orbits.asset'),
+  ).catch((e: Error) => {
+    console.warn(`System map: ${e.message}`);
+    return null;
+  });
+  const scene = new SceneMirror(engine, data, models, systems, solOrbits);
   const session = new GameSession(
     data, engine, clock, new SaveStore<GameState>(saveDir, SaveVersion, upgradeSave), scene,
+    systems,
   );
 
   const store = new StoryStore(path.join(dataDir, 'stories'));
