@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a reproducible problem in a game, tool or build.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please search existing issues first. Include only information you are comfortable sharing publicly.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Where did you encounter the problem?
+      options:
+        - Free Star Trader
+        - Free Lunar Base
+        - Shared engine / GameEngine
+        - Build / development tools
+        - Documentation / website
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, relevant version or commit, and hardware if relevant.
+      placeholder: e.g. Windows 11, branch main, commit abc123
+    validations:
+      required: false
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the steps, including relevant game, settings or data.
+      placeholder: |
+        1. Start ...
+        2. Select ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs, screenshots or other evidence
+      description: Paste relevant excerpts or add screenshots. Remove secrets and personal information.
+    validations:
+      required: false
