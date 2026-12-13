@@ -53,6 +53,9 @@ if [ ! -f "$STAMP" ]; then
     echo "$pin" > "$STAMP"
 fi
 
+# Our changes to OpenSpace (engine/patches), on top of the port's own patches.
+node "$ROOT/common/scripts/engine-patches.mjs" apply "$SRC"
+
 link="$SRC/modules/gameengine"
 codegen() { find "$SRC/bin" "$BDIR" -type f -perm -u+x -name codegen-tool 2>/dev/null | head -n 1; }
 

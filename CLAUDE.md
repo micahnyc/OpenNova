@@ -67,6 +67,9 @@ no restart.
   and `info/url.txt`) before it is converted or used. After using one, run
   `npm run credits`. See "Models and other art" in `README.md`.
 - `module/gameengine/` is generic C++: nothing in it may know about a particular game.
+- Changes to OpenSpace itself are patch files in `engine/patches`, one self-contained
+  commit each that could become a pull request to OpenSpace. Never commit the
+  `engine/OpenSpace` pointer to one of our own commits. See `notes/openspace-patches.md`.
 - Never commit to or rewrite another person's branch without asking them.
 - Before committing code, run `npm run typecheck` and `npm test`.
 

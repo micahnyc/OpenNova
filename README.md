@@ -17,6 +17,7 @@ See [notes/architecture-proposal.md](notes/architecture-proposal.md) for the des
 | Folder | Contents |
 | --- | --- |
 | `engine/OpenSpace/` | OpenSpace, as a git submodule, pinned to the commit the mac port pins |
+| `engine/patches/` | Our changes to OpenSpace, one patch each, that the build scripts apply: see [`notes/openspace-patches.md`](notes/openspace-patches.md) |
 | `engine/openspace-mac-port/` | Dave Pentecost's unofficial [macOS port of OpenSpace](https://github.com/dpentecost/openspace-mac-port), as a git submodule: the scripts and patches that build OpenSpace for Apple silicon |
 | `module/gameengine/` | Generic C++ `GameEngine` OpenSpace module, free of game concepts |
 | `common/` | Shared by the games: backend library (`@common/backend`), blank base and Kepler solar system assets, OpenSpace config, build and run scripts |
@@ -36,7 +37,7 @@ cd OpenNova
 ./common/scripts/build.ps1
 ```
 
-The script links `module/gameengine` into `engine/OpenSpace/modules/`, configures with the `windows-msvc` preset and builds `RelWithDebInfo` (use `-Config Debug` or `-Config Release` to change it). The first configure builds all vcpkg dependencies and takes a long time.
+The script applies our engine patches (`engine/patches`) as commits on an `opennova` branch in `engine/OpenSpace`, links `module/gameengine` into `engine/OpenSpace/modules/`, configures with the `windows-msvc` preset and builds `RelWithDebInfo` (use `-Config Debug` or `-Config Release` to change it). The first configure builds all vcpkg dependencies and takes a long time.
 
 ## Getting started (macOS)
 
@@ -54,7 +55,8 @@ common/scripts/run-mac.sh freestartrader
 
 The build script uses the mac port's own build, which fetches OpenSpace at its pinned
 commit, applies the port's patches and builds the graphics libraries OpenSpace needs on a
-Mac. It adds our `module/gameengine` to that build. Everything it makes goes in
+Mac. It applies our own engine patches (`engine/patches`) on top, and adds our
+`module/gameengine` to that build. Everything it makes goes in
 `engine/openspace-mac-port/work/`. The first build takes a long time.
 
 The mac port is unofficial and still changing. The build turns on OpenSpace's in-window
@@ -74,7 +76,8 @@ common/scripts/repin-mac-port.sh v0.8.0.400 # or a particular tag or commit
 It moves the mac port, moves OpenSpace to the commit the port now pins, and stages both.
 Rebuild (on a Mac with `common/scripts/build-mac.sh --refetch`), check that the games run,
 then commit. If a new OpenSpace breaks `module/gameengine`, fix the module in the same
-commit, or stay on the old version.
+commit, or stay on the old version. The build puts our engine patches back on the new
+version; if one no longer applies, see [`notes/openspace-patches.md`](notes/openspace-patches.md).
 
 On Windows, the first build after a move rebuilds most vcpkg libraries. If linking then
 fails with `cannot open file` for a `.lib` that has a slightly different name in

@@ -26,10 +26,15 @@ git -C "$ENGINE" cat-file -e "$os_ref^{commit}" 2>/dev/null || git -C "$ENGINE" 
 git -C "$ENGINE" -c advice.detachedHead=false checkout -q "$os_ref"
 git -C "$ENGINE" submodule update -q --init --recursive
 
-git -C "$ROOT" add engine/openspace-mac-port engine/OpenSpace
+git -C "$ROOT" add engine/openspace-mac-port
+# .gitmodules has git ignore engine/OpenSpace (its opennova branch carries our patches,
+# which must never be pinned), so `git add` skips it: record the new pin directly.
+git -C "$ROOT" update-index --cacheinfo "160000,$(git -C "$ENGINE" rev-parse HEAD),engine/OpenSpace"
 
 echo "Mac port:  $before_port -> $(git -C "$PORT" rev-parse --short HEAD)  $(git -C "$PORT" log -1 --format=%s | cut -c1-70)"
 echo "OpenSpace: $before_os -> $(git -C "$ENGINE" rev-parse --short HEAD)  $(git -C "$ENGINE" log -1 --format='%ad %s' --date=short | cut -c1-70)"
 echo
 echo "Both are staged. Next: rebuild (common/scripts/build.ps1 on Windows,"
 echo "common/scripts/build-mac.sh --refetch on a Mac), check the games run, then commit."
+echo "The build puts our patches (engine/patches) back on the new OpenSpace. If one no"
+echo "longer applies, see notes/openspace-patches.md."

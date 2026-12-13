@@ -1,2 +1,5 @@
 # Shell scripts keep Unix line endings everywhere, or bash fails on them (Git Bash too).
 *.sh text eol=lf
+
+# Patch files must stay byte for byte as written, or git am fails on them.
+*.patch -text

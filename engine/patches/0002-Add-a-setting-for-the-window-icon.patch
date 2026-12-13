@@ -1,0 +1,82 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Micah Acinapura <micahnyc@gmail.com>
+Date: Sat, 12 Dec 2026 20:57:51 -0500
+Subject: [PATCH 2/2] Add a setting for the window icon
+
+WindowIcon in the configuration file sets the image used as the icon of all
+windows. It defaults to the OpenSpace icon, so nothing changes unless it is
+set.
+
+The icon is now always loaded as RGBA, which is what GLFW expects. Before, an
+image without an alpha channel showed up as a scrambled icon.
+---
+ apps/OpenSpace/main.cpp                  | 5 +++--
+ include/openspace/engine/configuration.h | 2 ++
+ src/engine/configuration.cpp             | 7 +++++++
+ 3 files changed, 12 insertions(+), 2 deletions(-)
+
+diff --git a/apps/OpenSpace/main.cpp b/apps/OpenSpace/main.cpp
+index f6f8eeac74..d08aa0d3de 100644
+--- a/apps/OpenSpace/main.cpp
++++ b/apps/OpenSpace/main.cpp
+@@ -361,12 +361,13 @@ void mainInitFunc(GLFWwindow*) {
+     LDEBUG("Initializing OpenSpace Engine finished");
+ 
+     {
+-        const std::filesystem::path path = absPath("${DATA}/openspace-icon.png");
++        const std::filesystem::path path = absPath(global::configuration->windowIcon);
+         int x = 0;
+         int y = 0;
+         int n = 0;
+         const std::string p = path.string();
+-        unsigned char* data = stbi_load(p.c_str(), &x, &y, &n, 0);
++        // GLFW expects RGBA pixels, whatever the number of channels in the file.
++        unsigned char* data = stbi_load(p.c_str(), &x, &y, &n, STBI_rgb_alpha);
+ 
+         GLFWimage icon = {
+             .width = x,
+diff --git a/include/openspace/engine/configuration.h b/include/openspace/engine/configuration.h
+index 75e3037c40..ee1576fbf9 100644
+--- a/include/openspace/engine/configuration.h
++++ b/include/openspace/engine/configuration.h
+@@ -104,6 +104,8 @@ struct Configuration {
+     };
+     LoadingScreen loadingScreen;
+ 
++    std::string windowIcon = "${DATA}/openspace-icon.png";
++
+     bool isCheckingOpenGLState = false;
+     bool isLoggingOpenGLCalls = false;
+     bool isPrintingEvents = false;
+diff --git a/src/engine/configuration.cpp b/src/engine/configuration.cpp
+index 62150bad6d..11ab8e704e 100644
+--- a/src/engine/configuration.cpp
++++ b/src/engine/configuration.cpp
+@@ -347,6 +347,10 @@ namespace {
+         // Values in this table describe the behavior of the loading screen that is
+         // displayed while the scene graph is created and initialized.
+         std::optional<LoadingScreen> loadingScreen;
++
++        // The image that is used as the icon of all windows. Defaults to the OpenSpace
++        // icon.
++        std::optional<std::string> windowIcon;
+     };
+ } // namespace
+ #include "configuration_codegen.cpp"
+@@ -434,6 +438,8 @@ Dictionary Configuration::createDictionary() {
+         res.setValue("LoadingScreen", loadingScreenDict);
+     }
+ 
++    res.setValue("WindowIcon", windowIcon);
++
+     res.setValue("IsCheckingOpenGLState", isCheckingOpenGLState);
+     res.setValue("IsLoggingOpenGLCalls", isLoggingOpenGLCalls);
+     res.setValue("IsPrintingEvents", isPrintingEvents);
+@@ -624,6 +630,7 @@ void parseLuaState(Configuration& configuration) {
+             l.showLogMessages.value_or(c.loadingScreen.isShowingLogMessages);
+         c.loadingScreen.logo = l.logo.value_or(c.loadingScreen.logo);
+     }
++    c.windowIcon = p.windowIcon.value_or(c.windowIcon);
+ 
+     // ModuleConfigurations depend on the list of modules that are added, which has to be
+     // done dynamically. Hence we can't have it written directly into the struct

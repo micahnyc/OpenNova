@@ -1,0 +1,126 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Micah Acinapura <micahnyc@gmail.com>
+Date: Sat, 12 Dec 2026 20:57:42 -0500
+Subject: [PATCH 1/2] Add a setting for the loading screen logo
+
+LoadingScreen.Logo in the configuration file sets the image shown at the top
+of the loading screen. It defaults to the OpenSpace logo, so nothing changes
+unless it is set. Applications built on OpenSpace can use it to show their
+own logo while loading.
+---
+ include/openspace/engine/configuration.h    | 1 +
+ include/openspace/rendering/loadingscreen.h | 3 ++-
+ src/engine/configuration.cpp                | 6 ++++++
+ src/engine/openspaceengine.cpp              | 3 ++-
+ src/rendering/loadingscreen.cpp             | 6 +++---
+ 5 files changed, 14 insertions(+), 5 deletions(-)
+
+diff --git a/include/openspace/engine/configuration.h b/include/openspace/engine/configuration.h
+index 8f231ec964..75e3037c40 100644
+--- a/include/openspace/engine/configuration.h
++++ b/include/openspace/engine/configuration.h
+@@ -100,6 +100,7 @@ struct Configuration {
+         bool isShowingMessages = true;
+         bool isShowingNodeNames = true;
+         bool isShowingLogMessages = true;
++        std::string logo = "${DATA}/openspace-logo.png";
+     };
+     LoadingScreen loadingScreen;
+ 
+diff --git a/include/openspace/rendering/loadingscreen.h b/include/openspace/rendering/loadingscreen.h
+index 3e36d39863..0601a2db5b 100644
+--- a/include/openspace/rendering/loadingscreen.h
++++ b/include/openspace/rendering/loadingscreen.h
+@@ -30,6 +30,7 @@
+ #include <openspace/util/screenlog.h>
+ #include <chrono>
+ #include <cstdint>
++#include <filesystem>
+ #include <memory>
+ #include <mutex>
+ #include <random>
+@@ -56,7 +57,7 @@ public:
+     BooleanType(CatastrophicError);
+ 
+     LoadingScreen(ShowMessage showMessage, ShowNodeNames showNodeNames,
+-        ShowLogMessages showLogMessages);
++        ShowLogMessages showLogMessages, const std::filesystem::path& logo);
+     ~LoadingScreen();
+ 
+     void abort();
+diff --git a/src/engine/configuration.cpp b/src/engine/configuration.cpp
+index 00d514d12f..62150bad6d 100644
+--- a/src/engine/configuration.cpp
++++ b/src/engine/configuration.cpp
+@@ -339,6 +339,10 @@ namespace {
+             // If this value is set to 'true', the loading screen will display a list of
+             // warning and error messages.
+             std::optional<bool> showLogMessages;
++
++            // The image that is shown at the top of the loading screen. Defaults to the
++            // OpenSpace logo.
++            std::optional<std::string> logo;
+         };
+         // Values in this table describe the behavior of the loading screen that is
+         // displayed while the scene graph is created and initialized.
+@@ -425,6 +429,7 @@ Dictionary Configuration::createDictionary() {
+             "IsShowingLogMessages",
+             loadingScreen.isShowingLogMessages
+         );
++        loadingScreenDict.setValue("Logo", loadingScreen.logo);
+ 
+         res.setValue("LoadingScreen", loadingScreenDict);
+     }
+@@ -617,6 +622,7 @@ void parseLuaState(Configuration& configuration) {
+             l.showNodeNames.value_or(c.loadingScreen.isShowingNodeNames);
+         c.loadingScreen.isShowingLogMessages =
+             l.showLogMessages.value_or(c.loadingScreen.isShowingLogMessages);
++        c.loadingScreen.logo = l.logo.value_or(c.loadingScreen.logo);
+     }
+ 
+     // ModuleConfigurations depend on the list of modules that are added, which has to be
+diff --git a/src/engine/openspaceengine.cpp b/src/engine/openspaceengine.cpp
+index d333ffbacd..805ff444aa 100644
+--- a/src/engine/openspaceengine.cpp
++++ b/src/engine/openspaceengine.cpp
+@@ -639,7 +639,8 @@ void OpenSpaceEngine::initializeGL() {
+         ),
+         LoadingScreen::ShowLogMessages(
+             global::configuration->loadingScreen.isShowingLogMessages
+-        )
++        ),
++        absPath(global::configuration->loadingScreen.logo)
+     );
+ 
+     _loadingScreen->render();
+diff --git a/src/rendering/loadingscreen.cpp b/src/rendering/loadingscreen.cpp
+index d3821f54bc..bc63a4d35e 100644
+--- a/src/rendering/loadingscreen.cpp
++++ b/src/rendering/loadingscreen.cpp
+@@ -26,7 +26,6 @@
+ 
+ #include <openspace/engine/globals.h>
+ #include <openspace/engine/windowdelegate.h>
+-#include <openspace/filesystem/filesystem.h>
+ #include <openspace/font/font.h>
+ #include <openspace/font/fontmanager.h>
+ #include <openspace/font/fontrenderer.h>
+@@ -100,7 +99,8 @@ namespace {
+ namespace openspace {
+ 
+ LoadingScreen::LoadingScreen(ShowMessage showMessage, ShowNodeNames showNodeNames,
+-                             ShowLogMessages showLogMessages)
++                             ShowLogMessages showLogMessages,
++                             const std::filesystem::path& logo)
+     : _showMessage(showMessage)
+     , _showNodeNames(showNodeNames)
+     , _showLog(showLogMessages)
+@@ -152,7 +152,7 @@ LoadingScreen::LoadingScreen(ShowMessage showMessage, ShowNodeNames showNodeName
+ 
+     {
+         // Logo stuff
+-        _logoTexture = io::texture::loadTexture(absPath("${DATA}/openspace-logo.png"), 2);
++        _logoTexture = io::texture::loadTexture(logo, 2);
+     }
+ }
+ 

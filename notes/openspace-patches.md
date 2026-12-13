@@ -8,18 +8,41 @@ engine moves.
 
 ## How they are kept
 
-- The commits sit on the `opennova` branch in `engine/OpenSpace`, on top of the upstream
-  commit the mac port pins (see `README.md`).
-- Each one follows OpenSpace's `AGENTS.md` and `.github/AI_CODE_OF_CONDUCT.md`: their code
-  style, no AI co-author lines, and today's behaviour as the default, so the change is
-  safe for everyone else.
+- Each change is a patch file in `engine/patches`, made with `git format-patch`. Our
+  repository still pins `engine/OpenSpace` to plain upstream OpenSpace, the commit the mac
+  port pins (see `README.md`), so we can go months without a pull request to OpenSpace
+  and nothing needs a fork.
+- The build scripts apply them: `common/scripts/build.ps1` as commits on an `opennova`
+  branch in `engine/OpenSpace`, on top of the pinned commit; `build-mac.sh` on top of the
+  mac port's own patches in its copy of OpenSpace. Both use
+  `node common/scripts/engine-patches.mjs apply`, which does nothing when they are already
+  there and stops rather than lose engine commits that haven't been exported.
+- `.gitmodules` has git ignore `engine/OpenSpace`, so the local `opennova` branch never
+  shows up as a change and can't be committed by mistake: its commits exist only on each
+  computer. `repin-mac-port.sh` records a new pin explicitly.
+- Each change follows OpenSpace's `AGENTS.md` and `.github/AI_CODE_OF_CONDUCT.md`: their
+  code style, no AI co-author lines, and today's behaviour as the default, so the change
+  is safe for everyone else.
 - Settings we add are optional keys in `openspace.cfg`. We set them in
-  `common/config/games.cfg`. An OpenSpace without our commits ignores the keys and
+  `common/config/games.cfg`. An OpenSpace without our patches ignores the keys and
   behaves as before, so nightlies still run the games.
-- When the engine moves to a newer upstream commit, rebase the branch onto it. Drop any
-  commit OpenSpace has merged in the meantime.
-- To send one upstream: branch from OpenSpace's `master`, cherry-pick the commit, test,
-  and open the pull request from a fork.
+
+## Changing them
+
+1. Build once, so `engine/OpenSpace` is on the `opennova` branch.
+2. Make the change as a commit on that branch: a new commit for a new change, or amend
+   the existing one (`git rebase -i` in `engine/OpenSpace`) to change one. One commit per
+   change, each building on its own.
+3. Run `node common/scripts/engine-patches.mjs export`, which rewrites `engine/patches`
+   from the branch, and commit the patch files in our repository.
+
+When the engine moves to a newer upstream commit (`repin-mac-port.sh`), the next build
+applies the patches to it. If one no longer applies, rebase the `opennova` branch onto the
+new pin by hand, fix the conflict, and export again. Drop any patch OpenSpace has merged
+in the meantime.
+
+To send one upstream: branch from OpenSpace's `master`, apply that one patch with
+`git am`, test, and open the pull request from a fork.
 
 ## The list
 

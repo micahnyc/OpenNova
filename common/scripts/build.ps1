@@ -50,6 +50,9 @@ if (-not (Test-Path (Join-Path $Root 'engine/openspace-mac-port/pins.env'))) {
     Invoke-Checked git @('-C', $Root, 'submodule', 'update', '--init', 'engine/openspace-mac-port')
 }
 
+# Our changes to OpenSpace (engine/patches), as commits on its opennova branch.
+Invoke-Checked node @((Join-Path $Root 'common/scripts/engine-patches.mjs'), 'apply')
+
 # OpenSpace only finds modules inside its own modules/ folder, so link ours in.
 if (-not (Test-Path $ModuleLink)) {
     Write-Host "Linking $ModuleLink -> $ModuleSource"
