@@ -101,6 +101,14 @@ npm run dev:startrader   # Free Star Trader: prints the story editor and browser
 npm test
 ```
 
+These servers leave a running OpenSpace alone, so the two can run side by side. To have a
+standalone server drive OpenSpace's scene, close any other copy of the game that does,
+then build the UI and add `--engine`:
+
+```sh
+npm run dev -w freestartrader/backend -- --engine
+```
+
 ## Models and other art
 
 Art we didn't make ourselves (downloaded models, textures, images) stays out of git, in a

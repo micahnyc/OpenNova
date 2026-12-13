@@ -7,6 +7,7 @@ export type { Credit, CreditsFile } from './credits.js';
 export { GameClock } from './clock.js';
 export { EngineConnection } from './engine.js';
 export { firstReturn } from './lua.js';
+export { oneAtATime } from './serial.js';
 export { defaultSaveDir, SaveStore } from './saves.js';
 export { parseBackendArgs } from './args.js';
 export type { BackendArgs } from './args.js';

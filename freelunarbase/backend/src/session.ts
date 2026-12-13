@@ -7,7 +7,9 @@
 import { randomUUID } from 'node:crypto';
 import type { GameState, Intent, ModuleType, ServerMessage } from '@freelunarbase/shared';
 import { SpeedSteps } from '@freelunarbase/shared';
-import type { EngineConnection, GameClock, ModelLibrary, SaveStore } from '@common/backend';
+import {
+  type EngineConnection, type GameClock, type ModelLibrary, oneAtATime, type SaveStore,
+} from '@common/backend';
 import type { GameData } from './game/rules.js';
 import { MaxStepDays, newGame, placeModule, removeModule, step } from './game/rules.js';
 import { SceneMirror } from './scene.js';
@@ -28,6 +30,8 @@ type Send = (message: ServerMessage) => void;
 export class GameSession {
   private state: GameState;
   private sceneRetry: NodeJS.Timeout | null = null;
+  /** Rebuilds the scene from the current state, never two rebuilds at once. */
+  private readonly syncScene = oneAtATime(() => this.resyncScene());
   private waitingForGlobe = false;
   /** Set while the clock is being moved, so the jump isn't simulated. */
   private pendingTime: { target: number; since: number } | null = null;
@@ -185,11 +189,11 @@ export class GameSession {
     this.broadcastState();
   }
 
-  private syncScene(): void {
+  private async resyncScene(): Promise<void> {
     if (this.sceneRetry) clearTimeout(this.sceneRetry);
     this.sceneRetry = null;
     if (!this.engine.connected) return;
-    this.scene.resync(this.state.modules, this.catalog)
+    await this.scene.resync(this.state.modules, this.catalog)
       .then((synced) => {
         if (synced) {
           this.waitingForGlobe = false;

@@ -1,7 +1,7 @@
 // The running game: owns the authoritative state, flies the ship, handles intents from
 // the UI and keeps the OpenSpace scene in step.
 
-import type { EngineConnection, GameClock, SaveStore } from '@common/backend';
+import { type EngineConnection, type GameClock, oneAtATime, type SaveStore } from '@common/backend';
 import type {
   Controls, GameData, GameState, Intent, JumpProgress, ServerMessage, Story, StoryEvent,
   StoryResult,
@@ -28,6 +28,8 @@ export class GameSession {
   private controls: Controls = NoControls;
   private flightTimer: NodeJS.Timeout | null = null;
   private sceneRetry: NodeJS.Timeout | null = null;
+  /** Rebuilds the scene from the current state, never two rebuilds at once. */
+  private readonly syncScene = oneAtATime(() => this.resyncScene());
   private lastFlight = Date.now();
   private lastBroadcast = 0;
   /** A GameEngine read is in flight; don't start another. */
@@ -308,12 +310,12 @@ export class GameSession {
     this.broadcast();
   }
 
-  private syncScene(): void {
+  private async resyncScene(): Promise<void> {
     if (this.sceneRetry) clearTimeout(this.sceneRetry);
     this.sceneRetry = null;
     this.scene.shipStats = shipFor(this.data, this.state.race);
     if (!this.engine.connected) return;
-    this.scene.resync(this.state.zone, this.state.ship)
+    await this.scene.resync(this.state.zone, this.state.ship)
       .then((synced) => {
         if (synced) {
           this.scene.followShip(this.state.ship);

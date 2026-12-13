@@ -78,7 +78,8 @@ async function main(): Promise<void> {
     onShutdown: () => session.stop(),
   });
 
-  engine.start();
+  if (args.engine) engine.start();
+  else console.log('Not connecting to OpenSpace (add --engine to drive its scene)');
   session.start();
 }
 

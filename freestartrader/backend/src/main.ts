@@ -90,7 +90,8 @@ async function main(): Promise<void> {
   console.log(`Story editor: ${site}/editor.html`);
   console.log(`Game in a browser, without OpenSpace: ${site}/preview.html`);
 
-  engine.start();
+  if (args.engine) engine.start();
+  else console.log('Not connecting to OpenSpace (add --engine to drive its scene)');
   session.start();
 }
 

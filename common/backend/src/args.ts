@@ -2,6 +2,9 @@
 //
 //   node backend.js --directories "[...]" [--redirect <endpoint>] --http-port 4680
 //                   --ws-address localhost --ws-port 4682 --auto-close --local
+//
+// A backend started by hand stays away from OpenSpace unless given --engine: two
+// backends driving one scene remove each other's nodes, which can crash OpenSpace.
 
 import { parseArgs } from 'node:util';
 
@@ -14,6 +17,11 @@ export interface BackendArgs {
   wsPort: number;
   autoClose: boolean;
   local: boolean;
+  /**
+   * Whether to connect to OpenSpace and drive its scene: true when OpenSpace launched
+   * this backend (it passes --auto-close), or when asked with --engine.
+   */
+  engine: boolean;
   /** Any other --name value options, such as a game's --data or --saves. */
   extra: Record<string, string>;
 }
@@ -38,6 +46,7 @@ export function parseBackendArgs(argv = process.argv.slice(2)): BackendArgs {
       'ws-port': { type: 'string', default: '4682' },
       'auto-close': { type: 'boolean', default: false },
       'local': { type: 'boolean', default: false },
+      'engine': { type: 'boolean', default: false },
     },
   });
   const str = (name: string): string => {
@@ -56,6 +65,7 @@ export function parseBackendArgs(argv = process.argv.slice(2)): BackendArgs {
     wsPort: Number(str('ws-port')),
     autoClose: values['auto-close'] === true,
     local: values['local'] === true,
+    engine: values['engine'] === true || values['auto-close'] === true,
     extra,
   };
 }
