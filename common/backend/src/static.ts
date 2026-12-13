@@ -72,7 +72,9 @@ export function createStaticHandler(endpoints: Endpoint[], redirect: string) {
 }
 
 /** Sends a file, or a directory's index.html, or 404 if there is neither. */
-export async function serveFile(file: string, res: ServerResponse): Promise<void> {
+export async function serveFile(
+  file: string, res: ServerResponse, cacheControl = 'no-cache',
+): Promise<void> {
   try {
     let info = await stat(file);
     if (info.isDirectory()) {
@@ -82,7 +84,7 @@ export async function serveFile(file: string, res: ServerResponse): Promise<void
     res.writeHead(200, {
       'Content-Type': MimeTypes[path.extname(file).toLowerCase()] ?? 'application/octet-stream',
       'Content-Length': info.size,
-      'Cache-Control': 'no-cache',
+      'Cache-Control': cacheControl,
     });
     createReadStream(file).pipe(res);
   }
