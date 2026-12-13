@@ -404,7 +404,6 @@ function renderHelm(s: GameState, sit: Situation): void {
   helm.hidden = !comms.hidden;
   if (helm.hidden) return;
   helm.classList.toggle('docked', s.docked !== null);
-  helmHud.replaceChildren(...hudToggle('helm'));
   const where = el('div', { className: 'where' },
     el('span', { className: 'label' }, zoneName(s.zone)),
     ...(s.docked ? [el('span', {}, `Docked at ${stationName(s.docked)}`)] : []),
@@ -931,6 +930,8 @@ function renderGame(): void {
     renderStart(state);
     renderComms(state);
     if (!inGame) comms.hidden = true;
+    // Not in renderHelm: a button replaced on every update loses clicks.
+    helmHud.replaceChildren(...hudToggle('helm'));
   }
   if (inGame) renderHelm(state, situation);
   else helm.hidden = true;
