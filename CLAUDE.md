@@ -53,12 +53,14 @@ no restart.
 
 - All names, characters, factions, ships and story are original. Other games can inspire
   roles and mechanics, but don't use their names, text, art or lore.
-- These are RPGs, not 4X games. The player is one character with a ship, growing through
+- Free Star Trader is an RPG, not a 4X game. The player is one character with a ship, growing through
   skills, gear, reputation, faction standing and story. No colonies, settlements,
   populations, empires, conquest, tribute or governing. A player's base is a personal home,
   like a house in Skyrim: somewhere to keep things and come back to, not something to grow
   or manage. Factions can gain and lose power in the background, but the player doesn't
   run it.
+  None of this applies to Free Lunar Base, a base-building game with its own rules, notes
+  and to-do list: see `freelunarbase/CLAUDE.md` and `freelunarbase/NOTES.md`.
 - Content is data (`data/*.json`), not code, wherever possible.
 - Models and other art we didn't make live in the shared folder (`OPENNOVA_ASSET_DIR`),
   never in git, and each needs its licence info (`info/licence.txt` or `credits.txt`,

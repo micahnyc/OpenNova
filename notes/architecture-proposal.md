@@ -188,7 +188,7 @@ You fly freely only in a local zone around one planet or station; going to anoth
 What it means in practice:
 
 - **Real planets too** (Micah, 11 Dec 2026). Zones use real planets: the Solar System's detailed planets and moons, and real exoplanets from the data OpenSpace's `exoplanets` module loads (prepared from the NASA Exoplanet Archive). No invented planets.
-- **Up-close detail:** Solar System bodies have real surface imagery. Exoplanets have only measured values such as size, mass, orbit and temperature, so we generate their surface textures from those values and store them as equirectangular JPGs (decided by Micah, 11 Dec 2026). That is the format OpenSpace already uses for planet maps: a globe takes one as a SingleImageProvider layer, and RenderableSphereImageLocal takes one directly, so no engine work is needed to show them. Generation is an offline bake: a tool writes the JPGs, and they ship as ordinary assets in a content pack, with license metadata, just like ship models (Micah, 11 Dec 2026). Nothing is generated on the player's machine **(guess: how good the exoplanets module looks at zone distance is untested)**.
+- **Up-close detail:** Solar System bodies have real surface imagery. Exoplanets have only measured values such as size, mass, orbit and temperature, so a script of our own generates their surface textures from those values (Micah, 12 Dec 2026) and store them as equirectangular JPGs (decided by Micah, 11 Dec 2026). That is the format OpenSpace already uses for planet maps: a globe takes one as a SingleImageProvider layer, and RenderableSphereImageLocal takes one directly, so no engine work is needed to show them. Generation is an offline bake: a tool writes the JPGs, and they ship as ordinary assets in a content pack, with license metadata, just like ship models (Micah, 11 Dec 2026). Nothing is generated on the player's machine **(guess: how good the exoplanets module looks at zone distance is untested)**.
 - **Kepler orbits, not SPICE** (Micah, 11 Dec 2026). Our own Solar System assets place bodies with `KeplerTranslation` instead of OpenSpace's SPICE-based ones, which makes planet trails cheaper. Exoplanets already use Kepler orbits, so every system works the same way, and Kepler works at any date while SPICE kernels cover fixed ranges. Rotations need replacing too: a constant rotation for planets, and the Moon aimed at Earth to stay tidally locked. OpenSpace's stock surface layer assets require its SPICE-based globe assets, so we copy their layer definitions onto our own nodes.
 - **Our own blank profile** (Micah, 11 Dec 2026). OpenNova scenes start from `assets/base.asset`, which loads only the OpenNova UI, and require none of OpenSpace's stock scene, keybinding or GUI assets. OpenSpace's clock needs no SPICE asset, since the engine has the leap-second kernel built in.
 - **Stars without known planets:** zones around the star itself, or stations in orbit around it.
@@ -226,7 +226,7 @@ How per-item licenses would work:
 - **Content-pack manifests.** Each pack in `data/` (a ship set, a storyline, a planet texture set) has a manifest listing its author, source URL, license and required attribution text. Mods use the same format, so third-party packs bring their own licenses.
 - **NASA material:** most NASA imagery isn't copyrighted, but NASA's media usage guidelines still apply, such as no implied endorsement and restrictions on logos. Record it under a custom ID like `LicenseRef-NASA-Media` that points to those guidelines **(guess at the exact wording; check NASA's current guidelines before release)**.
 - **Credits screen generated from metadata.** The backend reads every loaded pack's manifest and builds the attribution list the UI shows, so CC-BY attribution is never forgotten.
-- **Guardrails:** CI fails a build if any shipped file lacks license data. Non-commercial (NC) or no-derivatives (ND) Creative Commons content is kept out of shipped content unless we decide otherwise, since it limits who can redistribute or remix the game.
+- **Guardrails:** CI fails a build if any shipped file lacks license data. Non-commercial (NC) or no-derivatives (ND) Creative Commons content is kept out of shipped content (Micah, 12 Dec 2026), since it limits who can redistribute or remix the game.
 - **OpenSpace data:** star catalogues, planet imagery and other data downloaded by OpenSpace keep their own sources' terms. Our credits screen lists the ones the game uses.
 
 ## Key risks
@@ -292,6 +292,8 @@ Keeping `module/gameengine/` self-contained, with its own tests and no imports f
 
 A small lunar-base management game makes a good first user of `GameEngine` (Micah's idea, 11 Dec 2026). It's an original game in the colony-builder genre that the 1990 game Moonbase belongs to: place modules on the real Moon, balance air, power and money, and keep the base running. It borrows no names, art or specifics from that game.
 
+It is to grow from a test into a real base-building game, in the spirit of that game and SimCity (Micah, 12 Dec 2026). The RPG rules for Free Star Trader, including no settlements, do not apply to it.
+
 It uses OpenSpace's stock `OrbitalNavigator` as is, so it can start before our camera work, and it proves the module is generic because two different games use it. The camera always anchors to the Moon, never to a base module (Micah, 10 Dec 2026): a small node riding a fast-moving, heightmap-adjusted globe makes the camera jitter, especially at sped-up game time.
 
 | Capability | Lunar base | OpenNova |
@@ -333,11 +335,6 @@ Milestone 1 is "one ship, one system, one trade": the smallest slice that touche
 8. Save and load that state from the backend.
 
 Done means a fresh clone builds with one script and a player can do steps 4 to 8 without seeing any stock OpenSpace UI.
-
-Still open:
-
-- [ ] Which tool generates the exoplanet JPGs: a Node script in our repo, or an existing procedural planet generator? (minor)
-- [ ] Are NC or ND Creative Commons assets ever acceptable in shipped content?
 
 ## Sources
 
