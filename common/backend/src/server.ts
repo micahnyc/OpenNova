@@ -7,7 +7,7 @@ import path from 'node:path';
 import { WebSocketServer } from 'ws';
 import type { BackendArgs } from './args.js';
 import type { EngineConnection } from './engine.js';
-import type { ModelLibrary } from './assets.js';
+import type { ImageLibrary, ModelLibrary } from './assets.js';
 import { createStaticHandler, parseDirectories, serveFile } from './static.js';
 
 export interface ClientHandlers<Intent> {
@@ -37,6 +37,8 @@ export interface GameServerOptions<Intent, Message> {
    * the browser preview.
    */
   models?: ModelLibrary;
+  /** UI artwork, searched in the shared asset folder then the game's own assets/ui. */
+  images?: ImageLibrary;
   /** Called before the process exits. */
   onShutdown?(): void;
 }
@@ -53,7 +55,15 @@ export function startGameServer<Intent, Message>(o: GameServerOptions<Intent, Me
   const http = createServer((req, res) => {
     if (o.onRequest?.(req, res)) return;
     const modelPrefix = `/${o.game}/models/`;
+    const imagePrefix = `/${o.game}/images/`;
     const pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname);
+    if (o.images && pathname.startsWith(imagePrefix)) {
+      const name = pathname.slice(imagePrefix.length);
+      const file = o.images.find(name);
+      if (file) serveFile(file, res).catch(() => res.writeHead(500).end());
+      else res.writeHead(404).end('Not found');
+      return;
+    }
     if (o.models && pathname.startsWith(modelPrefix)) {
       // Only finished models: the shared folder also holds downloads and licences.
       const name = pathname.slice(modelPrefix.length);
@@ -90,6 +100,7 @@ export function startGameServer<Intent, Message>(o: GameServerOptions<Intent, Me
     console.log(`${o.title} backend on http://${host ?? 'localhost'}:${o.args.httpPort}/${o.game}/`);
     for (const e of endpoints) console.log(`  /${e.name}/ -> ${e.dir}`);
     if (o.models) console.log(`  /${o.game}/models/ -> ${o.models.roots.join(', then ')}`);
+    if (o.images) console.log(`  /${o.game}/images/ -> shared UI artwork or local placeholders`);
   });
 
   o.engine.on('connected', () => {
