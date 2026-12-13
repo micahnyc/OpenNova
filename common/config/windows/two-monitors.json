@@ -1,0 +1,85 @@
+{
+  "version": 2,
+  "serveraddress": "localhost",
+  "nodes": [
+    {
+      "address": "localhost",
+      "port": 20401,
+      "windows": [
+        {
+          "name": "View",
+          "fullscreen": true,
+          "monitor": 0,
+          "autoiconify": false,
+          "draw2d": false,
+          "stereo": "none",
+          "viewports": [
+            {
+              "tracked": true,
+              "pos": {
+                "x": 0,
+                "y": 0
+              },
+              "size": {
+                "x": 1,
+                "y": 1
+              },
+              "projection": {
+                "type": "PlanarProjection",
+                "fov": {
+                  "hfov": 80,
+                  "vfov": 50.534015846724
+                },
+                "orientation": {
+                  "yaw": 0,
+                  "pitch": 0,
+                  "roll": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ship's computer",
+          "tags": [
+            "GUI"
+          ],
+          "fullscreen": true,
+          "monitor": 1,
+          "autoiconify": false,
+          "draw3d": false,
+          "stereo": "none",
+          "viewports": [
+            {
+              "pos": {
+                "x": 0,
+                "y": 0
+              },
+              "size": {
+                "x": 1,
+                "y": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "eyeseparation": 0.065,
+      "pos": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
+    }
+  ],
+  "meta": {
+    "author": "OpenNova contributors",
+    "description": "Two monitors: the view from the ship full screen on the main monitor, and the ship's computer (the game's UI) full screen on the second. Neither window minimizes when the other one has focus.",
+    "license": "MIT License",
+    "name": "Two monitors: view and ship's computer",
+    "version": "1.0"
+  }
+}

@@ -16,3 +16,5 @@ export type { ClientHandlers, GameServerOptions } from './server.js';
 export { createStaticHandler, parseDirectories, serveFile } from './static.js';
 export type { Endpoint } from './static.js';
 export type { ClockStatus } from './types.js';
+export { parseWindowLayout, readWindowLayout, WindowsVariable } from './windows.js';
+export type { WindowLayout } from './windows.js';
