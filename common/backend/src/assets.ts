@@ -85,3 +85,59 @@ export class ModelLibrary {
     return undefined;
   }
 }
+
+/** Image formats served to the game's UI. */
+const ImageExtensions = new Set(['.avif', '.gif', '.jpeg', '.jpg', '.png', '.svg', '.webp']);
+
+/**
+ * UI artwork is kept outside GitHub in <OPENNOVA_ASSET_DIR>/<game>/ui. Small
+ * game-owned images may live in assets/ui; missing artwork uses the checked-in
+ * assets/ui/placeholders/missing.svg instead.
+ */
+export class ImageLibrary {
+  private readonly shared: string | undefined;
+  private readonly own: string;
+  private readonly placeholder: string;
+  private readonly warned = new Set<string>();
+
+  constructor(gameRoot: string, game: string) {
+    const shared = process.env[AssetDirVariable]?.trim();
+    this.shared = shared && existsSync(shared) ? path.resolve(shared, game, 'ui') : undefined;
+    if (shared && !existsSync(shared)) {
+      console.warn(`${AssetDirVariable} is ${shared}, which doesn't exist; UI images will use placeholders`);
+    }
+    this.own = path.join(gameRoot, 'assets', 'ui');
+    this.placeholder = path.join(this.own, 'placeholders', 'missing.svg');
+  }
+
+  /** Returns a local artwork file, or the checked-in generic placeholder. */
+  find(name: string): string | undefined {
+    const extension = path.extname(name).toLowerCase();
+    if (!ImageExtensions.has(extension)) return undefined;
+    const relative = path.normalize(name);
+    if (path.isAbsolute(relative) || relative === '..' || relative.startsWith(`..${path.sep}`)) {
+      return undefined;
+    }
+    for (const root of [this.shared, this.own]) {
+      if (!root) continue;
+      const file = path.resolve(root, relative);
+      if (!file.startsWith(root + path.sep)) continue;
+      try {
+        if (statSync(file).isFile()) return file;
+      }
+      catch {
+        // Try the next root.
+      }
+    }
+    if (!this.warned.has(name)) {
+      console.warn(`UI image "${name}" not found; using placeholder`);
+      this.warned.add(name);
+    }
+    try {
+      return statSync(this.placeholder).isFile() ? this.placeholder : undefined;
+    }
+    catch {
+      return undefined;
+    }
+  }
+}

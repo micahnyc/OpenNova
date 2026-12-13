@@ -343,6 +343,186 @@ kbd {
   text-transform: uppercase;
   color: var(--accent);
 }
+
+/* Main menu: a compact title panel over a quiet starfield, using the existing UI palette. */
+#start {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(45, 58, 73, 0.42), transparent 58%),
+    radial-gradient(circle at 16% 20%, rgba(255, 255, 255, 0.75) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 78% 14%, rgba(242, 193, 78, 0.7) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 84% 72%, rgba(255, 255, 255, 0.55) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 27% 83%, rgba(255, 255, 255, 0.45) 0 1px, transparent 1.8px),
+    repeating-linear-gradient(0deg, rgba(242, 193, 78, 0.025) 0 1px, transparent 1px 4px),
+    rgba(7, 10, 15, 0.94);
+}
+#start .start-content {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  width: min(520px, 100%);
+  box-sizing: border-box;
+  padding: 28px 30px;
+  border: 16px solid transparent;
+  border-image: url('./panel.svg') 16 fill;
+  position: relative;
+  background: rgba(18, 21, 25, 0.82);
+}
+#start .start-content::before {
+  content: '';
+  position: absolute;
+  top: -16px;
+  left: 24px;
+  width: 98px;
+  height: 5px;
+  background:
+    linear-gradient(90deg, var(--accent) 0 38px, transparent 38px 46px),
+    repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 12px) 46px 0 / 52px 100% no-repeat;
+  transform: skewX(-35deg);
+}
+#start .start-content::after {
+  content: '';
+  position: absolute;
+  bottom: -16px;
+  left: 28%;
+  right: 28%;
+  height: 4px;
+  background: var(--accent);
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 100%, 0 100%);
+}
+#start .menu-kicker {
+  color: var(--muted);
+  font: 400 11px var(--display);
+  letter-spacing: 0.16em;
+  text-align: center;
+}
+#start .menu-description {
+  max-width: 390px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+#start .menu-actions {
+  display: grid;
+  gap: 9px;
+  width: min(300px, 100%);
+}
+#start .menu-button {
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line);
+  background: linear-gradient(180deg, rgba(66, 69, 73, 0.96), rgba(31, 34, 38, 0.98));
+  color: var(--text);
+  font: 600 15px var(--display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+}
+#start .menu-button.primary {
+  color: #211a0d;
+  border-color: #d8ad54;
+  background: linear-gradient(180deg, #f4d17b, #b88736);
+}
+#start .menu-button.quit {
+  min-height: 36px;
+  margin-top: 5px;
+  border-color: rgba(214, 166, 74, 0.2);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+}
+#start .menu-button:hover:not(:disabled),
+#start .menu-button:focus-visible {
+  border-color: var(--accent);
+  filter: brightness(1.16);
+}
+#start .menu-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+#start .menu-link, #start .menu-back {
+  padding: 5px 8px;
+  border: 0;
+  border-left: 0;
+  background: transparent;
+  color: var(--accent);
+  font: 400 12px var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#start .menu-meta {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-align: right;
+}
+#start .menu-save-list {
+  display: grid;
+  gap: 7px;
+  width: 100%;
+}
+#start .menu-save {
+  width: 100%;
+  padding: 11px 14px;
+  text-align: left;
+  font: 400 14px var(--display);
+}
+#start .menu-empty {
+  color: var(--muted);
+  padding: 12px 0;
+}
+#start .prologue {
+  width: min(760px, 100%);
+  gap: 20px;
+}
+#start .prologue-art {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 38vh;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: #000;
+}
+#start .prologue-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+  image-rendering: pixelated;
+}
+#start .prologue h1 {
+  max-width: 650px;
+  font-size: clamp(25px, 5vw, 38px);
+}
+#start .prologue-paragraph {
+  max-width: 650px;
+  color: var(--text);
+  line-height: 1.8;
+  text-align: left;
+  text-wrap: pretty;
+}
+#start .prologue .menu-footer { margin-top: 8px; }
+#start .prologue-continue {
+  min-width: 150px;
+}
+#start .race-select {
+  width: min(980px, 100%);
+}
+#start .race-select .menu-footer {
+  max-width: 980px;
+}
+#start .race-select .races {
+  width: 100%;
+}
+@media (max-width: 520px) {
+  #start .start-content { padding: 22px 18px; gap: 15px; }
+  #start h1 { font-size: clamp(25px, 8vw, 36px); }
+  #start .menu-kicker { font-size: 9px; }
+  #start .menu-meta { font-size: 9px; }
+}
 .credits {
   width: min(720px, 100%);
   margin: 0;

@@ -8,6 +8,7 @@ import {
   defaultSaveDir,
   EngineConnection,
   GameClock,
+  ImageLibrary,
   ModelLibrary,
   parseBackendArgs,
   SaveStore,
@@ -52,6 +53,7 @@ async function main(): Promise<void> {
   // Flight happens in real time: one simulated second per real second.
   const clock = new GameClock(engine, new Date(data.startTime), 1);
   const models = new ModelLibrary(gameRoot, data.credits ?? []);
+  const images = new ImageLibrary(gameRoot, Game);
   const solOrbits = await loadSolOrbits(
     path.join(gameRoot, '..', 'common', 'assets', 'solarsystem', 'orbits.asset'),
   ).catch((e: Error) => {
@@ -80,6 +82,7 @@ async function main(): Promise<void> {
     engine,
     socketPath: GameSocketPath,
     models,
+    images,
     malformed: { type: 'error', message: 'Malformed message' },
     onClient: (send) => {
       const removeClient = session.addClient(send);
