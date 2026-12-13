@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: OpenNova Contributors <noreply@opennova.dev>
+From: Micah Acinapura <micahnyc@gmail.com>
 Date: Sun, 13 Dec 2026 00:00:00 -0500
 Subject: [PATCH] Add per-star fading to RenderableStars
 
