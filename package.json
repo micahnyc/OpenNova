@@ -20,7 +20,8 @@
     "dev:lunarbase": "npm run build -w freelunarbase/ui && npm run dev -w freelunarbase/backend",
     "dev:startrader": "npm run build -w freestartrader/ui && npm run dev -w freestartrader/backend",
     "test": "npm test --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build:pages": "node freestartrader/scripts/build-pages.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
