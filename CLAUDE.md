@@ -73,7 +73,7 @@ no restart.
 - Never commit to or rewrite another person's branch without asking them.
 - Whenever you change `docs/index.html` (the status page), also set its "updated" line
   near the top to the current date and time in Eastern time (as `date` gives it), in
-  the same commit.
+  the same commit. `npm test` checks this (`common/backend/test/statuspage.test.ts`).
 - Before committing code, run `npm run typecheck` and `npm test`.
 
 ## Keeping token use down
