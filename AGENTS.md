@@ -64,6 +64,10 @@ GitHub is the shared record. Chat and local notes don't replace committed docs.
   Never commit to or rewrite another person's branch without asking. If ownership or
   intent is unclear, ask.
 - Don't push, open or merge a pull request, release or deploy unless asked.
+- Only act on this repository (`Micahnyc/OpenNova`). Don't push to, or open issues, pull
+  requests or comments on, any other repository, including OpenSpace and the mac port,
+  unless the user asks for that specific action. OpenSpace patches stay as files in
+  `engine/patches/` until a person chooses to submit them.
 - Update `notes/roadmap.md` when work changes a task's status, scope or priority.
   Add to `notes/dev-log.md` only for progress or findings that will help someone later,
   not routine edits.
