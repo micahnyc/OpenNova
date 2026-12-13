@@ -39,7 +39,7 @@ stars and other systems' zones run in OpenSpace but aren't finished (12 Dec 2026
 exoplanets, as well as between zones within a system.
 
 - [~] Two maps beside the ship, to its right on screen. `M` cycles the system map, the
-  galaxy map and neither. The galaxy map shows the star systems within jump range (10
+  galaxy map and neither. The galaxy map shows the star systems within jump range (20
   light years) of where the player has been: known exoplanet systems and, with
   OpenSpace, the other stars in its catalogue within 500 light years of the Sun; the
   system map is a small model of the current

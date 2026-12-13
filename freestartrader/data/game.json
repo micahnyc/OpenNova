@@ -93,7 +93,7 @@
     "flightSeconds": 6
   },
   "galaxy": {
-    "jumpRange": 10,
+    "jumpRange": 20,
     "mapScale": 4,
     "mapStarSize": 10
   }

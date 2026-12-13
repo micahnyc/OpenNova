@@ -24,12 +24,13 @@ Decisions are marked with who made them and when. Untested assumptions are marke
   (`freestartrader/backend/src/starCatalogue.ts`). The browser preview, which has no
   OpenSpace, has only the planet systems.
 - **Free jumping** (Micah, 12 Dec 2026): no lanes. A ship can jump to any system within
-  range, at most **10 light years** for now (Micah, 13 Dec 2026, down from 25 once the
-  catalogue stars were in; to be tuned).
+  range, at most **20 light years** for now (Micah, 13 Dec 2026, down from 25 once the
+  catalogue stars were in; 10 was tried and left too few systems within reach).
 - **Reach** (measured 13 Dec 2026, with the catalogue stars): how many systems chains of
-  jumps from Sol reach. At 10 ly, five systems are one jump from Sol: Proxima Centauri,
-  Rigil Kentaurus, Barnard's Star, Sirius and GJ 729. Reach changes fast around 10 ly:
-  the catalogue lacks many faint red dwarfs, so the stars are sparser than the real sky.
+  jumps from Sol reach. At 20 ly, 67 systems are one jump from Sol. At 10 ly only five
+  are: Proxima Centauri, Rigil Kentaurus, Barnard's Star, Sirius and GJ 729. Reach
+  changes fast around 10 ly: the catalogue lacks many faint red dwarfs, so the stars
+  are sparser than the real sky.
   Without the catalogue stars (12 Dec), 25 ly jumps reached only 414 systems, out to
   170 ly.
 
@@ -39,6 +40,7 @@ Decisions are marked with who made them and when. Untested assumptions are marke
   | 10 ly | 1,077 | 195 | 159 ly |
   | 12 ly | 3,784 | 420 | 205 ly |
   | 15 ly | 9,444 | 720 | 299 ly |
+  | 20 ly | 23,191 | 1,107 | 500 ly |
   | 25 ly | 33,524 | 1,354 | 500 ly |
 
 - **The map is in the 3D scene, attached to the ship** (Micah, 12 Dec 2026):
