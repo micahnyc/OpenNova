@@ -16,19 +16,30 @@ Decisions are marked with who made them and when. Untested assumptions are marke
   `freestartrader/data/exoplanets.csv` (one row per planet) and fetched again with
   `node freestartrader/scripts/exoplanets/fetch-exoplanets.mjs`. That is 2,087 planets
   in 1,461 systems.
+- **Stars without known planets** (Micah, 13 Dec 2026): with OpenSpace, every other
+  star in OpenSpace's star catalogue within 500 light years is a system too, with only
+  a deep-space zone: 38,287 more, so 39,749 in all. The limit is `galaxy.catalogueDistance` in `data/game.json`. The catalogue is the
+  AMNH Digital Universe atlas, whose licence doesn't let us ship an extract, so the
+  backend reads OpenSpace's downloaded copy when it first connects
+  (`freestartrader/backend/src/starCatalogue.ts`). The browser preview, which has no
+  OpenSpace, has only the planet systems.
 - **Free jumping** (Micah, 12 Dec 2026): no lanes. A ship can jump to any system within
-  range, at most **25 light years** for now (to be tuned).
-- **Reach** (measured 12 Dec 2026): with 25 ly jumps, chains of jumps from Sol reach
-  414 systems, out to 170 ly. 691 systems have no other known exoplanet system within
-  25 ly, so nothing can reach them yet.
+  range, at most **10 light years** for now (Micah, 13 Dec 2026, down from 25 once the
+  catalogue stars were in; to be tuned).
+- **Reach** (measured 13 Dec 2026, with the catalogue stars): how many systems chains of
+  jumps from Sol reach. At 10 ly, five systems are one jump from Sol: Proxima Centauri,
+  Rigil Kentaurus, Barnard's Star, Sirius and GJ 729. Reach changes fast around 10 ly:
+  the catalogue lacks many faint red dwarfs, so the stars are sparser than the real sky.
+  Without the catalogue stars (12 Dec), 25 ly jumps reached only 414 systems, out to
+  170 ly.
 
-  | Jump range | Reachable from Sol | Farthest reachable |
-  |---|---|---|
-  | 15 ly | 131 | 79 ly |
-  | 20 ly | 220 | 132 ly |
-  | 25 ly | 414 | 170 ly |
-  | 30 ly | 567 | 211 ly |
-  | 50 ly | 958 | 496 ly |
+  | Jump range | Reachable from Sol | With planets | Farthest reachable |
+  |---|---|---|---|
+  | 8 ly | 118 | 43 | 54 ly |
+  | 10 ly | 1,077 | 195 | 159 ly |
+  | 12 ly | 3,784 | 420 | 205 ly |
+  | 15 ly | 9,444 | 720 | 299 ly |
+  | 25 ly | 33,524 | 1,354 | 500 ly |
 
 - **The map is in the 3D scene, attached to the ship** (Micah, 12 Dec 2026):
   - A scene graph node, a child of the player's ship, scaled down so the map is a small
@@ -113,6 +124,17 @@ First version, 12 Dec 2026 (steps 1 and 2 of the plan: data and the map in OpenS
 - The map node uses GameEngine's `BodyRotation` with `Body` (the ship) and `Inverse`, which
   undoes the ship's turn every frame, so the map keeps the zone's axes while it moves
   with the ship. Without GameEngine it is turned to match from the backend.
+- `freestartrader/backend/src/starCatalogue.ts` reads OpenSpace's star catalogue (the
+  SPECK file of the `Stars` node) on the first scene sync. It finds each planet system's
+  star in it, by Hipparcos number where the exoplanet table gives one, else by direction
+  and distance (allowing more angle for nearby stars, which move fast across the sky).
+  It adds the remaining stars within `catalogueDistance` as systems. Their names are
+  the catalogue's proper name, else the Gliese, HD or Hipparcos number. Their
+  temperature comes from the colour index, by the formula OpenSpace's star shader uses,
+  and their radius from luminosity and temperature, so they are drawn like the planet
+  systems' stars. Every system then knows its catalogue entry, which is what
+  `StarFade` hides on arrival. Many faint red dwarfs, such as Proxima Centauri, aren't
+  in the catalogue.
 - **M**, or the Galaxy map button in the Navigation panel, opens and closes it. It is not
   in the browser preview yet.
 
@@ -173,7 +195,6 @@ Still to do or check:
 
 ## Open questions
 
-- Stars without known planets as stepping stones, to connect the 691 cut-off systems?
 - The map's exact size, to be tried in play.
 
 ## Later layers

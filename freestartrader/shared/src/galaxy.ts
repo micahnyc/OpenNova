@@ -1,5 +1,7 @@
 // The galaxy: real star systems, from the known exoplanets in data/exoplanets.csv (see
-// notes/galaxy-map.md). A ship jumps from system to system, up to its jump range, and
+// notes/galaxy-map.md) and, with OpenSpace, the other nearby stars in its star catalogue
+// (starCatalogue.ts in the backend). A ship jumps from system to system, up to its jump
+// range, and
 // the galaxy map shows the systems within range of those the player has visited.
 //
 // Positions are in light years from the Sun, along the J2000 ecliptic axes: the frame
@@ -34,8 +36,15 @@ export interface StarSystem {
   bv: number;
   /** The star's radius in Suns, if known. */
   radius: number | null;
-  /** In catalogue order. */
+  /** In catalogue order; none for a star from OpenSpace's catalogue. */
   planets: Planet[];
+  /** The star's number in the Hipparcos catalogue, if it has one. */
+  hip?: number;
+  /**
+   * The star's entry in OpenSpace's star catalogue (the Scene.Stars node), counted in
+   * file order, once the backend has read the catalogue and found the star in it.
+   */
+  catalogueIndex?: number;
 }
 
 /** A known planet, as the exoplanet archive has it; null where it doesn't know. */
@@ -68,12 +77,18 @@ export interface GalaxySettings {
   systemMapRadius?: number;
   /** System map: drawn size of a planet, metres (stars twice that). */
   systemMapBodySize?: number;
+  /**
+   * Stars in OpenSpace's catalogue within this many light years of the Sun are systems
+   * too, besides those with known planets. Only with OpenSpace, which has the catalogue.
+   */
+  catalogueDistance?: number;
 }
 
 export const DefaultGalaxy: Required<GalaxySettings> = {
   jumpRange: 25, mapScale: 4, mapStarSize: 10, mapOffset: 150, mapChaseOffset: [90, 70],
   systemMapRadius: 60,
   systemMapBodySize: 3,
+  catalogueDistance: 500,
 };
 
 export function systemId(name: string): string {
@@ -109,6 +124,22 @@ export function bvFromTemperature(kelvin: number): number {
   const c = 1.054 * k - 2.32;
   const x = (-b + Math.sqrt(b * b - 4 * k * c)) / (2 * k);
   return x / 0.92;
+}
+
+/** Temperature, kelvin, for a B-V colour index: the formula OpenSpace's star shader uses. */
+export function temperatureFromBv(bv: number): number {
+  const x = 0.92 * bv;
+  return 4600 * (1 / (x + 1.7) + 1 / (x + 0.62));
+}
+
+/** A star's radius, in Suns, from its luminosity (Suns) and temperature (kelvin). */
+export function radiusFromLuminosity(luminosity: number, kelvin: number): number {
+  return Math.sqrt(luminosity) / (kelvin / Sun.temperature) ** 2;
+}
+
+/** Absolute magnitude for a luminosity in Suns. */
+export function absoluteMagnitudeOf(luminosity: number): number {
+  return Sun.absoluteMagnitude - 2.5 * Math.log10(luminosity);
 }
 
 /** Splits CSV text into rows of fields; handles quoted fields with commas and quotes. */
@@ -180,6 +211,8 @@ export function systemsFromExoplanetCsv(text: string): StarSystem[] {
     letter: column('pl_letter'), period: column('pl_orbper'), smax: column('pl_orbsmax'), ecc: column('pl_orbeccen'),
     incl: column('pl_orbincl'), prad: column('pl_rade'),
   };
+  // Optional: older tables don't have it.
+  const hipColumn = header.indexOf('hip_name');
   const num = (row: string[], i: number): number | null => {
     const v = row[i];
     if (v === undefined || v.trim() === '') return null;
@@ -214,9 +247,11 @@ export function systemsFromExoplanetCsv(text: string): StarSystem[] {
     if (ra === null || dec === null || parsecs === null) continue;
     const distance = parsecs * LightYearsPerParsec;
     const temperature = num(row, c.teff);
+    const hip = /^HIP (\d+)$/.exec(row[hipColumn] ?? '')?.[1];
     systems.set(id, {
       id,
       name,
+      ...(hip ? { hip: Number(hip) } : {}),
       position: eclipticPosition(ra, dec, distance),
       distance,
       spectralType: row[c.spec] || null,
