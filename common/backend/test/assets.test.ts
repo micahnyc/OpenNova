@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { findModel } from '../src/assets.js';
+import { findModel, ImageLibrary } from '../src/assets.js';
 import { creditProblems } from '../src/credits.js';
 
 test('findModel looks in each root in order and stays inside them', () => {
@@ -25,6 +25,33 @@ test('findModel looks in each root in order and stays inside them', () => {
   assert.equal(findModel(roots, 'missing.glb'), undefined);
   assert.equal(findModel(roots, '../outside.glb'), undefined);
   assert.equal(findModel(roots, 'ships'), undefined);
+});
+
+test('ImageLibrary prefers shared artwork, then local artwork, then a placeholder', () => {
+  const base = mkdtempSync(path.join(tmpdir(), 'opennova-images-'));
+  const shared = path.join(base, 'shared');
+  const gameRoot = path.join(base, 'game');
+  const previous = process.env['OPENNOVA_ASSET_DIR'];
+  process.env['OPENNOVA_ASSET_DIR'] = shared;
+  try {
+    mkdirSync(path.join(shared, 'freestartrader', 'ui', 'backgrounds'), { recursive: true });
+    mkdirSync(path.join(gameRoot, 'assets', 'ui', 'backgrounds'), { recursive: true });
+    mkdirSync(path.join(gameRoot, 'assets', 'ui', 'placeholders'), { recursive: true });
+    writeFileSync(path.join(shared, 'freestartrader', 'ui', 'backgrounds', 'menu.webp'), 'shared');
+    writeFileSync(path.join(gameRoot, 'assets', 'ui', 'backgrounds', 'local.png'), 'local');
+    writeFileSync(path.join(gameRoot, 'assets', 'ui', 'placeholders', 'missing.svg'), 'placeholder');
+    const images = new ImageLibrary(gameRoot, 'freestartrader');
+
+    assert.equal(images.find('backgrounds/menu.webp'), path.join(shared, 'freestartrader', 'ui', 'backgrounds', 'menu.webp'));
+    assert.equal(images.find('backgrounds/local.png'), path.join(gameRoot, 'assets', 'ui', 'backgrounds', 'local.png'));
+    assert.equal(images.find('portraits/not-yet-made.png'), path.join(gameRoot, 'assets', 'ui', 'placeholders', 'missing.svg'));
+    assert.equal(images.find('../outside.png'), undefined);
+    assert.equal(images.find('scripts/run.js'), undefined);
+  }
+  finally {
+    if (previous === undefined) delete process.env['OPENNOVA_ASSET_DIR'];
+    else process.env['OPENNOVA_ASSET_DIR'] = previous;
+  }
 });
 
 test('creditProblems wants a shareable credit for every outside model', () => {
