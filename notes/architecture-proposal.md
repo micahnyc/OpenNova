@@ -179,7 +179,10 @@ You fly freely only in a local zone around one planet or station; going to anoth
 - **Camera:** a top-down or slightly tilted chase camera locked to the player's ship, provided by a GameEngine camera rig. OpenSpace's free orbit navigation is off in play. The planet fills part of the view below the flight plane, which gives each zone its own look.
 - **In-system jump:** pick another planet, spool up, then a short camera flight across the system using OpenSpace's camera paths, possibly sped up or cut with an effect. The departure zone unloads and the arrival zone loads.
 - **Interstellar jump:** the same mechanism over a longer path, along the real star-to-star vector, with the star field streaming past. Jump range, fuel and travel time are game rules in the backend; the transition itself is a generic GameEngine feature.
-- **Galaxy map:** systems are real stars, shown with OpenSpace's star and galaxy renderers. Jump lanes and ranges are game data on top of real positions.
+- **Galaxy map:** systems are real stars, shown with OpenSpace's star and galaxy renderers. Jump ranges are game data on top of real positions.
+  - **Which systems** (Micah, 12 Dec 2026): known exoplanet systems within 500 light years, from the NASA Exoplanet Archive, kept in `freestartrader/data/exoplanets.csv` and fetched again with `freestartrader/scripts/exoplanets/fetch-exoplanets.mjs`. That is 1,461 systems.
+  - **Free jumping** (Micah, 12 Dec 2026): no lanes. A ship can jump to any system within range, at most 15 light years for now (to be tuned).
+  - **Reach** (measured 12 Dec 2026): with 15 ly jumps, chains of jumps from Sol reach 131 systems, out to 79 ly. 1,048 systems have no other known exoplanet system within 15 ly. The median distance to the nearest system is 24 ly. Stars without known planets as stepping stones, or a longer range, would widen this. Undecided.
 - **Time:** game time is ours. OpenSpace's clock is held or slowed so planets don't visibly move during a fight.
 - **Combat and AI:** fights stay inside one zone. NPCs that "travel" between zones are simulated abstractly in the backend and are spawned in the engine when they arrive.
 
